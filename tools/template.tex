@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,longtable,array,calc,etoolbox}
+\usepackage{fontspec}
+\setmainfont{Cambria}\setsansfont{Calibri}\setmonofont[Scale=0.88]{Consolas}
+\usepackage{float}\floatplacement{figure}{H}
+\usepackage[font=small,labelformat=empty]{caption}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{\sbox\pandoc@box{#1}%
+  \ifdim\wd\pandoc@box>\linewidth\resizebox{\linewidth}{!}{\usebox\pandoc@box}\else\usebox\pandoc@box\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,keepaspectratio}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+\newcounter{none}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={$pagetitle$}}
+\begin{document}
+$body$
+\end{document}
