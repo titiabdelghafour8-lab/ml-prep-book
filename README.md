@@ -1,7 +1,7 @@
 # ML Preparation: Top Labs
 
 A self-contained, project-driven book for becoming a strong ML and software engineer.
-Status: **outline v0.4; Part 1 in progress.** See `OUTLINE.md` and `CHAPTER_GUIDE.md`.
+Status: **outline v0.4; Part 1 (chapters 1 to 5) written.** See `OUTLINE.md` and `CHAPTER_GUIDE.md`.
 
 | Folder | Content |
 |---|---|

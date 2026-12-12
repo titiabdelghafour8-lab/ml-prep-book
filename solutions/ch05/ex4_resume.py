@@ -1,0 +1,29 @@
+"""The state is m, v and t. Forgetting t is the classic mistake: the bias correction then restarts and
+the first steps are far too large. Copy on the way out and on the way in."""
+import numpy as np
+
+
+class TrainableAdamW:
+    def __init__(self, params, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.1):
+        self.params, self.betas, self.eps, self.weight_decay = params, betas, eps, weight_decay
+        self.m = [np.zeros_like(p) for p in params]
+        self.v = [np.zeros_like(p) for p in params]
+        self.t = 0
+
+    def step(self, grads, lr):
+        self.t += 1
+        b1, b2 = self.betas
+        for p, m, v, g in zip(self.params, self.m, self.v, grads):
+            m += (1 - b1) * (g - m)
+            v += (1 - b2) * (g * g - v)
+            if p.ndim >= 2:
+                p -= lr * self.weight_decay * p
+            p -= lr * (m / (1 - b1**self.t)) / (np.sqrt(v / (1 - b2**self.t)) + self.eps)
+
+    def state_dict(self):
+        return {"t": self.t, "m": [a.copy() for a in self.m], "v": [a.copy() for a in self.v]}
+
+    def load_state_dict(self, state):
+        self.t = state["t"]
+        self.m = [a.copy() for a in state["m"]]
+        self.v = [a.copy() for a in state["v"]]

@@ -23,7 +23,8 @@ practice and further reading / stream challenge / milestone if one is unlocked
 7. Tests pass on solutions, fail on the blank files. Repair exercises: each bug alone is caught.
 8. Only cite sources that were opened. Say what each one is good for.
 9. TensorTonic titles only if seen on the site.
-10. Pages checked by eye: labels, page breaks, overflow.
+10. Read every printed output against the sentence next to it: two examples in Part 1 did not show what the text said.
+11. Pages checked by eye: labels, page breaks, overflow.
 
 ## Known build limits (MiKTeX on this PC)
 `fancyvrb`, `fvextra`, `tcolorbox` and `unicode-math` do not work, so `tools/` avoids them.

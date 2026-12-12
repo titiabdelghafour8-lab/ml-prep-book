@@ -1,0 +1,326 @@
+---
+pagetitle: "Chapter 5. Optimization"
+lang: en
+---
+
+# Chapter 5. Optimization
+
+Chapter 4 gave us the gradient. This chapter is about what to do with it. You will derive why plain gradient descent is slow, build the optimizers that fix it, and learn to choose the one setting that matters most: the learning rate.
+
+**You need:** gradients (Chapter 4), eigenvalues and condition numbers (Chapter 2), variance (Chapter 3).
+
+**After this chapter you can:**
+
+- predict when gradient descent converges, and how fast
+- derive momentum, Adam and AdamW, and write each in a few lines
+- explain warmup, decay schedules and gradient clipping
+- find a good learning rate in a few short runs
+
+Exercises marked *optional* can wait for a second pass. All code lives in `code/ch05` and is tested.
+
+## 5.1 The problem
+
+We want the weights $w$ that make a loss $f(w)$ small. The gradient tells us which way is up, so we step the other way:
+
+$$w_{t+1} = w_t - \eta\, \nabla f(w_t).$$
+
+The **learning rate** $\eta$ sets the size of the step. If it is too small, training takes forever. If it is too large, the loss explodes. How large is too large? To answer, we start with the simplest function that has an interesting shape.
+
+## 5.2 Gradient descent on a bowl
+
+Near a minimum, a smooth function looks like a quadratic. Put the minimum at 0:
+
+$$f(w) = \tfrac12 w^\top H w, \qquad \nabla f(w) = H w .$$
+
+$H$ is the matrix of second derivatives, the **Hessian**. It is symmetric, so it has orthonormal eigenvectors (Section 2.5). In that basis the coordinates do not interact. Coordinate $i$, with curvature $\lambda_i$, follows
+
+$$w_i \;\leftarrow\; w_i - \eta \lambda_i w_i = (1 - \eta\lambda_i)\, w_i .$$
+
+After $t$ steps it has been multiplied by $(1 - \eta\lambda_i)^t$. That settles everything.
+
+**When does it converge?** When $|1 - \eta\lambda_i| < 1$ for every $i$, that is:
+
+$$\boxed{\eta < \frac{2}{\lambda_{\max}}}$$
+
+**How fast?** Take curvatures 1 and 100. The steep direction demands $\eta < 0.02$. With such a step, the flat direction keeps at least $1 - 0.02 = 98\%$ of its error each time. *The steepest direction sets the speed limit, and the flattest one pays for it.*
+
+The best compromise makes both ends shrink equally: $1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1$, so $\eta = 2 / (\lambda_{\min} + \lambda_{\max})$. The error is then multiplied at each step by
+
+$$\frac{\kappa - 1}{\kappa + 1}, \qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}} .$$
+
+The condition number is back (Section 2.7). Slow training and fragile solutions have the same cause.
+
+```{.python .run}
+import numpy as np
+from optimizers import SGD
+
+curvature = np.array([1.0, 100.0])
+
+def steps_needed(lr, momentum=0.0):
+    w = np.ones(2)
+    opt = SGD([w], momentum)
+    for t in range(2000):
+        if np.abs(w).max() < 1e-6:
+            return t
+        opt.step([curvature * w], lr)
+    return f"not reached, w = {w}"
+
+with np.errstate(all="ignore"):
+    for lr in (0.001, 2 / 101, 0.0201):
+        print(f"lr {lr:.4f}: {steps_needed(lr)}")
+```
+
+With the best learning rate, 691 steps. The theory says $\ln(10^6) / \ln\frac{101}{99} \approx 691$. With a rate less than 2% larger, past the limit of 0.02, the steep coordinate explodes.
+
+::: {.note title="Scaling the inputs is optimization"}
+A feature measured in thousands creates a curvature millions of times larger than a feature measured in units. Standardizing the inputs (Section 1.9) reduces $\kappa$ before training starts. It is the cheapest speedup there is.
+:::
+
+## 5.3 Noise: stochastic gradients
+
+The loss is an average over $N$ examples. Computing its gradient exactly means reading all of them for one step. **Stochastic gradient descent** uses a random batch of $B$ examples. If the batch is drawn uniformly, its gradient is correct on average, and its variance is $\sigma^2 / B$ (Section 3.2). Four times the batch costs four times the work and only halves the noise. This is why many noisy steps usually beat a few exact ones.
+
+The noise has a price. Take one coordinate with curvature $\lambda$ and gradient noise of variance $\sigma^2$:
+
+$$w_{t+1} = (1 - \eta\lambda)\, w_t - \eta\, \xi_t .$$
+
+The variance $V$ of $w$ settles where it no longer changes: $V = (1 - \eta\lambda)^2 V + \eta^2\sigma^2$. Solve for $V$:
+
+$$V = \frac{\eta\, \sigma^2}{\lambda\,(2 - \eta\lambda)} \approx \frac{\eta\,\sigma^2}{2\lambda} .$$
+
+```{.python .run}
+rng = np.random.default_rng(0)
+for lr in (0.5, 0.1, 0.01):
+    w, history = 0.0, []
+    for _ in range(100_000):
+        w -= lr * (w + rng.normal())  # curvature 1, noise variance 1
+        history.append(w)
+    print(f"lr {lr:4}: variance {np.var(history[1000:]):.4f}, "
+          f"predicted {lr / (2 - lr):.4f}")
+```
+
+With a constant learning rate, SGD never arrives. It wanders around the minimum, in a cloud whose size is proportional to $\eta$. Large steps travel fast but stay blurry, and small steps are slow but precise. So start large and finish small. That is all a **learning rate schedule** does.
+
+The formula also relates $\eta$ and $B$. The variance depends on $\eta / B$, so doubling the batch leaves room to double the learning rate. Goyal et al. used this linear rule, together with a warmup, to train on ImageNet with batches of 8,192 images without losing accuracy [[1]](#ref1). It stops working when $\eta$ meets the stability limit of Section 5.2.
+
+## 5.4 Momentum
+
+Gradient descent zigzags. Across a narrow valley, successive gradients point in opposite directions. Along it, they agree. If we add them up, the zigzags cancel and the useful part grows:
+
+$$v \leftarrow \beta v + g, \qquad w \leftarrow w - \eta\, v .$$
+
+{{snip code/ch05/optimizers.py#momentum}}
+
+![Twenty steps on the same valley. The cross marks the minimum.](figures/ch05-paths){width=100%}
+
+**Watch the scale.** If the gradient stays equal to $g$, then $v$ grows to $g(1 + \beta + \beta^2 + \cdots) = g / (1 - \beta)$. With $\beta = 0.9$, the steps become 10 times longer. So when you turn momentum on, divide the learning rate by 10. Section 5.8 confirms this on a real network.
+
+**What you gain.** With the best settings, the rate on a quadratic improves from $\frac{\kappa - 1}{\kappa + 1}$ to $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$. Goh's article derives this with animations [[2]](#ref2). For $\kappa = 100$, that is 0.82 instead of 0.98 per step:
+
+```{.python .run}
+best_lr, best_momentum = (2 / 11) ** 2, (9 / 11) ** 2  # for curvatures 1 and 100
+print("gradient descent:", steps_needed(2 / 101))
+print("with momentum:   ", steps_needed(best_lr, best_momentum))
+```
+
+## 5.5 Adam
+
+Momentum uses one learning rate for every weight. In a deep network, gradients of different layers can differ by factors of a thousand. No single rate suits them all.
+
+**Adam** gives each weight its own scale. It keeps two running averages: the gradient $g$, and its square:
+
+$$m \leftarrow \beta_1 m + (1 - \beta_1)\, g, \qquad v \leftarrow \beta_2 v + (1 - \beta_2)\, g^2,$$
+
+with $\beta_1 = 0.9$ and $\beta_2 = 0.999$ by default [[3]](#ref3). Then it steps by $\eta\, m / \sqrt v$. If a weight has gradients 1,000 times larger, $m$ and $\sqrt v$ both grow by 1,000, and the step does not change. Read $m / \sqrt v$ as a ratio of signal to noise. Gradients that agree give a value near $\pm 1$. Gradients that keep changing sign give a value near 0.
+
+### Why the correction
+
+Both averages start at 0, which is not a real measurement. Suppose the gradient is always $g$. After $t$ steps,
+
+$$m_t = (1 - \beta_1)(1 + \beta_1 + \cdots + \beta_1^{t-1})\, g = (1 - \beta_1^t)\, g .$$
+
+It is too small by a factor of $1 - \beta_1^t$. So divide by that factor, and do the same for $v$. Follow the first step with $g = 4$: $m = 0.4$ and $v = 0.016$. Without correction, the step is $0.4 / \sqrt{0.016} \approx 3.2\,\eta$, more than three times what we want. With it, $\hat m = 0.4 / 0.1 = 4$ and $\hat v = 0.016 / 0.001 = 16$, so the step is $4 / \sqrt{16} = 1$ times $\eta$. **The first Adam step is $\eta$ times the sign of the gradient**, whatever its size.
+
+{{snip code/ch05/optimizers.py#adamw}}
+
+`eps` prevents a division by zero. The line with `weight_decay` comes next.
+
+## 5.6 Weight decay, and the W in AdamW
+
+To keep weights small, add a penalty $\frac{\lambda}{2}\|w\|^2$ to the loss (Section 3.4). Its gradient is $\lambda w$, so with SGD the step becomes
+
+$$w \leftarrow w - \eta(g + \lambda w) = (1 - \eta\lambda)\, w - \eta\, g .$$
+
+Every weight shrinks by the same fraction. This is why the penalty is also called **weight decay**.
+
+With Adam, the two are no longer the same. If $\lambda w$ goes into the gradient, it is also divided by $\sqrt v$. A weight with large gradients then barely decays, and one with small gradients decays a lot. Loshchilov and Hutter proposed to shrink the weight directly, outside the division [[4]](#ref4). That is **AdamW**. Let us measure the difference on two weights that receive pure noise as gradients, one large and one small:
+
+```{.python .run}
+from optimizers import AdamW
+
+def weight_after(noise_scale, decoupled):
+    rng = np.random.default_rng(0)
+    w = np.array([1.0])
+    opt = AdamW([w], weight_decay=0.1 if decoupled else 0.0)
+    for _ in range(1000):
+        g = noise_scale * rng.normal(size=1)
+        opt.step([g if decoupled else g + 0.1 * w], lr=0.001)
+    return w[0]
+
+print("expected from decay alone:", round((1 - 0.001 * 0.1) ** 1000, 3))
+for name, decoupled in [("penalty in the gradient", False), ("AdamW", True)]:
+    print(f"{name:24} large gradients {weight_after(10.0, decoupled):.3f}, "
+          f"small gradients {weight_after(0.1, decoupled):.3f}")
+```
+
+The small difference between 0.905 and AdamW's result comes from the noise, and it is identical for both weights. The penalty in the gradient has no such consistency: one weight does not shrink at all, and the other loses half of its value.
+
+## 5.7 Schedules and clipping
+
+![Linear warmup, then cosine decay.](figures/ch05-schedule){width=58%}
+
+**Decay.** Section 5.3 explains why $\eta$ should end small. The **cosine** shape is a common choice [[5]](#ref5). It stays high for a good while, then comes down smoothly.
+
+**Warmup.** At the start, the weights are random, the curvature can be high, and Adam's averages rest on a few batches. Large steps taken then can do lasting damage. So the rate climbs from near 0 to its peak during the first few percent of training.
+
+{{snip code/ch05/optimizers.py#schedule}}
+
+It is a pure function of the step, like the data order in Chapter 1. A training run that restarts at step 5,000 gets the right rate without any stored state.
+
+**Clipping.** One strange batch can produce a huge gradient and undo hours of training. Compute the norm of *all* gradients together, and if it exceeds a limit, scale them all down:
+
+{{snip code/ch05/optimizers.py#clip}}
+
+One common factor keeps the direction. Clipping each array separately would change it. Log the returned norm: a slow rise is often the first sign that a run is about to fail.
+
+## 5.8 Compare them fairly
+
+We train the spiral network of Chapter 4 with each optimizer, on batches of 32, for 400 steps.
+
+{{snip code/ch05/compare.py#run}}
+
+Which learning rate should we use? If you pick one for all three, you decide the winner yourself, perhaps without noticing. So give each method the whole range:
+
+![Final loss for each learning rate, averaged over three seeds.](figures/ch05-sweep){width=74%}
+
+Four lessons:
+
+1. **The learning rate matters more than the optimizer.** A well-tuned SGD beats a badly tuned AdamW by a wide margin.
+2. **AdamW has the widest good region**, from about 0.02 to 0.2 here. That is its practical advantage: a rough guess works.
+3. **The momentum curve is the SGD curve moved left by a factor of 10.** At 0.01 it gives 0.115, where SGD needs 0.1 to give 0.110. This is the $1/(1 - \beta)$ of Section 5.4.
+4. **The best rate is close to the cliff.** Just after the minimum, training fails.
+
+Do not read more into it. This is one tiny problem, judged by its training loss. And when a paper claims that a new optimizer wins, check how well the old one was tuned.
+
+### Finding a learning rate
+
+1. Run a few hundred steps at rates 10 times apart: $10^{-5}, 10^{-4}, \ldots, 10^{-1}$.
+2. Find the largest one that trains without instability.
+3. Try 2 or 3 values around it, at about 3 times apart, with longer runs.
+4. Use the best as the *peak* of a warmup and decay schedule. Search again if you change the batch size, the model or the optimizer.
+
+Typical starting points for AdamW are $10^{-3}$ for small networks, and $10^{-4}$ to $3 \times 10^{-4}$ for large transformers. They are only starting points.
+
+## 5.9 What the bowl does not tell you
+
+Neural network losses are not quadratic, and two differences matter.
+
+**Zero gradient does not mean minimum.** It can be a **saddle**, which goes up in some directions and down in others. In high dimension, a minimum needs *every* eigenvalue of $H$ to be positive, so saddles are far more common. Noise and momentum help to leave them.
+
+**The curvature changes as you train.** Cohen et al. trained networks with full-batch gradient descent and measured $\lambda_{\max}$ along the way. It tends to rise until it hovers just above $2/\eta$, the limit of Section 5.2. There the loss goes up and down from step to step but still falls over long periods [[6]](#ref6). So a slightly noisy curve at a high learning rate is normal.
+
+**What about second-order methods?** Multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, and it converges in a few steps. But $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It replaces the update $USV^\top$ by $UV^\top$, so that all directions get equal strength [[7]](#ref7). Exercise 5.7 builds its key step.
+
+## 5.10 Mistakes you will make
+
+| Symptom | Likely cause |
+|:----------------------------------------------|:--------------------------------------------------|
+| Loss explodes in the first steps | rate too high, or no warmup |
+| Loss is `nan` after a long healthy run | one huge gradient. Add clipping, and log the norm |
+| Loss falls, then stays flat but noisy | constant rate. Decay it |
+| Loss barely moves from the start | rate far too small, or inputs not scaled |
+| Loss jumps after restarting from a checkpoint | optimizer state or step counter not saved |
+| Momentum makes training diverge | rate not multiplied by $1 - \beta$ |
+| A new optimizer "wins" | only the new one was tuned |
+
+::: {.pitfall title="The loss is fine, the model is not"}
+A good optimizer reaches a low *training* loss. That says nothing yet about new data. Chapter 6 covers the gap between the two.
+:::
+
+## 5.11 In production
+
+- **Memory.** AdamW keeps two extra numbers per weight. In `float32`, training needs 4 bytes each for the weight, its gradient, $m$ and $v$: 16 bytes. A model with 7 billion weights needs 112 GB before counting a single activation. LoRA (Chapter 21) and sharding (Chapter 30) exist because of this.
+- **Parameter groups.** Weight decay is usually applied to weight matrices, and not to biases or normalization weights. Exercise 5.4 does this.
+- **Gradient accumulation.** When a batch does not fit in memory, add up the gradients of smaller pieces and step once. Weight each piece by its number of examples, or tokens. Forgetting this is a real and common bug. Exercise 5.3 covers it.
+- **Always log** the loss, the learning rate and the gradient norm at every step. These three curves explain most failures.
+
+## 5.12 Exercises
+
+Write your answers in `exercises/ch05`, then run the tests:
+
+```bash
+pytest exercises/ch05 -k ex2          # your code
+pytest exercises/ch05 --solutions     # the reference solutions
+```
+
+If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solutions are in `solutions/ch05`.
+
+| | Exercise | Level |
+|:-----|:---------------------------------------------------------------------|:-----------------|
+| 5.1 | **On paper.** (a) A quadratic has curvatures 1, 4 and 9. Find the largest stable rate, the best rate, and the number of steps that divide the error by 1,000. (b) Follow Adam by hand for two steps with $\eta = 0.1$, gradients $1$ then $-1$, starting at $w = 0$. Why is the second step so small? (c) How much memory do the weights, gradients and AdamW state of a model with 3 billion weights take in `float32`? | core |
+| 5.2 | Find the largest stable learning rate of a function you can only ask for gradients. | core |
+| 5.3 | Compute the gradient of a large batch from pieces of different sizes, then clip it. | core |
+| 5.4 | Write an AdamW with parameter groups that restarts *exactly* from a checkpoint. | core |
+| 5.5 | Derive and write Newton's method for logistic regression. | core |
+| 5.6 | **Repair a broken AdamW.** The loss goes down, and it has three bugs. | core |
+| 5.7 | Write the matrix iteration at the heart of Muon. | optional, hard |
+
+## 5.13 Explain it out loud
+
+Answer each in under two minutes, without notes. Model answers are in `solutions/ch05/ANSWERS.md`.
+
+1. Why does gradient descent diverge when the learning rate is too large? Derive the limit.
+2. What is the condition number's role in training? Name three ways to reduce the problem.
+3. Explain momentum. Why must you change the learning rate when you add it?
+4. Derive the bias correction in Adam.
+5. What is the difference between Adam with an L2 penalty and AdamW?
+6. Your loss is flat and noisy. A teammate wants a bigger batch, another a smaller learning rate. Who is right?
+7. You double the batch size. What do you change, and what can go wrong?
+
+## 5.14 Practice and further reading
+
+### On TensorTonic
+
+- the study plan *Optimization*: do it in parallel with this chapter, timed and without AI
+- the study plan *Calculus for ML*, if derivatives still slow you down
+
+### To go deeper
+
+- <span id="ref1"></span>**[1]** Goyal et al., [Accurate, Large Minibatch SGD](https://arxiv.org/abs/1706.02677), 2017. The linear scaling rule and warmup, with careful experiments.
+- <span id="ref2"></span>**[2]** Goh, [Why Momentum Really Works](https://distill.pub/2017/momentum/), *Distill*, 2017. Interactive, and the best companion to Sections 5.2 and 5.4.
+- <span id="ref3"></span>**[3]** Kingma and Ba, [Adam](https://arxiv.org/abs/1412.6980), 2014. Short and readable. You can now follow Sections 2 and 3 completely.
+- <span id="ref4"></span>**[4]** Loshchilov and Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101), 2017.
+- <span id="ref5"></span>**[5]** Loshchilov and Hutter, [SGDR](https://arxiv.org/abs/1608.03983), 2016. The origin of the cosine schedule.
+- <span id="ref6"></span>**[6]** Cohen et al., [Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability](https://arxiv.org/abs/2103.00065), 2021.
+- <span id="ref7"></span>**[7]** Jordan et al., [Muon](https://kellerjordan.github.io/posts/muon/), 2024. Read it after Exercise 5.7.
+- **[8]** Ruder, [An overview of gradient descent optimization algorithms](https://arxiv.org/abs/1609.04747), 2016. A map of the methods we skipped.
+
+## 5.15 Stream challenge
+
+**The optimization contest.** Write one function that minimizes three functions it has never seen, with a strict budget of gradient calls. One code, one set of settings. The three problems include a badly conditioned bowl and a curved valley, and fixed-rate SGD fails on both.
+
+- Time limit: 30 minutes. No AI. The book is allowed.
+- File: `exercises/ch05/challenge05.py`
+- Pass mark: `pytest exercises/ch05 -k challenge` is green.
+- Say out loud: what information each call gives you, and how you avoid wasting any.
+
+## 5.16 You have finished Part 1
+
+Before Part 2, check that you can do these four things without notes:
+
+1. Predict the shape of any broadcast expression, and say whether it is a view.
+2. Derive the normal equations, and explain why you would not compute with them.
+3. Derive the gradient of softmax cross-entropy, starting from maximum likelihood.
+4. Write AdamW from an empty file.
+
+If one of them fails, redo that chapter's stream challenge before moving on. Everything that follows is built on these four.
