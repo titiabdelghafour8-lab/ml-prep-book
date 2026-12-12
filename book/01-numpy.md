@@ -5,7 +5,7 @@ lang: en
 
 # Chapter 1. Python and NumPy for ML
 
-Almost every ML bug that raises no error is an array bug: a wrong axis, a shared piece of memory, a number that did not fit its type. This chapter shows how arrays really work, so that you can predict what your code does before you run it.
+Many of the ML bugs that raise no error are array bugs: a wrong axis, a shared piece of memory, a number that did not fit its type. This chapter shows how arrays really work, so that you can predict what your code does before you run it.
 
 **You need:** basic Python: functions, classes, lists.
 
