@@ -42,6 +42,13 @@ function Blocks(blocks)
         out[#out + 1] = pandoc.RawBlock("latex", "\\needspace{" .. (n + 4) * 13 .. "pt}")
       end
     end
+    if b.t == "Table" then  -- short tables stay on one page
+      local rows = 0
+      for _, body in ipairs(b.bodies) do rows = rows + #body.body end
+      if rows <= 10 then
+        out[#out + 1] = pandoc.RawBlock("latex", "\\needspace{" .. (rows + 3) * 18 .. "pt}")
+      end
+    end
     out[#out + 1] = b
   end
   return out
