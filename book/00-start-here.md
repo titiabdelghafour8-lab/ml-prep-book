@@ -44,9 +44,9 @@ You will be interviewed and judged on what you can do alone. But AI tools are pa
 | Exercises, investigations, timed coding, stream challenges | no AI at all |
 | A passage you do not understand, after two readings | ask for another explanation, then close it and write your own |
 | After you finish an exercise | ask for a critical review of *your* code |
-| Projects | yes, if you can explain and defend every line you keep |
+| Projects | you write the core alone; AI may explain ideas, review finished code and help with setup files |
 
-One test settles the doubtful cases: *could I write this again tomorrow, alone?*
+One test settles the doubtful cases: *could I write this again tomorrow, alone?* Work that fails the test can still be useful, but it is not evidence of your skill. If you show it, say that AI made it.
 
 ## 0.4 Set up
 
