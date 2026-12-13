@@ -11,5 +11,5 @@ The standard is `CHAPTER_GUIDE.md`. The plan is `OUTLINE.md`. The state is `STAT
 2. **Write.** One `chapter-writer` per chapter, one after the other: each needs the previous chapter. Sonnet-class models are not enough for this; use the session's model.
 3. **Check it yourself.** Read the chapter in full, run the tests, look at the pages. Fix what you can, and send the rest back to the same writer.
 4. **Review the part.** One `chapter-reviewer` that wrote none of it. Verify each finding before you act on it. Fix every "wrong" and "confusing" finding, log errors in `ERRATA.md`, and test the fixes.
-5. **Close the part.** Skip test and answers in `solutions/partN/`, catch-up table, the end-of-part checks, milestone boxes and project briefs that the part unlocks, `python tools/build.py all`, the whole test suite, ten searches in the index, then commit. Never push.
+5. **Close the part.** Skip test and answers in `solutions/partN/`, catch-up table, the end-of-part checks, milestone boxes and project briefs that the part unlocks, `python tools/build.py all`, the whole test suite, ten searches in the index, then commit and push to the private repository. Never make it public.
 6. Check the usage limit before each chapter. Stop between chapters, never inside one, and say what is done and what is not.

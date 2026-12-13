@@ -12,7 +12,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | 6 | 27 to 34 | | | |
 | 7 | 35 to 37 | | | |
 
-Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. Nothing is pushed.
+Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. The private repository on GitHub (`ml-prep-book`) gets every finished, tested chapter. Keep it private.
 
 ## Next steps
 1. Chapter 7, then Chapter 8, with the briefs below. One writer each, then a full read and the tests.
