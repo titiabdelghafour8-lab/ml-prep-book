@@ -6,7 +6,7 @@ our method (models G to L) beats the old one (models A to F)." What do these dat
 import numpy as np
 
 
-def load():
+def load() -> tuple[np.ndarray, np.ndarray]:
     """Return (scores (12, N) of 0 or 1, document id of each question (N,)). Treat as a black box."""
     rng = np.random.default_rng(1)
     sizes = np.concatenate([np.full(6, 60), np.full(60, 4)])

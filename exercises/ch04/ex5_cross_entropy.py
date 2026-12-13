@@ -2,7 +2,8 @@
 import numpy as np
 
 
-def cross_entropy_and_grad(logits, targets, ignore_index=-100):
+def cross_entropy_and_grad(logits: np.ndarray, targets: np.ndarray,
+                           ignore_index: int = -100) -> tuple[float, np.ndarray]:
     """Return (mean loss, dloss/dlogits).
 
     logits: (N, C) floats. targets: (N,) integers.

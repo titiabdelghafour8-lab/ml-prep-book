@@ -5,7 +5,7 @@ small product is cheaper."""
 import numpy as np
 
 
-def orthogonalize(g, steps=12):
+def orthogonalize(g: np.ndarray, steps: int = 25) -> np.ndarray:
     if g.shape[0] > g.shape[1]:
         return orthogonalize(g.T, steps).T
     x = g / np.linalg.norm(g)

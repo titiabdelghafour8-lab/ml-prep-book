@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def compress(x, k):
+def compress(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Describe each row of x (N, D) with k numbers, losing as little as possible.
 
     Return (mean, directions, codes) with shapes (D,), (k, D) and (N, k), such that

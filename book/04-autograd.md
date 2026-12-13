@@ -111,7 +111,7 @@ Matrix multiplication is associative, so any order gives the same answer, but no
 - **From the left** (reverse mode): row times matrix, every time. Cost: about $kD^2$.
 - **From the right** (forward mode): matrix times matrix, every time. Cost: about $kD^3$.
 
-More generally, for a function with $n$ inputs and $m$ outputs, forward mode needs $n$ passes to build the full Jacobian and reverse mode needs $m$. Each pass costs a small constant factor (below 6, and typically 2 to 3) times the function itself [[1]](#ref1). Training has millions of inputs and one output, so reverse mode wins by a factor of millions.
+More generally, for a function with $n$ inputs and $m$ outputs, forward mode needs $n$ passes to build the full Jacobian and reverse mode needs $m$. Each pass costs a small constant factor (below 6, and typically 2 to 3) times the function itself [[1]](#ref1). Training has millions of inputs and one output, so reverse mode wins by a factor of millions. Applied to a neural network, reverse mode is called **backpropagation**.
 
 **The price is memory.** The product starts at the *last* layer, but $J_1$ depends on values computed by the *first*. So the forward pass must save its intermediate results until the backward pass consumes them. Inference can drop each result as soon as the next layer has used it. That is the main reason training needs so much more memory.
 
@@ -411,6 +411,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 7. A teammate's regression loss goes down, but every prediction is nearly the same. What do you suspect?
 
 ## 4.15 Practice and further reading
+
+### Timed coding
+
+Three problems of the kind that coding interviews use, in `exercises/ch04/timed04.py`. One per day, with a clock, no AI and no notes. The tests also check that your solution is fast enough: `pytest exercises/ch04 -k timed`.
+
+| Problem | Minutes |
+|:-----------------------------------------------------------------|:-----------|
+| Count groups of linked documents | 15 |
+| Earliest finish of jobs that need each other | 25 |
+| Convert units through a network of rates | 25 |
 
 ### On TensorTonic
 

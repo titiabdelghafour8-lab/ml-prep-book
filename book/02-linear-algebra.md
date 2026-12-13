@@ -320,6 +320,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ## 2.12 Practice and further reading
 
+### Timed coding
+
+Three problems of the kind that coding interviews use, in `exercises/ch02/timed02.py`. One per day, with a clock, no AI and no notes. The tests also check that your solution is fast enough: `pytest exercises/ch02 -k timed`.
+
+| Problem | Minutes |
+|:-----------------------------------------------------------------|:-----------|
+| Pair whose sum is closest to a target, in a sorted list | 10 |
+| Maximum of every window of $k$ neighbours | 20 |
+| Shortest span that contains all the needed tokens | 30 |
+
 ### On TensorTonic
 
 Do these a few days after the section, timed and without AI. The study plan [Linear Algebra](https://www.tensortonic.com/study-plans/math-linear-algebra) has more if you need it.

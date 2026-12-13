@@ -23,7 +23,8 @@ Let `s = 1 - tanh(2)^2 = 0.070651`.
    so Abar = Cbar B^T.
 5. **Accumulation.** Within one pass, a value used several times needs the sum of its contributions.
    Across calls, adding lets you split a large batch into small ones: run backward on each, then take one
-   optimizer step. If each small loss is a mean, divide it by the number of small batches.
+   optimizer step. If each small loss is a mean, weight it by its share of the examples.
+   Dividing by the number of small batches is right only when they all have the same size (Exercise 5.3).
 6. **Failed check.** Float64? Reasonable h, near 1e-5? Inputs away from kinks and ties? Is the function
    deterministic (no dropout, fixed seed)? Then test one operation at a time, starting with
    those that broadcast or reuse a value.

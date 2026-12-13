@@ -39,7 +39,12 @@ Read one hint, then try again for at least ten minutes.
 2. (b) Write the loss as a function of one number, s = -y w^T x, and differentiate twice.
 3. (c) Follow the softmax example of Section 5.9. Only the derivative of the penalty changes.
 
+## Timed coding
+1. `top_words`: Count first. One sort key can hold both rules: (minus the count, the word).
+2. `RunningMedian`: Keep the smaller half in one heap and the larger half in another. The median is at their tops.
+3. `edit_distance`: Let D[i][j] be the distance between the first i items of a and the first j of b. What was the last operation?
+
 ## Stream challenge
-1. A fixed learning rate cannot suit all three. Try a step, and halve it when the loss does not go down.
-2. Momentum helps on the bowl. To do better, learn the curvature: y = change in gradient is about H times s = change in w.
-3. Look up L-BFGS after the stream, and compare it with what you wrote.
+1. Write backtracking first, along d = -gradient. Test it on the valley: it goes down, but slowly.
+2. Now keep B and correct it after each step (end of Section 5.9). The accepted trial already gave you the next gradient, so do not ask for it twice.
+3. B = I has the wrong scale. Make the very first step no longer than 1. Before the first correction, multiply I by (s^T y) / (y^T y).

@@ -1,9 +1,12 @@
 """Weight each piece by its number of examples. Clip once, at the end: clipping each piece would
 change the direction of the total."""
+from collections.abc import Callable
+
 import numpy as np
 
 
-def accumulated_gradient(grad_mean, pieces, max_norm):
+def accumulated_gradient(grad_mean: Callable[[np.ndarray], list[np.ndarray]], pieces: list[np.ndarray],
+                         max_norm: float) -> list[np.ndarray]:
     total, count = None, sum(len(p) for p in pieces)
     for piece in pieces:
         grads = grad_mean(piece)

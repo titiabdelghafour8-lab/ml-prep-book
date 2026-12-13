@@ -5,10 +5,11 @@ Run this file and look at sizes 1023, 1024 and 1025.
 """
 import timeit
 
+
 import numpy as np
 
 
-def ns_per_element(n, repeat=7):
+def ns_per_element(n: int, repeat: int = 7) -> float:
     a, b = np.ones((n, n)), np.empty((n, n))
 
     def copy():

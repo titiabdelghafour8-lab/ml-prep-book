@@ -6,7 +6,8 @@ import numpy as np
 from tensor import Tensor, cross_entropy
 
 
-def gradient_norms(scale, depth=20, width=64, seed=0, activation="tanh"):
+def gradient_norms(scale: float, depth: int = 20, width: int = 64, seed: int = 0,
+                   activation: str = "tanh") -> list[float]:
     """Build a network whose weights have standard deviation scale / sqrt(width).
 
     Return the norm of the gradient of each weight matrix, from the first layer to the last.

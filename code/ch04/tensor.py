@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from value import topological_order
 
@@ -24,7 +25,7 @@ class Tensor:
 
     def __init__(
         self,
-        data,
+        data: ArrayLike,
         requires_grad: bool = False,
         parents: tuple[Tensor, ...] = (),
         vjp: Callable | None = None,
@@ -38,7 +39,7 @@ class Tensor:
 # [/snip]
 
 # [snip:tensor_elementwise]
-    def __add__(self, other) -> Tensor:
+    def __add__(self, other: Tensor | ArrayLike) -> Tensor:
         other = as_tensor(other)
         return Tensor(
             self.data + other.data,
@@ -46,7 +47,7 @@ class Tensor:
             vjp=lambda g: (unbroadcast(g, self.shape), unbroadcast(g, other.shape)),
         )
 
-    def __mul__(self, other) -> Tensor:
+    def __mul__(self, other: Tensor | ArrayLike) -> Tensor:
         other = as_tensor(other)
         return Tensor(
             self.data * other.data,
@@ -59,7 +60,7 @@ class Tensor:
 # [/snip]
 
 # [snip:tensor_matmul]
-    def __matmul__(self, other) -> Tensor:
+    def __matmul__(self, other: Tensor | ArrayLike) -> Tensor:
         other = as_tensor(other)
         if self.data.ndim != 2 or other.data.ndim != 2:
             raise ValueError("this engine only multiplies 2-D matrices")
@@ -71,7 +72,7 @@ class Tensor:
 # [/snip]
 
 # [snip:tensor_sum]
-    def sum(self, axis=None, keepdims: bool = False) -> Tensor:
+    def sum(self, axis: int | None = None, keepdims: bool = False) -> Tensor:
         def vjp(g):
             if axis is not None and not keepdims:
                 g = np.expand_dims(g, axis)  # put the summed axis back
@@ -115,13 +116,13 @@ class Tensor:
     def __neg__(self) -> Tensor:
         return self * -1.0
 
-    def __sub__(self, other) -> Tensor:
+    def __sub__(self, other: Tensor | ArrayLike) -> Tensor:
         return self + (-as_tensor(other))
 
-    def __rsub__(self, other) -> Tensor:
+    def __rsub__(self, other: Tensor | ArrayLike) -> Tensor:
         return as_tensor(other) - self
 
-    def __truediv__(self, other) -> Tensor:
+    def __truediv__(self, other: Tensor | ArrayLike) -> Tensor:
         return self * as_tensor(other) ** -1.0
 
     __radd__ = __add__
@@ -149,7 +150,7 @@ class Tensor:
 # [/snip]
 
 
-def as_tensor(x) -> Tensor:
+def as_tensor(x: Tensor | ArrayLike) -> Tensor:
     return x if isinstance(x, Tensor) else Tensor(x)
 
 

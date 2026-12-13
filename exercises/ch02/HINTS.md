@@ -36,6 +36,11 @@ Read one hint, then try again for at least ten minutes.
 2. Along a direction p, the best step is (r^T r) / (p^T A p).
 3. New direction: the new residual plus (new r^T r / old r^T r) times the old direction.
 
+## Timed coding
+1. `closest_pair`: Start with the smallest and the largest. If the sum is too small, which of the two can never be useful again?
+2. `sliding_max`: When a new value arrives, which older values can never be a maximum again? Keep the others in a deque.
+3. `shortest_span`: Move the right end until the span is complete, then move the left end until it is not. Count what is missing.
+
 ## Stream challenge
 1. Fix V. Which rows of V matter for user i? Only those of the films that user i rated.
 2. Solve (F^T F + reg I) u_i = F^T r_i for each user, where F holds those rows.

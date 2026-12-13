@@ -4,13 +4,14 @@ import numpy as np
 
 
 class TrainableAdamW:
-    def __init__(self, params, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.1):
+    def __init__(self, params: list[np.ndarray], betas: tuple[float, float] = (0.9, 0.999),
+                 eps: float = 1e-8, weight_decay: float = 0.1) -> None:
         self.params, self.betas, self.eps, self.weight_decay = params, betas, eps, weight_decay
         self.m = [np.zeros_like(p) for p in params]
         self.v = [np.zeros_like(p) for p in params]
         self.t = 0
 
-    def step(self, grads, lr):
+    def step(self, grads: list[np.ndarray], lr: float) -> None:
         self.t += 1
         b1, b2 = self.betas
         for p, m, v, g in zip(self.params, self.m, self.v, grads):
@@ -20,10 +21,10 @@ class TrainableAdamW:
                 p -= lr * self.weight_decay * p
             p -= lr * (m / (1 - b1**self.t)) / (np.sqrt(v / (1 - b2**self.t)) + self.eps)
 
-    def state_dict(self):
+    def state_dict(self) -> dict:
         return {"t": self.t, "m": [a.copy() for a in self.m], "v": [a.copy() for a in self.v]}
 
-    def load_state_dict(self, state):
+    def load_state_dict(self, state: dict) -> None:
         self.t = state["t"]
         self.m = [a.copy() for a in state["m"]]
         self.v = [a.copy() for a in state["v"]]

@@ -6,7 +6,7 @@ relevant if it has the same topic as the query. The embeddings contain the topic
 import numpy as np
 
 
-def load(seed, n=1500, dim=64, topics=20):
+def load(seed: int, n: int = 1500, dim: int = 64, topics: int = 20) -> tuple[np.ndarray, np.ndarray]:
     """Return (embeddings (n, dim), topic of each row). Treat this function as a black box."""
     world, rng = np.random.default_rng(1234), np.random.default_rng(seed)
     centers = world.normal(size=(topics, dim))
@@ -16,7 +16,7 @@ def load(seed, n=1500, dim=64, topics=20):
     return mix @ shared + centers[topic] + 1.5 * rng.normal(size=(n, dim)), topic
 
 
-def precision_at_10(x, topic):
+def precision_at_10(x: np.ndarray, topic: np.ndarray) -> float:
     """Share of relevant documents among the 10 most similar, averaged over all queries."""
     x = x / np.linalg.norm(x, axis=1, keepdims=True)
     cos = x @ x.T

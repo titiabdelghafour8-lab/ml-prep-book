@@ -4,7 +4,8 @@ singular values that are zero, up to rounding."""
 import numpy as np
 
 
-def remove_directions(x, directions):
+def remove_directions(x: np.ndarray, directions: np.ndarray) -> np.ndarray:
+    directions = np.asarray(directions, dtype=float)
     _, s, vt = np.linalg.svd(directions, full_matrices=False)
     tol = s[0] * max(directions.shape) * np.finfo(directions.dtype).eps
     basis = vt[s > tol]  # (rank, D), orthonormal rows

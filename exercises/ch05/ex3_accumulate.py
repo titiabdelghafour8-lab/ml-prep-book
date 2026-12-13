@@ -1,7 +1,11 @@
 """Exercise 5.3 (core): a batch too large for memory, in small pieces."""
+from collections.abc import Callable
+
+import numpy as np
 
 
-def accumulated_gradient(grad_mean, pieces, max_norm):
+def accumulated_gradient(grad_mean: Callable[[np.ndarray], list[np.ndarray]], pieces: list[np.ndarray],
+                         max_norm: float) -> list[np.ndarray]:
     """grad_mean(piece) returns a list of arrays: the gradient of the MEAN loss over that piece.
     pieces: list of batches of different lengths.
 

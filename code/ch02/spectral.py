@@ -5,7 +5,9 @@ import numpy as np
 
 
 # [snip:power]
-def top_eigenvector(a: np.ndarray, steps: int = 200, seed: int = 0):
+def top_eigenvector(
+    a: np.ndarray, steps: int = 200, seed: int = 0
+) -> tuple[float, np.ndarray]:
     """Eigenpair of a symmetric matrix whose largest |eigenvalue| stands alone."""
     v = np.random.default_rng(seed).normal(size=len(a))
     for _ in range(steps):
@@ -24,7 +26,9 @@ def low_rank(a: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 # [snip:randomized]
-def randomized_low_rank(a, k, extra=10, power=2, seed=0):
+def randomized_low_rank(
+    a: np.ndarray, k: int, extra: int = 10, power: int = 2, seed: int = 0
+) -> tuple[np.ndarray, np.ndarray]:
     """Almost the same factors, without a full SVD. a: (M, N)."""
     rng = np.random.default_rng(seed)
     y = a @ rng.normal(size=(a.shape[1], k + extra))  # random mixtures of the columns

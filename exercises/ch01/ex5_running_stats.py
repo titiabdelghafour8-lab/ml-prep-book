@@ -1,4 +1,7 @@
 """Exercise 1.5 (core): mean and standard deviation of data too large for memory."""
+from __future__ import annotations
+
+import numpy as np
 
 
 class RunningStats:
@@ -8,20 +11,20 @@ class RunningStats:
     Derive the update on paper first. Accumulating the sum of x**2 is not accurate enough.
     """
 
-    def __init__(self, dim):
+    def __init__(self, dim: int) -> None:
         raise NotImplementedError
 
-    def update(self, batch):
+    def update(self, batch: np.ndarray) -> None:
         raise NotImplementedError
 
-    def merge(self, other):
+    def merge(self, other: RunningStats) -> None:
         """Absorb the statistics of another worker, as if its batches had been fed here."""
         raise NotImplementedError
 
     @property
-    def mean(self):
+    def mean(self) -> np.ndarray:
         raise NotImplementedError
 
     @property
-    def std(self):
+    def std(self) -> np.ndarray:
         raise NotImplementedError

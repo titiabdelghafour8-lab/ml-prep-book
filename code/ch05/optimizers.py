@@ -8,7 +8,7 @@ import numpy as np
 
 # [snip:momentum]
 class SGD:
-    def __init__(self, params: list[np.ndarray], momentum: float = 0.0):
+    def __init__(self, params: list[np.ndarray], momentum: float = 0.0) -> None:
         self.params, self.momentum = params, momentum
         self.velocity = [np.zeros_like(p) for p in params]
 
@@ -22,7 +22,13 @@ class SGD:
 
 # [snip:adamw]
 class AdamW:
-    def __init__(self, params, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0):
+    def __init__(
+        self,
+        params: list[np.ndarray],
+        betas: tuple[float, float] = (0.9, 0.999),
+        eps: float = 1e-8,
+        weight_decay: float = 0.0,
+    ) -> None:
         self.params, self.betas = params, betas
         self.eps, self.weight_decay = eps, weight_decay
         self.m = [np.zeros_like(p) for p in params]  # average gradient
@@ -43,7 +49,9 @@ class AdamW:
 
 
 # [snip:schedule]
-def warmup_cosine(step: int, peak: float, warmup: int, total: int, floor: float = 0.0):
+def warmup_cosine(
+    step: int, peak: float, warmup: int, total: int, floor: float = 0.0
+) -> float:
     """Learning rate for step 0, 1, ..., total - 1."""
     if step < warmup:
         return peak * (step + 1) / warmup

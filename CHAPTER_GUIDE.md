@@ -3,7 +3,8 @@
 ## Files for chapter NN
 - `book/NN-name.md`, figures in `book/figures/chNN-*.{svg,pdf}` made by `code/chNN/figures_chNN.py`
 - `code/chNN/` code shown in the book, with `test_*.py`. Regions shown are marked `# [snip:name]` ... `# [/snip]`
-- `exercises/chNN/` starter files `exK_name.py`, `challengeNN.py`, `test_chNN.py`, `HINTS.md`, and `investigationNN.py`
+- `exercises/chNN/` starter files `exK_name.py`, `challengeNN.py`, `test_chNN.py`, `HINTS.md`, `investigationNN.py`,
+  and `timedNN.py` with `test_timedNN.py` (three general coding problems: correct *and* fast enough)
 - `solutions/chNN/` same file names, plus `ANSWERS.md` and `INVESTIGATION.md` (findings and a 5-point grid)
 - Each part also needs a skip test, a catch-up table (see chapter 0) and answers in `solutions/partN/`
 - Module names must be unique across chapters: every chapter folder is on `sys.path`
@@ -14,7 +15,7 @@
 ## Section order
 Opening and "After this chapter you can" / the problem / theory, small numeric example before each general proof /
 code in explained pieces / mistakes table / in production / exercises / explain it out loud /
-practice and further reading / stream challenge / milestone if one is unlocked
+practice and further reading (timed coding, TensorTonic, sources) / stream challenge / milestone if one is unlocked
 
 ## Review checklist (from the chapter 4 review)
 1. Every general result has a small worked example with real numbers first.
@@ -29,7 +30,10 @@ practice and further reading / stream challenge / milestone if one is unlocked
 10. Read every printed output against the sentence next to it: two examples in Part 1 did not show what the text said.
 11. Pages checked by eye: labels, page breaks, overflow.
 12. A separate reviewer redoes every derivation. Errors go to `ERRATA.md`. In Part 1 this found 8 errors that tests could not see.
-13. Each test file is tried with plausible wrong answers, not only with a blank file.
+13. Each test file is tried with plausible wrong answers, not only with a blank file. Use groups of unequal sizes, both signs, and 0 in the padding.
+14. A stream challenge can be won with what the book has taught by then. Try it with the chapter's own methods first.
+15. Every function in `code/`, `exercises/` and `solutions/` has type hints.
+16. Search the index for ten words a reader would type. Each must find something useful.
 
 ## Known build limits (MiKTeX on this PC)
 `fancyvrb`, `fvextra`, `tcolorbox` and `unicode-math` do not work, so `tools/` avoids them.

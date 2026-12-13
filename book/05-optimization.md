@@ -16,6 +16,7 @@ Chapter 4 gave us the gradient. This chapter is about what to do with it. You wi
 - explain warmup, decay schedules and gradient clipping
 - find a good learning rate in a few short runs
 - recognize a convex problem, and optimize under a constraint
+- replace the learning rate by a line search when the loss is exact
 
 Exercises marked *optional* can wait for a second pass. All code lives in `code/ch05` and is tested.
 
@@ -276,6 +277,22 @@ This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability
 
 **What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It replaces the update $USV^\top$ by $UV^\top$, so that all directions get equal strength [[7]](#ref7). Exercise 5.7 builds its key step.
 
+### Learn the curvature as you go
+
+So far the gradients were noisy and $D$ was huge. When you can compute the loss *exactly* and $D$ is small, as in classical statistics, two ideas replace the learning rate.
+
+**Backtracking.** Take a direction $d$ that goes down, $\nabla f(w)^\top d < 0$, and try the full step. If the loss does not fall enough, halve the step $t$ and try again. "Enough" means a small fraction of what the slope promises:
+
+$$f(w + t\,d) \leq f(w) + 10^{-4}\; t\, \nabla f(w)^\top d .$$
+
+**Curvature from history.** Suppose a step $s$ changed the gradient by $y$. On a bowl, $y = Hs$. So every step measures the curvature along $s$, for free. Keep a matrix $B$, your current guess of $H^{-1}$. Start from $B = I$, step along $d = -B\,\nabla f(w)$, and after each step correct $B$ so that it explains what you just saw, $By = s$. This correction is called **BFGS**:
+
+$$B \;\leftarrow\; (I - \rho\, s y^\top)\, B\, (I - \rho\, y s^\top) + \rho\, s s^\top, \qquad \rho = \frac{1}{y^\top s} .$$
+
+Check it with numbers, in one dimension with $H = 100$. A step $s = 0.1$ changes the gradient by $y = 10$, so $\rho = 1$. Both brackets are $1 - 1 = 0$, and the new $B$ is $0.1^2 = 0.01 = 1/H$. One step was enough. In general, $(I - \rho\, y s^\top)\, y = y - y = 0$, so only the last term acts on $y$, and $By = \rho\, s\, (s^\top y) = s$. If $y^\top s \leq 0$, skip the correction. Otherwise $-B\,\nabla f$ may no longer point down.
+
+On the bowl of Section 5.2, these two ideas need 6 gradients, where plain gradient descent at its best rate needs 691. The price is $D^2$ numbers for $B$. **L-BFGS** avoids it by keeping only the last few pairs $(s, y)$. And with mini-batches, $y$ measures noise as much as curvature, which is one reason why neural networks are still trained with AdamW. You will assemble these pieces yourself in the stream challenge.
+
 ## 5.10 Mistakes you will make
 
 | Symptom | Likely cause |
@@ -346,6 +363,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ## 5.14 Practice and further reading
 
+### Timed coding
+
+Three problems of the kind that coding interviews use, in `exercises/ch05/timed05.py`. One per day, with a clock, no AI and no notes. The tests also check that your solution is fast enough: `pytest exercises/ch05 -k timed`.
+
+| Problem | Minutes |
+|:-----------------------------------------------------------------|:-----------|
+| The $k$ most frequent words | 10 |
+| Median of a growing list of numbers | 25 |
+| Edit distance between two sequences | 25 |
+
 ### On TensorTonic
 
 Do these a few days after the section, timed and without AI. The study plan [Optimization](https://www.tensortonic.com/study-plans/math-optimization) has more if you need it.
@@ -375,7 +402,7 @@ Do these a few days after the section, timed and without AI. The study plan [Opt
 
 ## 5.15 Stream challenge
 
-**The optimization contest.** Write one function that minimizes three functions it has never seen, with a strict budget of gradient calls. One code, one set of settings. The three problems include a badly conditioned bowl and a curved valley, and fixed-rate SGD fails on both.
+**The optimization contest.** Write one function that minimizes three functions it has never seen, with a strict budget of gradient calls. One code, one set of settings. The three problems include a badly conditioned bowl and a curved valley. We searched over learning rates, and even the best AdamW solved only two of the three. The loss is exact here, so use the end of Section 5.9.
 
 - Time limit: 30 minutes. No AI. The book is allowed.
 - File: `exercises/ch05/challenge05.py`

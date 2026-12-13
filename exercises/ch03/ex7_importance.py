@@ -2,9 +2,10 @@
 
 Reinforcement learning does this constantly: it evaluates a new policy with data from the old one.
 """
+import numpy as np
 
 
-def importance_estimate(values, log_p, log_q):
+def importance_estimate(values: np.ndarray, log_p: np.ndarray, log_q: np.ndarray) -> tuple[float, float]:
     """values: (n,) f(x_i) for samples x_i ~ q. log_p, log_q: (n,) log-densities, where log_p is
     known only up to an additive constant. Return (estimate of E_p[f], effective sample size).
 

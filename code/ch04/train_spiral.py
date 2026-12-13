@@ -30,14 +30,16 @@ class MLP:
     def parameters(self) -> list[Tensor]:
         return [p for layer in self.layers for p in layer]
 
-    def __call__(self, x) -> Tensor:
+    def __call__(self, x: Tensor) -> Tensor:
         *hidden, (w_out, b_out) = self.layers
         for w, b in hidden:
             x = (x @ w + b).relu()
         return x @ w_out + b_out
 
 
-def train(model: MLP, x, y, steps: int = 1000, lr: float = 0.5) -> list[float]:
+def train(
+    model: MLP, x: np.ndarray, y: np.ndarray, steps: int = 1000, lr: float = 0.5
+) -> list[float]:
     losses = []
     for _ in range(steps):
         for p in model.parameters():

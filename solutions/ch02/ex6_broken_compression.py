@@ -5,7 +5,7 @@
 import numpy as np
 
 
-def compress(x, k):
+def compress(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     mean = x.mean(axis=0)
     centered = x - mean
     cov = centered.T @ centered / len(x)

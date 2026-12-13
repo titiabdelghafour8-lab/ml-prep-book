@@ -17,6 +17,16 @@ DIST, NOTES = ROOT / "dist", ROOT / "dist" / "notes"
 NOT_TERMS = set("""all every local not once one right row columns properties relative paired increasing
 steps done when keep as evidence from the left always log you are ready if symmetric shape cosine""".split())
 
+# What a reader may type -> part of the title that answers it
+ALIASES = {"mle": "maximum likelihood", "ab test": "is model a better", "a/b test": "is model a better",
+           "hypothesis test": "tests, and how to fool", "not learning": "loss barely moves", "dot product": "length, angle",
+           "not decreasing": "loss barely moves", "loss not going down": "loss barely moves",
+           "cosine similarity": "length, angle", "vanishing gradient": "open investigation: where do the gradients",
+           "exploding gradient": "open investigation: where do the gradients", "seed": "randomness you can repeat",
+           "gradient checking": "check that it works", "overfitting": "chapter 6", "confidence interval": "how sure are you",
+           "line search": "learn the curvature", "svd": "singular value decomposition", "pca": "where ml uses them",
+           "batch size": "noise: stochastic", "reverse mode": "why go backwards"}
+
 
 def plain(fragment: str) -> str:
     fragment = re.sub(r"<annotation.*?</annotation>|<style.*?</style>", "", fragment, flags=re.S)
@@ -63,9 +73,11 @@ def read_chapter(source: Path) -> dict:
     page = page[page.index("</nav>"):] if "</nav>" in page else page
     url = f"dist/{stem}.html"
     fresh = DIST / f"{stem}.new.pdf"  # exists only while the PDF is open in another program
+    nn_timed = ROOT / "exercises" / f"ch{nn}" / f"timed{nn}.py"
     chapter = {"n": number, "url": url, "pdf": f"dist/{fresh.name if fresh.exists() else stem + '.pdf'}",
                "title": plain(re.search(r"<h1[^>]*>(.*?)</h1>", page, flags=re.S).group(1)).split(". ", 1)[1],
-               "sections": [], "terms": {}, "symptoms": [], "exercises": [], "problems": []}
+               "sections": [], "terms": {}, "symptoms": [], "exercises": [], "problems": [], "timed": [],
+               "timed_file": vscode(nn_timed), "bodies": []}
 
     parts = re.split(r'(?=<h[23] id=")', page)[1:]
     for part in parts:
@@ -85,7 +97,10 @@ def read_chapter(source: Path) -> dict:
         if title == "On TensorTonic":
             chapter["problems"] = [(*re.search(r'href="([^"]+)"[^>]*>(.*?)</a>', c[0], flags=re.S).groups(),
                                     plain(c[1]), plain(c[2])) for c in rows(part)]
+        if title == "Timed coding":
+            chapter["timed"] = [(plain(c[0]), plain(c[1])) for c in rows(part)]
         chapter["sections"].append((title, link))
+        chapter["bodies"].append((title, link, plain(part[head.end():])))
         for term in re.findall(r"<strong>(.*?)</strong>", part, flags=re.S):
             name = plain(term)
             skip = name[-1:] in ".:?," or len(name.split()) > 3 or set(name.lower().split()) <= NOT_TERMS
@@ -141,6 +156,7 @@ def chapter_html(c: dict) -> str:
             for x in c["exercises"])
         problems = "".join(f'<li><a href="{u}">{t}</a> <span>{e(l)}, after {e(a[0].lower() + a[1:])}</span></li>'
                            for u, t, l, a in c["problems"])
+        timed = "".join(f"<li>{e(t)} <span>{m} minutes</span></li>" for t, m in c["timed"])
         title, link = c["investigation"]
         goal, where = c["challenge"]
         steps = (step(f"c{n}-read", "read", read)
@@ -148,6 +164,10 @@ def chapter_html(c: dict) -> str:
                         f'<div class="wide"><table>{table}</table></div></details>')
                  + step(f"c{n}-inv", "investigation", f'<a class="go" href="{link}">Investigate {e(title)}</a> '
                         f'<button data-copy="python tools/investigate.py {n}">Copy command</button>')
+                 + step(f"c{n}-timed", "timed coding", f'<details><summary>{len(c["timed"])} timed coding problems</summary>'
+                        f'<ul class="problems">{timed}</ul><div class="tools"><a href="{c["timed_file"]}">Open in VS Code</a>'
+                        f'<button data-copy="pytest exercises/ch{nn} -k timed">Copy test command</button>'
+                        f'<a href="{c["hints"]}#timed-coding">Hints</a></div></details>')
                  + step(f"c{n}-tt", "TensorTonic", f'<details><summary>{len(c["problems"])} TensorTonic problems</summary>'
                         f'<ul class="problems">{problems}</ul></details>')
                  + step(f"c{n}-loud", "out loud", f'<a class="go" href="{c["aloud"]}">Answer the questions out loud</a>')
@@ -175,12 +195,15 @@ def main() -> None:
     search = []  # kind, text shown, address, extra words to match, detail
     for c in chapters:
         tag = f"Chapter {c['n']}"
-        skip = ("Exercises", "Explain it out loud", "Practice and further reading", "On TensorTonic", "To go deeper",
+        skip = ("Exercises", "Explain it out loud", "Practice and further reading", "On TensorTonic", "Timed coding", "To go deeper",
                 "The problem", "Mistakes you will make", "In production", "Stream challenge")
+        hidden = ("Exercises", "On TensorTonic", "Timed coding", "To go deeper")
         search += [["Term", name, link, "", tag] for name, link in c["terms"].values()]
         search += [["Section", t, link, "", tag] for t, link in c["sections"] if not t.endswith(skip)]
         search += [["Symptom", plain(s), link, plain(cause), plain(cause)] for s, cause, link in c["symptoms"]]
         search += [["Exercise", f'{x["id"]} {plain(x["html"])}', f"#chapter-{c['n']}", "", tag] for x in c["exercises"]]
+        search += [["Coding", t, f"#chapter-{c['n']}", "timed coding interview", f"{m} minutes, {tag}"] for t, m in c["timed"]]
+        search += [["Text", t, link, body, tag] for t, link, body in c["bodies"] if not t.endswith(hidden)]
         search += [["TensorTonic", plain(t), u, "", f"{l}, {tag}"] for u, t, l, _ in c["problems"]]
 
     symptoms = "".join(f'<tbody><tr><th colspan="2">{e(c["title"])}</th></tr>' + "".join(
@@ -193,10 +216,14 @@ def main() -> None:
         if here:
             ready += f"<h2>Part {e(part['name'])}</h2>\n" + "\n".join(map(chapter_html, here)) + "\n"
         left = [(n, t) for n, t in part["chapters"] if n not in written]
+        search += [["Later", f"Chapter {n}: {t}", "#later", "", "Not written yet"] for n, t in left]
         if left:
             later += (f"<section><h3>Part {e(part['name'])}</h3><ol>"
                       + "".join(f'<li value="{n}">{e(t)}</li>' for n, t in left) + "</ol>"
                       + (f"<p><b>{e(part['project'])}</b></p>" if part["project"] else "") + "</section>")
+
+    for entry in search:  # words that readers type and the book writes differently
+        entry[3] += "".join(f" {alias}" for alias, text in ALIASES.items() if text in entry[1].lower())
 
     page = (ROOT / "tools" / "index_template.html").read_text(encoding="utf-8")
     data = json.dumps(search, ensure_ascii=False).replace("</", "<\\/")

@@ -1,7 +1,8 @@
 import numpy as np
 
 
-def cross_entropy_and_grad(logits, targets, ignore_index=-100):
+def cross_entropy_and_grad(logits: np.ndarray, targets: np.ndarray,
+                           ignore_index: int = -100) -> tuple[float, np.ndarray]:
     grad = np.zeros_like(logits, dtype=float)
     keep = np.flatnonzero(targets != ignore_index)
     if len(keep) == 0:

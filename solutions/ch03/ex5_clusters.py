@@ -4,7 +4,8 @@ know E[m], so put m in its place: R_g = sum of d - m over text g. The estimate i
 import numpy as np
 
 
-def clustered_difference(a, b, text_id, z=1.96):
+def clustered_difference(a: np.ndarray, b: np.ndarray, text_id: np.ndarray,
+                         z: float = 1.96) -> tuple[float, float, float]:
     d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
     m = d.mean()
     _, group = np.unique(text_id, return_inverse=True)

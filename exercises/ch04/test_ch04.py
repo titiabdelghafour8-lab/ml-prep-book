@@ -7,6 +7,13 @@ import pytest
 rng = np.random.default_rng(7)
 
 
+@pytest.fixture(autouse=True)
+def same_numbers():
+    """Each test draws the same numbers, alone or with the others."""
+    global rng
+    rng = np.random.default_rng(7)
+
+
 def numeric_grad(f, x, h=1e-5):
     """Central differences for a scalar function f of an array x."""
     x = np.array(x, dtype=float)

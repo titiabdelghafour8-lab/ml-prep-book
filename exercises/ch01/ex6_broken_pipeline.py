@@ -5,7 +5,7 @@ It was tested by eye on 64 images of 8 x 8 pixels, and the output "looked fine".
 import numpy as np
 
 
-def prepare(images, labels, seed):
+def prepare(images: np.ndarray, labels: np.ndarray, seed: int) -> tuple[np.ndarray, np.ndarray]:
     """images: (N, H, W) uint8, labels: (N,). Return shuffled (x, y).
 
     Each row of x is one image: flattened, shifted so that pixel value 128 becomes 0,

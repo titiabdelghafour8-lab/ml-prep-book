@@ -41,6 +41,11 @@ Read one hint, try again for 10 minutes, then read the next.
 2. Inside the VJP, run `f` again on fresh tensors that do require gradients.
 3. `backward()` needs a scalar, and you have an incoming gradient `g`. Which scalar has gradient `g`?
 
+## Timed coding
+1. `count_groups`: Start a search at each document that has not been seen. Use an explicit stack, not recursion.
+2. `finish_time`: This is the ordering of Section 4.5 again. A job starts when the last of its needs ends. What is left over if there is a cycle?
+3. `convert`: Units are nodes and rates are edges. Carry the converted amount along while you search.
+
 ## Stream challenge
 1. Softplus for large x is almost x. For very negative x it is almost 0. Factor out the large part.
 2. log(1 + e^x) = max(x, 0) + log(1 + e^-|x|).

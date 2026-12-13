@@ -2,13 +2,13 @@
 
 Part 1 test: first try __ / 15 on ____, second try __ / 15 on ____
 
-| Chapter | Finished | Hours | Exercises passed | Challenge: date and time | What is still weak |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| Chapter | Finished | Hours | Exercises passed | Timed problems solved in time | Challenge: date and time | What is still weak |
+|---|---|---|---|---|---|---|
+| 1 | | | | __ / 3 | | |
+| 2 | | | | __ / 3 | | |
+| 3 | | | | __ / 3 | | |
+| 4 | | | | __ / 3 | | |
+| 5 | | | | __ / 3 | | |
 
 ## Weekly review
 Each week: one exercise from the last chapter, one from a month ago, from an empty file.

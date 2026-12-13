@@ -79,7 +79,7 @@ def as_value(x: Value | float) -> Value:
 
 
 # [snip:topo]
-def topological_order(root):
+def topological_order(root: Value) -> list[Value]:
     """Return every ancestor of root, parents before children."""
     order, seen = [], set()
     stack = [(root, False)]

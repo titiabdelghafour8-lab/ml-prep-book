@@ -1,7 +1,9 @@
+from collections.abc import Callable
+
 from tensor import Tensor
 
 
-def checkpoint(f, *inputs):
+def checkpoint(f: Callable[..., Tensor], *inputs: Tensor) -> Tensor:
     out = f(*[Tensor(x.data) for x in inputs])  # no requires_grad, so no graph
 
     def vjp(g):

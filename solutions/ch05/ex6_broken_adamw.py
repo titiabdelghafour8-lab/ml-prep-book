@@ -6,13 +6,14 @@ import numpy as np
 
 
 class BrokenAdamW:
-    def __init__(self, params, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0):
+    def __init__(self, params: list[np.ndarray], betas: tuple[float, float] = (0.9, 0.999),
+                 eps: float = 1e-8, weight_decay: float = 0.0) -> None:
         self.params, self.betas, self.eps, self.weight_decay = params, betas, eps, weight_decay
         self.m = [np.zeros_like(p) for p in params]
         self.v = [np.zeros_like(p) for p in params]
         self.t = 0
 
-    def step(self, grads, lr):
+    def step(self, grads: list[np.ndarray], lr: float) -> None:
         b1, b2 = self.betas
         self.t += 1
         for p, m, v, g in zip(self.params, self.m, self.v, grads):

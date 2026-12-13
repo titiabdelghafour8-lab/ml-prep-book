@@ -5,7 +5,7 @@ lang: en
 
 # Chapter 0. Start Here
 
-**Keep `index.html` open while you study.** It sits in the book's folder and links every chapter, exercise, hint and practice problem. It also remembers which steps you have done.
+**Keep `index.html` open while you study.** It sits in the book's folder and links every chapter, exercise, hint and practice problem. It also remembers which steps you have done. If the file is missing, you have a fresh copy of the book: run `python tools/build.py all` once. That needs pandoc and XeLaTeX.
 
 Read this chapter once, in one evening. It explains how to use the book, sets up your computer, and finds out which chapters of Part 1 you can skip.
 
@@ -18,18 +18,19 @@ The book explains, shows tested code, sets problems and checks your answers. It 
 1. **Read with the computer open.** When the text prints a result, change one thing and predict the new result before you run it.
 2. **Do the exercises.** Work for 15 minutes before opening a hint, and read only one hint at a time. Read the solution after you pass the tests, or after the last hint. Then compare it with yours.
 3. **Do the open investigation.** It has no tests, because real problems do not come with any.
-4. **Answer the questions out loud**, standing, without notes. If you get stuck, you have found what to reread.
-5. **Wait three days, then do the stream challenge** from an empty file. The wait is the point: it tests what stayed.
-6. **Write three lines in `PROGRESS.md`**: what you can do now, what is still weak, and how many hours it took.
+4. **Do the three timed coding problems**, one per day. They have little to do with the chapter. Coding interviews often use problems like these, and speed comes from regular practice. Say your plan and its cost before you type.
+5. **Answer the questions out loud**, standing, without notes. If you get stuck, you have found what to reread.
+6. **Wait three days, then do the stream challenge** from an empty file. The wait is the point: it tests what stayed.
+7. **Write three lines in `PROGRESS.md`**: what you can do now, what is still weak, and how many hours it took.
 
 With 15 hours per week and one chapter per week, a first guess for the split is below. It is only a guess. After two chapters, replace it with your own numbers.
 
 | Activity | Hours |
 |:-------------------------------------------|:---------|
 | Reading and running the code | 4 |
-| Exercises | 5 |
+| Exercises | 4 |
 | Open investigation | 2 |
-| TensorTonic, timed | 2 |
+| Timed coding and TensorTonic | 3 |
 | Out loud, stream challenge, review of older chapters | 2 |
 
 **Review older chapters.** Each week, redo one exercise from the previous chapter and one from a month ago, from an empty file. It takes less than an hour and keeps the rest from fading.
@@ -40,7 +41,7 @@ You will be interviewed and judged on what you can do alone. But AI tools are pa
 
 | Situation | Allowed |
 |:------------------------------------------------|:-------------------------------------------|
-| Exercises, investigations, stream challenges | no AI at all |
+| Exercises, investigations, timed coding, stream challenges | no AI at all |
 | A passage you do not understand, after two readings | ask for another explanation, then close it and write your own |
 | After you finish an exercise | ask for a critical review of *your* code |
 | Projects | yes, if you can explain and defend every line you keep |

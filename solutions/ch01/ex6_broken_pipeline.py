@@ -5,7 +5,7 @@
 import numpy as np
 
 
-def prepare(images, labels, seed):
+def prepare(images: np.ndarray, labels: np.ndarray, seed: int) -> tuple[np.ndarray, np.ndarray]:
     x = images.reshape(len(images), -1).astype(np.float64) - 128
     x = x / np.linalg.norm(x, axis=1, keepdims=True)
     order = np.random.default_rng(seed).permutation(len(x))

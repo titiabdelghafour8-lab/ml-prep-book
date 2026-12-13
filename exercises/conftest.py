@@ -12,4 +12,4 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     source = "solutions" if config.getoption("--solutions") else "exercises"
     folders = sorted((ROOT / source).glob("ch*")) + sorted((ROOT / "code").glob("ch*"))
-    sys.path[:0] = [str(f) for f in folders]
+    sys.path[:0] = [str(f) for f in folders] + [str(ROOT / "exercises")]

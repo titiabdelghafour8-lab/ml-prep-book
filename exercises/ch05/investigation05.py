@@ -6,7 +6,7 @@ import numpy as np
 from optimizers import SGD
 
 
-def load():
+def load() -> tuple[np.ndarray, np.ndarray]:
     """Return inputs (N, D) and targets (N,). Treat as a black box at first."""
     rng = np.random.default_rng(0)
     x = rng.normal(size=(1600, 10))
@@ -17,7 +17,8 @@ def load():
     return x, y
 
 
-def train(x, y, lr=0.02, momentum=0.9, epochs=6, batch=32):
+def train(x: np.ndarray, y: np.ndarray, lr: float = 0.02, momentum: float = 0.9,
+          epochs: int = 6, batch: int = 32) -> list[float]:
     """Linear regression. Return the loss of each batch, measured before its update."""
     w, losses = np.zeros(x.shape[1]), []
     opt = SGD([w], momentum)

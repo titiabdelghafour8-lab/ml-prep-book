@@ -98,8 +98,8 @@ Post-train a small model with RL on a task whose answers can be checked automati
 several seeds, an honest failure analysis, tests, and a public write-up.
 
 ## Threads that run through the whole book
-- **Software engineering:** from week 1, all code is typed, tested and reviewed. Part 6 goes deeper, it does not start it.
-- **Timed coding:** weekly, no AI, 100 to 150 selected problems in total.
+- **Software engineering:** from week 1, all code in files is typed, tested and reviewed. Part 6 goes deeper, it does not start it.
+- **Timed coding:** three general interview problems per chapter (`timedNN.py`), no AI, about 100 in total. The tests also check the speed.
 - **Review:** spaced repetition weekly, and a closed-book test after each part.
 - **Open source:** a ladder that starts at milestone M3 and climbs through M6 and M9.
 - **Papers:** one a week from Part 3, first reproduction at milestone M5.

@@ -1,8 +1,10 @@
 """Exercise 4.8 (optional, hard): trade compute for memory."""
+from collections.abc import Callable
+
 from tensor import Tensor
 
 
-def checkpoint(f, *inputs):
+def checkpoint(f: Callable[..., Tensor], *inputs: Tensor) -> Tensor:
     """Compute f(*inputs) without keeping f's internal graph.
 
     f takes Tensors and returns one Tensor. The result must behave like f(*inputs)

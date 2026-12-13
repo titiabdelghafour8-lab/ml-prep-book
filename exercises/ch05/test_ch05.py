@@ -1,3 +1,4 @@
+import ast
 import inspect
 
 import numpy as np
@@ -132,10 +133,11 @@ def test_ex6_many_steps():
 def test_ex7_orthogonalize(shape):
     import ex7_newton_schulz as m
 
-    assert "svd" not in inspect.getsource(m).split('"""')[-1]
+    names = {getattr(n, "attr", getattr(n, "id", "")) for n in ast.walk(ast.parse(inspect.getsource(m)))}
+    assert "svd" not in names, "matrix products and norms only"
     g = np.random.default_rng(1).normal(size=shape)
     u, _, vt = np.linalg.svd(g, full_matrices=False)
-    np.testing.assert_allclose(m.orthogonalize(g, steps=25), u @ vt, atol=1e-6)
+    np.testing.assert_allclose(m.orthogonalize(g), u @ vt, atol=1e-6)
 
 
 # ---------------------------------------------------------------- challenge

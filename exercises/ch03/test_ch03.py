@@ -19,7 +19,7 @@ def test_ex2_frequencies():
         np.testing.assert_allclose(freq[:3], want[row], atol=0.006)
         assert freq[3] == 0
     tree = ast.parse(inspect.getsource(m))
-    assert not any(isinstance(t, (ast.For, ast.While, ast.ListComp)) for t in ast.walk(tree))
+    assert not any(isinstance(t, (ast.For, ast.While, ast.ListComp, ast.GeneratorExp)) for t in ast.walk(tree))
 
 
 # ---------------------------------------------------------------- 3.3
@@ -58,6 +58,15 @@ def test_ex5_small_case():
     assert m == 0.5 and hi - m == pytest.approx(1.96 * np.sqrt(2) / 4) and m - lo == pytest.approx(hi - m)
 
 
+def test_ex5_texts_of_different_sizes():
+    from ex5_clusters import clustered_difference
+
+    m, lo, hi = clustered_difference(np.array([1, 0, 0, 0]), np.zeros(4), np.array([5, 9, 9, 9]))
+    # the mean is over questions, not over texts: m = 1/4. R = 3/4 and -3/4, so the variance is (9/8) / 16
+    assert m == pytest.approx(0.25) and hi - m == pytest.approx(1.96 * np.sqrt(9 / 8) / 4)
+    assert m - lo == pytest.approx(hi - m)
+
+
 def test_ex5_interval_covers_the_truth():
     from ex5_clusters import clustered_difference
 
@@ -77,9 +86,11 @@ def test_ex6_perplexity():
 
     probs = np.full((3, 8), 1 / 50)
     assert perplexity(probs, np.array([8, 8, 8])) == pytest.approx(50)
-    probs = np.array([[0.5, 0.5, 0.001, 0.001], [0.1, 0.1, 0.1, 0.1]])
     want = np.exp(-(2 * np.log(0.5) + 4 * np.log(0.1)) / 6)
-    assert perplexity(probs, np.array([2, 4])) == pytest.approx(want)
+    for pad in (0.001, 0.0):
+        probs = np.array([[0.5, 0.5, pad, pad], [0.1, 0.1, 0.1, 0.1]])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            assert perplexity(probs, np.array([2, 4])) == pytest.approx(want), f"padding {pad}"
 
 
 # ---------------------------------------------------------------- 3.7

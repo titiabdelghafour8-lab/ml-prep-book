@@ -31,11 +31,14 @@ def test_ex2_shape():
 def test_ex2_strides():
     from ex2_broadcast import broadcast_strides
 
-    cases = [((3,), (2, 3)), ((3, 1), (3, 4)), ((2, 1, 4), (5, 2, 3, 4)), ((), (2, 2)), ((2, 3), (2, 3))]
+    cases = [((3,), (2, 3)), ((3, 1), (3, 4)), ((2, 1, 4), (5, 2, 3, 4)), ((), (2, 2)), ((2, 3), (2, 3)),
+             ((1, 3), (1, 3)), ((1, 3), (2, 1, 3))]
     for shape, target in cases:
         x = np.zeros(shape)
         got = broadcast_strides(shape, x.strides, target)
-        assert tuple(got) == np.broadcast_to(x, target).strides, (shape, target)
+        want = np.broadcast_to(x, target).strides
+        assert len(got) == len(target)
+        assert all(g == w for g, w, n in zip(got, want, target) if n != 1), (shape, target)
 
 
 # ---------------------------------------------------------------- 1.3

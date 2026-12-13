@@ -3,7 +3,7 @@ subtracted to avoid overflow."""
 import numpy as np
 
 
-def importance_estimate(values, log_p, log_q):
+def importance_estimate(values: np.ndarray, log_p: np.ndarray, log_q: np.ndarray) -> tuple[float, float]:
     log_w = log_p - log_q
     w = np.exp(log_w - log_w.max())
     w /= w.sum()

@@ -1,4 +1,6 @@
 """Compare optimizers on the spiral network of Chapter 4."""
+from collections.abc import Callable, Sequence
+
 import numpy as np
 from optimizers import SGD, AdamW, warmup_cosine
 from tensor import Tensor, cross_entropy
@@ -13,7 +15,8 @@ OPTIMIZERS = {
 
 
 # [snip:run]
-def final_loss(make_optimizer, lr, schedule=False, steps=400, batch=32, seed=0):
+def final_loss(make_optimizer: Callable, lr: float, schedule: bool = False,
+               steps: int = 400, batch: int = 32, seed: int = 0) -> float:
     """Train from scratch on mini-batches. Return the loss on the whole training set."""
     model = MLP([2, 32, 32, 3], seed=seed)
     optimizer = make_optimizer([p.data for p in model.parameters()])
@@ -29,6 +32,6 @@ def final_loss(make_optimizer, lr, schedule=False, steps=400, batch=32, seed=0):
 # [/snip]
 
 
-def sweep(name, rates, schedule=False, seeds=3):
+def sweep(name: str, rates: Sequence[float], schedule: bool = False, seeds: int = 3) -> list[float]:
     make = OPTIMIZERS[name]
     return [np.mean([final_loss(make, lr, schedule, seed=s) for s in range(seeds)]) for lr in rates]

@@ -38,6 +38,11 @@ Read one hint, then try again for at least ten minutes.
 2. An integer moves the offset and removes the axis. A slice moves the offset, multiplies the stride and keeps the axis.
 3. `reshape` may only relabel memory that is already in row-major order. Compare the strides with the ones that order would have, ignoring axes of length 1.
 
+## Timed coding
+1. `same_words`: Two texts belong together when they have the same key. Sorting the words gives one.
+2. `longest_streak`: Use a set. Only start counting at a day whose previous day is absent.
+3. `count_spans`: A span is the difference of two running sums. While you scan, count the running sums already seen.
+
 ## Stream challenge
 1. Get a view of all patches first: one call, with `axis=(2, 3)`.
 2. Apply the stride by slicing that view.

@@ -19,4 +19,5 @@ show that L is the best model. L is also the best of twelve, so its 69.7% is bia
 - 1 point: you mentioned the bias of choosing the best of twelve
 - 1 point: you proposed the next experiment (more *documents*, not more questions per document) and estimated its size
 
-With so few large groups, the grouped interval is itself approximate. Saying so is worth a bonus point.
+With so few large groups, the grouped interval is itself too narrow: in simulations with these sizes, a "95%" interval contains the truth
+about 89% of the time. Saying so is worth a bonus point.

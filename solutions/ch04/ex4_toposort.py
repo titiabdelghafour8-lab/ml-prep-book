@@ -1,4 +1,7 @@
-def backward_order(root, parents):
+from collections.abc import Callable, Hashable
+
+
+def backward_order(root: Hashable, parents: Callable[[Hashable], list[Hashable]]) -> list[Hashable]:
     """Kahn's algorithm: emit a node once all of its children have been emitted."""
     waiting, todo, seen = {root: 0}, [root], {root}
     while todo:  # count how many children use each node

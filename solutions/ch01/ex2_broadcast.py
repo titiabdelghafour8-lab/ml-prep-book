@@ -1,7 +1,8 @@
 """A stretched axis gets stride 0: every index along it reads the same memory."""
+Shape = tuple[int, ...]
 
 
-def broadcast_shape(a, b):
+def broadcast_shape(a: Shape, b: Shape) -> Shape:
     n = max(len(a), len(b))
     a, b = (1,) * (n - len(a)) + tuple(a), (1,) * (n - len(b)) + tuple(b)
     out = []
@@ -12,7 +13,7 @@ def broadcast_shape(a, b):
     return tuple(out)
 
 
-def broadcast_strides(shape, strides, target):
+def broadcast_strides(shape: Shape, strides: Shape, target: Shape) -> Shape:
     extra = len(target) - len(shape)
-    kept = tuple(0 if n == 1 and t != 1 else s for n, s, t in zip(shape, strides, target[extra:]))
+    kept = tuple(0 if n == 1 else s for n, s in zip(shape, strides))
     return (0,) * extra + kept

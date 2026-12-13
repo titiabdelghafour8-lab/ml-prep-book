@@ -82,7 +82,7 @@ code{font-family:Consolas,monospace;font-size:.9em}
 </ul>
 <p class="small">The ticks are stored in this browser only. Keep hours and weak points in the progress log.</p>
 
-<h2>Not written yet</h2>
+<h2 id="later">Not written yet</h2>
 <div class="later">{{LATER}}</div>
 </main>
 <div id="said" role="status"></div>
@@ -142,7 +142,8 @@ document.addEventListener('click', async e => {
 });
 
 const entries = JSON.parse($('data').textContent);
-const order = ['Term', 'Section', 'Symptom', 'Exercise', 'TensorTonic'];
+const order = ['Term', 'Section', 'Symptom', 'Exercise', 'Coding', 'TensorTonic', 'Text', 'Later'];
+const escape = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 $('q').addEventListener('input', () => {
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), list = $('found');
   list.replaceChildren();
@@ -151,13 +152,21 @@ $('q').addEventListener('input', () => {
     const t = text.toLowerCase(), q = words.join(' ');
     return (t === q ? -10 : 0) + 2 * order.indexOf(kind) + (t.startsWith(q) ? 0 : 1);
   };
-  const hits = entries.filter(([, text, , more]) => words.every(w => (text + ' ' + more).toLowerCase().includes(w)))
-    .sort((a, b) => score(a) - score(b));
-  for (const [kind, text, link, , detail] of hits.slice(0, 12)) {
+  // In running text, a search word must start a word: "nan" must not find "dominant"
+  const starts = words.map(w => new RegExp('(^|[^a-z0-9])' + escape(w), 'i'));
+  const found = entries.filter(([kind, text, , more]) => kind === 'Text' ? starts.every(r => r.test(more))
+    : words.every(w => (text + ' ' + more).toLowerCase().includes(w))).sort((a, b) => score(a) - score(b));
+  const seen = new Set(found.filter(h => h[0] === 'Section').map(h => h[2]));
+  const hits = found.filter(h => h[0] !== 'Text' || !seen.has(h[2]));
+  const around = body => {  // the sentence part where the first word appears
+    const at = Math.max(0, body.search(starts[0]) - 50), from = at && body.indexOf(' ', at) + 1;
+    return (from ? '... ' : '') + body.slice(from, from + 130) + '...';
+  };
+  for (const [kind, text, link, more, detail] of hits.slice(0, 12)) {
     const li = document.createElement('li'), tag = document.createElement('span'), box = document.createElement('div');
     const a = document.createElement('a'), small = document.createElement('small');
-    tag.textContent = kind; a.textContent = text.length > 150 ? text.slice(0, 147) + '...' : text;
-    a.href = link; small.textContent = detail; box.append(a, small); li.append(tag, box); list.append(li);
+    tag.textContent = kind === 'Text' ? 'In the text' : kind; a.textContent = text.length > 150 ? text.slice(0, 147) + '...' : text;
+    a.href = link; small.textContent = kind === 'Text' ? `${detail}: ${around(more)}` : detail; box.append(a, small); li.append(tag, box); list.append(li);
   }
   if (!hits.length) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = 'Nothing found. Try a shorter word.'; list.append(li); }
   else if (hits.length > 12) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = `${hits.length - 12} more. Add a word to narrow it down.`; list.append(li); }

@@ -384,6 +384,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ## 1.14 Practice and further reading
 
+### Timed coding
+
+Three problems of the kind that coding interviews use, in `exercises/ch01/timed01.py`. One per day, with a clock, no AI and no notes. The tests also check that your solution is fast enough: `pytest exercises/ch01 -k timed`.
+
+| Problem | Minutes |
+|:-----------------------------------------------------------------|:-----------|
+| Group the texts that contain the same words | 10 |
+| Longest run of consecutive days, in an unsorted list | 15 |
+| Count the spans with a given sum | 20 |
+
 ### On TensorTonic
 
 Do these a few days after the section, timed and without AI. The study plan [NumPy](https://www.tensortonic.com/study-plans/numpy-basics) has more if you need it.

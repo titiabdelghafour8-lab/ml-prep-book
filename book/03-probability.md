@@ -248,7 +248,7 @@ The first analysis ignores the covariance. The **paired** one works with the dif
 
 {{snip code/ch03/intervals.py#paired}}
 
-Pairing costs nothing. You only need to store the result of each question, not just the total. Miller's guide to evaluating language models recommends it [[1]](#ref1), and also recommends accounting for questions that come in groups, such as several questions about one text. You will do that in Exercise 3.5.
+Pairing costs nothing. You only need to store the result of each question, not just the total. Miller's guide to evaluating language models recommends it [[1]](#ref1), and also recommends accounting for questions that come in groups, such as several questions about one text. You will do that in Exercise 3.5. It works when there are many groups and none dominates. With a few very large groups, even that interval is too narrow.
 
 ### Plan the size before you run
 
@@ -331,7 +331,7 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 3.3 | Estimate the lifetime of disks when most of them have not failed yet. | core |
 | 3.4 | Derive the KL divergence between two Gaussians, then check it by sampling. | core |
 | 3.5 | Build an interval that stays honest when questions come in groups. | core |
-| 3.6 | **Repair a broken metric.** It runs without errors and has three bugs. | core |
+| 3.6 | **Repair a broken metric.** It runs without errors and has four bugs. | core |
 | 3.7 | Estimate an average under one distribution with samples from another. | optional |
 | 3.8 | **On paper: plan an evaluation.** (a) In a pilot of 200 questions, two models disagree on 24. How many questions detect a gain of 1 point with 80% power? (b) Your questions come in groups of 5 about one text, and within a text the differences have correlation 0.3. Show that the variance of the mean grows by a factor $1 + (5 - 1) \times 0.3$. How many texts do you need? (c) You can afford 2,000 independent questions. What is the smallest gain you can expect to detect? | core |
 
@@ -358,6 +358,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 7. You tried 50 prompts and the best one scores 5 points above the baseline. What do you do next?
 
 ## 3.14 Practice and further reading
+
+### Timed coding
+
+Three problems of the kind that coding interviews use, in `exercises/ch03/timed03.py`. One per day, with a clock, no AI and no notes. The tests also check that your solution is fast enough: `pytest exercises/ch03 -k timed`.
+
+| Problem | Minutes |
+|:-----------------------------------------------------------------|:-----------|
+| Pick a category according to its weight | 10 |
+| Fair sample from a stream of unknown length | 20 |
+| Split files among workers so that the largest load is smallest | 25 |
 
 ### On TensorTonic
 

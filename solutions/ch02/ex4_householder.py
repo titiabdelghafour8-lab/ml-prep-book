@@ -4,7 +4,7 @@ nearly equal numbers."""
 import numpy as np
 
 
-def least_squares(x, y):
+def least_squares(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     r, b = x.astype(float).copy(), y.astype(float).copy()
     n, d = r.shape
     for j in range(d):

@@ -2,6 +2,18 @@
 
 Found a mistake? Add a line: date, section, what is wrong, and your evidence.
 
+## Corrected on 2026-12-13, after a full review of Part 1
+| Where | It said | Correct |
+|---|---|---|
+| 4, out loud 5 | divide each small loss by the number of batches | only when all batches have the same size. Otherwise weight each one by its share of the examples |
+| Solution 1.2 | same strides as NumPy on axes of length 1 | they differed. The solution now agrees, and the tests accept any value there |
+| Solution 2.2 | works for any directions | it crashed when they were integers |
+| Solution 3.6 | handles padding | it returned `nan` when padding held probability 0. This is now the fourth bug to find |
+| Exercise 3.5 | the grouped interval is honest | it needs many groups, none dominant. With a few large ones it covers about 89%, not 95% |
+| 5.15 | the contest can be won with the chapter | it needed methods the chapter did not teach. Section 5.9 now has them |
+
+The tests of 2.4 and 3.5 accepted some wrong solutions. If you solved them before this date, run them again.
+
 ## Corrected on 2026-12-12, after a second review of the math in chapters 1 to 5
 | Where | It said | Correct |
 |---|---|---|

@@ -1,6 +1,8 @@
 """Confidence intervals for accuracies and for differences between two models."""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 
@@ -24,7 +26,9 @@ def wilson_interval(correct: int, n: int, z: float = 1.96) -> tuple[float, float
 
 
 # [snip:paired]
-def paired_difference(a: np.ndarray, b: np.ndarray, z: float = 1.96):
+def paired_difference(
+    a: np.ndarray, b: np.ndarray, z: float = 1.96
+) -> tuple[float, float, float]:
     """a, b: (N,) scores on the SAME questions. Return difference, low, high."""
     d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
     half = z * d.std(ddof=1) / np.sqrt(len(d))
@@ -33,7 +37,9 @@ def paired_difference(a: np.ndarray, b: np.ndarray, z: float = 1.96):
 
 
 # [snip:bootstrap]
-def bootstrap_interval(data: np.ndarray, statistic, rounds: int = 2000, seed: int = 0):
+def bootstrap_interval(
+    data: np.ndarray, statistic: Callable, rounds: int = 2000, seed: int = 0
+) -> tuple[float, float]:
     """95% interval, for independent rows and a statistic that no single row decides."""
     rng = np.random.default_rng(seed)
     n = len(data)
@@ -43,7 +49,9 @@ def bootstrap_interval(data: np.ndarray, statistic, rounds: int = 2000, seed: in
 
 
 # [snip:planning]
-def questions_needed(gain: float, disagreement: float, z=1.96, power_z=0.84) -> int:
+def questions_needed(
+    gain: float, disagreement: float, z: float = 1.96, power_z: float = 0.84
+) -> int:
     """Questions needed to detect a gain with a paired comparison, 80% of the time."""
     variance = disagreement - gain**2  # of the difference, which is -1, 0 or 1
     return int(np.ceil((z + power_z) ** 2 * variance / gain**2))

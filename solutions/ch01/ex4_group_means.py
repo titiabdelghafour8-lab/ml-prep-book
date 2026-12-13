@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def group_means(x, labels, k):
+def group_means(x: np.ndarray, labels: np.ndarray, k: int) -> np.ndarray:
     sums = np.zeros((k, x.shape[1]))
     np.add.at(sums, labels, x)
     counts = np.bincount(labels, minlength=k)[:, None]
