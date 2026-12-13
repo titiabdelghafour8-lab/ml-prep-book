@@ -1,7 +1,7 @@
 # ML Preparation: Top Labs
 
 A self-contained, project-driven book for becoming a strong ML and software engineer.
-Status: **outline v0.4; Part 1 (chapters 0 to 5) written and reviewed.** **Open `index.html`**: it links everything and tracks your progress. After a fresh clone, create it with
+Status: **outline v0.6; Part 1 (chapters 0 to 5) written and reviewed.** **Open `index.html`**: it links everything and tracks your progress. After a fresh clone, create it with
 `python tools/build.py all`.
 See also `OUTLINE.md`, `PROGRESS.md` (your log), `ERRATA.md` and `CHAPTER_GUIDE.md`.
 
@@ -11,6 +11,7 @@ See also `OUTLINE.md`, `PROGRESS.md` (your log), `ERRATA.md` and `CHAPTER_GUIDE.
 | `code/` | the tested code shown in the chapters |
 | `exercises/` | starter files, hints and tests |
 | `solutions/` | reference solutions and answers |
+| `projects/` | project briefs, hints and checkers. Your own project lives in its own repository |
 | `tools/` | build script and styles |
 | `dist/` | generated PDF and web page (not in Git) |
 

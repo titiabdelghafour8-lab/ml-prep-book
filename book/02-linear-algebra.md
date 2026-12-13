@@ -67,7 +67,7 @@ for d in (3, 100, 10_000):
     print(f"D = {d:6}: average |cos| = {np.abs(cos).mean():.3f}")
 ```
 
-In high dimension, random vectors are almost orthogonal: the typical cosine is about $1/\sqrt{D}$. So 0.3 is ordinary for $D = 3$ and enormous for $D = 10{,}000$. It also means that a space of $D$ dimensions has room for far more than $D$ *nearly* orthogonal directions. Chapter 25 uses this fact to explain how a network stores more concepts than it has neurons.
+In high dimension, random vectors are almost orthogonal: the typical cosine is about $1/\sqrt{D}$. So 0.3 is ordinary for $D = 3$ and enormous for $D = 10{,}000$. It also means that a space of $D$ dimensions has room for far more than $D$ *nearly* orthogonal directions. Chapter 26 uses this fact to explain how a network stores more concepts than it has neurons.
 
 ## 2.4 Projection and least squares
 
@@ -203,7 +203,7 @@ With 2% of the numbers, the error is 12% of the matrix's Frobenius norm, which i
 
 {{snip code/ch02/spectral.py#randomized}}
 
-The same idea appears in the fine-tuning of large models. **LoRA** freezes a weight matrix $W$ and learns an update of the form $BA$, where $B$ has $k$ columns and $A$ has $k$ rows, so the update has rank at most $k$ [[2]](#ref2). For a $4096 \times 4096$ layer and $k = 8$, that is 65,536 trainable numbers instead of 16.8 million. Chapter 21 builds it.
+The same idea appears in the fine-tuning of large models. **LoRA** freezes a weight matrix $W$ and learns an update of the form $BA$, where $B$ has $k$ columns and $A$ has $k$ rows, so the update has rank at most $k$ [[2]](#ref2). For a $4096 \times 4096$ layer and $k = 8$, that is 65,536 trainable numbers instead of 16.8 million. Chapter 22 builds it.
 
 ## 2.7 When the answer cannot be trusted
 
@@ -347,7 +347,7 @@ Do these a few days after the section, timed and without AI. The study plan [Lin
 ### To go deeper
 
 - <span id="ref1"></span>**[1]** Halko, Martinsson and Tropp, [Finding structure with randomness](https://arxiv.org/abs/0909.4061), 2009. The introduction explains the randomized method clearly.
-- <span id="ref2"></span>**[2]** Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685), 2021. Come back to it in Chapter 21.
+- <span id="ref2"></span>**[2]** Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685), 2021. Come back to it in Chapter 22.
 - **[3]** 3Blue1Brown, [Essence of linear algebra](https://www.3blue1brown.com/topics/linear-algebra). Short videos. The best place to see what a matrix does.
 - **[4]** Strang, [MIT 18.06 Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/), full video course. His [18.065](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/) covers the matrix methods used in data analysis and ML.
 - **[5]** Deisenroth, Faisal and Ong, [Mathematics for Machine Learning](https://mml-book.github.io/), free PDF. Chapters 2 to 4 cover this material with more proofs.

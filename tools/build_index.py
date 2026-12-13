@@ -17,6 +17,9 @@ DIST, NOTES = ROOT / "dist", ROOT / "dist" / "notes"
 NOT_TERMS = set("""all every local not once one right row columns properties relative paired increasing
 steps done when keep as evidence from the left always log you are ready if symmetric shape cosine""".split())
 
+# Project stages that start after a chapter: chapter -> (folder, stage, short title)
+PROJECTS = {3: ("a", 1, "Build your own test for a language model")}
+
 # What a reader may type -> part of the title that answers it
 ALIASES = {"mle": "maximum likelihood", "ab test": "is model a better", "a/b test": "is model a better",
            "hypothesis test": "tests, and how to fool", "not learning": "loss barely moves", "dot product": "length, angle",
@@ -176,6 +179,12 @@ def chapter_html(c: dict) -> str:
                         "Copy test command</button>"))
         if c["milestone"]:
             steps += step(f"c{n}-m", "milestone", f'<b class="mile">Milestone:</b> <a class="go" href="{where}">{e(c["milestone"])}</a>')
+        if n in PROJECTS:
+            folder, stage, goal = PROJECTS[n]
+            name = f"dist/notes/project-{folder}{stage}"
+            steps += step(f"c{n}-p", "project", f'<b class="mile">Project {folder.upper()}, stage {stage}:</b> '
+                          f'<a class="go" href="{name}.html">{e(goal)}</a><div class="tools"><a href="{name}-hints.html">Hints</a>'
+                          f'<button data-copy="python projects/{folder}/check.py ">Copy check command</button></div>')
         steps += (f'<li class="after"><details><summary>Answers, for after you have tried</summary>'
                   f'<a href="{c["answers"]}">Written answers</a> <a href="{c["grid"]}">Investigation report</a> '
                   f'<a href="{c["solved"]}">Solution code in VS Code</a></details></li>')
@@ -190,6 +199,10 @@ def main() -> None:
     note("solutions/part1/SKIP_TEST.md", "skip-test", "Part 1 test: answers")
     note("ERRATA.md", "errata", "Errata")
     note("OUTLINE.md", "outline", "Outline")
+    for folder, stage, _ in PROJECTS.values():
+        label = f"Project {folder.upper()}, stage {stage}"
+        note(f"projects/{folder}/STAGE{stage}.md", f"project-{folder}{stage}", label)
+        note(f"projects/{folder}/HINTS{stage}.md", f"project-{folder}{stage}-hints", f"{label}: hints", hints=True)
     e, written = html.escape, {c["n"] for c in chapters}
 
     search = []  # kind, text shown, address, extra words to match, detail
@@ -200,6 +213,10 @@ def main() -> None:
         hidden = ("Exercises", "On TensorTonic", "Timed coding", "To go deeper")
         search += [["Term", name, link, "", tag] for name, link in c["terms"].values()]
         search += [["Section", t, link, "", tag] for t, link in c["sections"] if not t.endswith(skip)]
+        if c["n"] in PROJECTS:
+            folder, stage, goal = PROJECTS[c["n"]]
+            search.append(["Project", f"Project {folder.upper()}, stage {stage}: {goal}", f"dist/notes/project-{folder}{stage}.html",
+                           "evaluation evals benchmark ollama local model questions project", f"After {tag}"])
         search += [["Symptom", plain(s), link, plain(cause), plain(cause)] for s, cause, link in c["symptoms"]]
         search += [["Exercise", f'{x["id"]} {plain(x["html"])}', f"#chapter-{c['n']}", "", tag] for x in c["exercises"]]
         search += [["Coding", t, f"#chapter-{c['n']}", "timed coding interview", f"{m} minutes, {tag}"] for t, m in c["timed"]]

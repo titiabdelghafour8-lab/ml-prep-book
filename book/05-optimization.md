@@ -267,7 +267,7 @@ The derivative of $-p_i \ln p_i$ is $-\ln p_i - 1$, so the condition is $z_i - T
 
 $$p_i = \frac{e^{z_i / T}}{\sum_k e^{z_k / T}} .$$
 
-This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability goes to the best score. As it grows, the choice becomes uniform. You will meet it when sampling from language models (Chapter 18). Exercise 5.8 changes one term and finds what RLHF is aiming for (Chapter 23).
+This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability goes to the best score. As it grows, the choice becomes uniform. You will meet it when sampling from language models (Chapter 18). Exercise 5.8 changes one term and finds what RLHF is aiming for (Chapter 24).
 
 ### How neural networks differ
 
@@ -312,7 +312,7 @@ A good optimizer reaches a low *training* loss. That says nothing yet about new 
 
 ## 5.11 In production
 
-- **Memory.** AdamW keeps two extra numbers per weight. In `float32`, training needs 4 bytes each for the weight, its gradient, $m$ and $v$: 16 bytes. A model with 7 billion weights needs 112 GB before counting a single activation. LoRA (Chapter 21) and sharding (Chapter 30) exist because of this.
+- **Memory.** AdamW keeps two extra numbers per weight. In `float32`, training needs 4 bytes each for the weight, its gradient, $m$ and $v$: 16 bytes. A model with 7 billion weights needs 112 GB before counting a single activation. LoRA (Chapter 22) and sharding (Chapter 31) exist because of this.
 - **Parameter groups.** Weight decay is usually applied to weight matrices, and not to biases or normalization weights. Exercise 5.4 does this.
 - **Gradient accumulation.** When a batch does not fit in memory, add up the gradients of smaller pieces and step once. Weight each piece by its number of examples, or tokens. Forgetting this is a real and common bug. Exercise 5.3 covers it.
 - **Always log** the loss, the learning rate and the gradient norm at every step. These three curves explain most failures.

@@ -1,10 +1,10 @@
-# Outline (draft v0.5)
+# Outline (draft v0.6)
 
 **Purpose:** a guide to becoming a great ML and software engineer, with frontier labs as the bar.
 **The book's job:** explain, show, test, and point to the next step.
 **Your job:** solve without AI, build, ship, defend your decisions, and get feedback from people.
 
-Setup: English, 43 working weeks at 15 h/week, one RTX 4070 Laptop GPU (8 GB VRAM).
+Setup: English, 44 working weeks at 15 h/week, one RTX 4070 Laptop GPU (8 GB VRAM).
 Size: quality decides the length. About 550 pages expected, with no hard limit. Sections are marked **core** (about 350 pages) or **optional**.
 
 ## Quality rules
@@ -48,6 +48,7 @@ Size: quality decides the length. About 550 pages expected, with no hard limit. 
 8. Evaluation: splits, metrics, calibration, imbalance, leakage, error analysis
 
 **Project A: an evaluation tool for question answering, written by you.** It starts after Chapter 3, not here.
+The first stage has its brief: `projects/a/STAGE1.md`.
 Every stage starts from an empty folder or from your own code. "What counts as yours", below, sets the rules.
 
 | After | You build | Done when |
@@ -68,44 +69,47 @@ Chapter 7 stays theory and exercises. Classical models have no project of their 
 12. Debugging neural networks: a set of broken training scripts to repair
 13. CNNs, sequence models, embeddings and contrastive learning
 
-## Part 4. Large language models (9 weeks)
+## Part 4. Large language models (10 weeks)
 14. Tokenization and text data: BPE, filtering, deduplication, contamination
 15. The transformer line by line: attention, RoPE, norms, masking, shape checks
 16. Pretraining: objectives, scaling laws, compute and memory estimates
 17. Modern architectures: mixture of experts, long context, efficient attention
 18. Inference: KV cache, sampling, batching, quantization, speculative decoding
 19. Evaluation: benchmarks, building eval sets, LLM judges, statistical significance
-20. Applied LLM systems: RAG, tool use, agents, structured output, prompt injection
+20. Applied LLM systems: retrieval, structured output, tool calls, prompt injection
+21. Agents: the loop, tools and environments, context, sandboxes, evaluating long tasks, failures
 
 **Project B: GPT from scratch.** Many people have built one, so the code alone proves little to others.
 Yours must answer one question of your own, with ablations, several seeds and a write-up.
 
 ## Part 5. Post-training and reinforcement learning (5 weeks)
-21. Supervised fine-tuning: LoRA, QLoRA, data curation, synthetic data
-22. RL foundations: MDPs, value functions, policy gradients, variance reduction
-23. PPO and reward models: RLHF, reward hacking
-24. DPO, GRPO and RL with verifiable rewards
-25. Safety and interpretability: red-teaming, oversight, probing, sparse autoencoders.
+22. Supervised fine-tuning: LoRA, QLoRA, data curation, synthetic data
+23. RL foundations: MDPs, value functions, policy gradients, variance reduction
+24. PPO and reward models: RLHF, reward hacking
+25. DPO, GRPO and RL with verifiable rewards
+26. Safety and interpretability: red-teaming, oversight, probing, sparse autoencoders.
     Includes a reading guide to published lab work, with prompts to form your own view
 
 ## Part 6. Software engineering and systems (7 weeks)
-26. Professional code: design, testing, refactoring, code review, reading large codebases
-27. Concurrency and performance: threads, processes, asyncio, profiling, memory
-28. Distributed systems: queues, replication, consistency, failures, idempotency
-29. GPU performance: memory hierarchy, bottlenecks, torch.compile, CUDA and Triton kernels
-30. Distributed training: DDP, FSDP/ZeRO, tensor and pipeline parallelism, checkpointing
-31. Data pipelines and MLOps: feature stores, tracking, registries, drift, rollback
-32. Serving and cloud: Docker, AWS, Terraform, CI/CD, observability, cost
-33. ML system design: a method and 10 worked designs
+27. Professional code: design, testing, refactoring, code review, reading large codebases,
+    directing and reviewing code written by AI
+28. Concurrency and performance: threads, processes, asyncio, profiling, memory,
+    and one hot loop rewritten in Rust or C++
+29. Distributed systems: queues, replication, consistency, failures, idempotency
+30. GPU performance: memory hierarchy, bottlenecks, torch.compile, CUDA and Triton kernels
+31. Distributed training: DDP, FSDP/ZeRO, tensor and pipeline parallelism, checkpointing
+32. Data pipelines and MLOps: feature stores, tracking, registries, drift, rollback
+33. Serving and cloud: Docker, AWS, Terraform, CI/CD, observability, cost
+34. ML system design: a method and 10 worked designs
 
 **Project C: a model server, written by you.** It serves a small language model to several users at once:
 request queue, batching, KV cache, limits, metrics, and load tests before and after each improvement.
 It runs on your GPU first. A small version goes on AWS, with cost tracking and one-command teardown.
 
 ## Part 7. Research and interview craft (3 weeks, practised throughout)
-34. Research skills: choosing questions, baselines, ablations, seeds and noise, writing results
-35. Reading and reproducing papers; becoming a regular open-source contributor
-36. Interviews: timed coding, theory out loud, project deep-dives, behavioral, resume
+35. Research skills: choosing questions, baselines, ablations, seeds and noise, writing results
+36. Reading and reproducing papers; becoming a regular open-source contributor
+37. Interviews: timed coding, theory out loud, project deep-dives, behavioral, resume
 
 ## Flagship project (6 reserved weeks; the environment is started during Part 4)
 Post-train a small model with RL to turn questions into SQL. Answers are checked by running them.
@@ -114,7 +118,7 @@ and a public write-up.
 
 - **After Chapter 19, build the environment:** databases, questions, a safe SQL runner and the reward.
   Run every query on several versions of the data, so a wrong query cannot win by luck.
-- **After Chapter 24, train.** A model of about 1.5 billion parameters should fit in 8 GB with a
+- **After Chapter 25, train.** A model of about 1.5 billion parameters should fit in 8 GB with a
   memory-saving library. Test this with a one-hour run before planning the experiments.
 - Lean 4 proofs are the harder second task, if time allows.
 
@@ -129,7 +133,7 @@ Labs will question you on your projects, without AI. So a project counts as evid
 
 ## Threads that run through the whole book
 - **Software engineering:** from week 1, all code in files is typed, tested and reviewed. Part 6 goes deeper, it does not start it.
-- **Timed coding:** three general interview problems per chapter (`timedNN.py`), no AI, about 100 in total. The tests also check the speed.
+- **Timed coding:** three general interview problems per chapter (`timedNN.py`), no AI, about 110 in total. The tests also check the speed.
 - **Review:** spaced repetition weekly, and a closed-book test after each part.
 - **Open source:** a ladder that starts at milestone M3 and climbs through M6 and M9.
 - **Papers:** one a week from Part 3, first reproduction at milestone M5.
@@ -151,12 +155,12 @@ what done looks like, common mistakes, and what to record as evidence for your r
 | M4 | Ch. 12 | 12 | Help others debug: answer real training questions on a forum or issue tracker | Three useful, verified answers |
 | M5 | Ch. 16 | 17 | Reproduce one result from a paper, at small scale | Your number, theirs, and an explanation of the gap |
 | M6 | Ch. 19 | 20 | Contribute code to an ML library: a bug fix, a test or an eval task | A code pull request is merged, or reviewed with clear feedback |
-| M7 | Ch. 20 | 22 | Start applying for internships, and do your first mock interview | Resume reviewed by a person; first five applications sent |
-| M8 | Ch. 24 | 26 | Start training for the flagship, with a one-page research proposal | The environment is tested; question, baseline, metric and stop rule are written down |
-| M9 | Ch. 29 | 31 | Make a performance contribution, backed by a benchmark | Before and after numbers that others can reproduce |
-| M10 | Ch. 32 | 33 | Deploy Project C for real users | Five people used it, and you fixed something they found |
-| M11 | Ch. 35 + flagship | 41 | Publish the flagship and ask experts for criticism | Write-up is public; at least two outside reviews answered |
-| M12 | Gate 4 | 43 | Apply to your top labs, and to the programs you are eligible for | Tailored applications sent, each with your best evidence |
+| M7 | Ch. 21 | 23 | Second round of applications, with Project B as evidence, and your first mock interview | Resume reviewed by a person; five tailored applications sent |
+| M8 | Ch. 25 | 27 | Start training for the flagship, with a one-page research proposal | The environment is tested; question, baseline, metric and stop rule are written down |
+| M9 | Ch. 30 | 32 | Make a performance contribution, backed by a benchmark | Before and after numbers that others can reproduce |
+| M10 | Ch. 33 | 34 | Deploy Project C for real users | Five people used it, and you fixed something they found |
+| M11 | Ch. 36 + flagship | 42 | Publish the flagship and ask experts for criticism | Write-up is public; at least two outside reviews answered |
+| M12 | Gate 4 | 44 | Apply to your top labs, and to the programs you are eligible for | Tailored applications sent, each with your best evidence |
 
 **Open-source ladder:** docs or test (M3), small fix (M6), performance or feature (M9), regular contributor.
 Stay with one or two projects, because maintainers remember people who come back.
@@ -166,6 +170,11 @@ for recent activity when that chapter is written.
 **Check eligibility before M7, not at M12.** On 2026-12-13, the Anthropic Fellows Program required work
 authorization in the US, UK or Canada, and did not sponsor visas. Anthropic said it does sponsor visas for
 full-time jobs, but not for every role or candidate. Rules change, so read the current posting.
+
+**Internships have their own calendar.** Many close months before they start, so do not wait for M7. After Chapter 5,
+in January 2027 if you follow the plan, list 15 internships with their deadlines and what they ask for. Send the first
+five applications that month, with M1 as evidence. Include ML and software teams outside the top labs: experience counts.
+Update the list on the first day of each month.
 
 **If you are not ready:** the box names the chapters to revisit. Being late is fine; skipping a milestone is not.
 A merge depends on maintainers, so a well-made pull request that got a real review also counts.
@@ -182,7 +191,7 @@ Give you experience on large clusters, replace mentors and reviewers, or promise
 It says so, and tells you where to look for those things.
 
 ## Time check
-5 + 3 + 5 + 9 + 5 + 7 + 3 = 37 weeks, plus 6 for the flagship and delays = 43.
+5 + 3 + 5 + 10 + 5 + 7 + 3 = 38 weeks, plus 6 for the flagship and delays = 44.
 
 ## Open decisions
 1. The question that Project B will answer (decide after Chapter 16)
