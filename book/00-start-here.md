@@ -5,7 +5,9 @@ lang: en
 
 # Chapter 0. Start Here
 
-Read this once, in one evening. It explains how to use the book, sets up your computer, and finds out which chapters of Part 1 you can skip.
+**Keep `index.html` open while you study.** It sits in the book's folder and links every chapter, exercise, hint and practice problem. It also remembers which steps you have done.
+
+Read this chapter once, in one evening. It explains how to use the book, sets up your computer, and finds out which chapters of Part 1 you can skip.
 
 ## 0.1 What the book does, and what you do
 

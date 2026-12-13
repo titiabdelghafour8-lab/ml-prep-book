@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML preparation index</title>
+<style>
+:root{--ink:#1f2933;--soft:#52606d;--accent:#1d5fa8;--good:#2f7a4d;--bg:#fff;--fill:#f2f6fb;--line:#d9dfe6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Calibri,system-ui,sans-serif}
+a{color:var(--accent)}
+header{background:var(--accent);color:#fff;padding:2.4rem max(1.2rem,calc(50vw - 30rem)) 2rem}
+main{max-width:62.4rem;margin:0 auto;padding:1.6rem 1.2rem 5rem}
+h1{font-size:2.5rem;line-height:1.1;margin:0 0 .5rem}h2{font-size:1.6rem;margin:3rem 0 .8rem}
+h3{font-size:1.1rem;margin:0 0 .3rem}
+header p{margin:0 0 1.3rem;max-width:38rem;font-size:1.1rem}
+.next{display:inline-block;background:#fff;color:var(--accent);font-weight:700;font-size:1.15rem;padding:.75rem 1.3rem;border-radius:6px;text-decoration:none}
+.next:hover{text-decoration:underline}
+.bar{height:10px;background:#ffffff40;border-radius:5px;margin:1.5rem 0 .4rem;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff}
+label[for=q]{display:block;font-weight:700;margin-bottom:.35rem}
+#q{width:100%;font:inherit;font-size:1.1rem;padding:.75rem 1rem;border:2px solid #9aa5b1;border-radius:6px}
+#found{list-style:none;margin:.6rem 0 0;padding:0}
+#found li{display:grid;grid-template-columns:6.5rem 1fr;gap:.2rem .8rem;padding:.5rem .3rem;border-bottom:1px solid var(--line)}
+#found span,.count,.side,.problems span,.tools span,.small{color:var(--soft);font-size:.93rem}
+#found small{display:block;color:var(--soft);font-size:.93rem}
+.chapter{border-top:1px solid var(--line)}.chapter:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer}
+.chapter>summary{display:flex;align-items:baseline;gap:1rem;padding:.85rem .3rem;list-style:none;font-size:1.25rem}
+.chapter>summary::-webkit-details-marker{display:none}
+.chapter>summary:hover{background:var(--fill)}
+.num{font-weight:700;color:var(--accent);width:1.4rem;flex:none}.name{font-weight:700;flex:1}
+.count{flex:none}.chapter.done .count{color:var(--good);font-weight:700}
+.steps{list-style:none;margin:0;padding:.2rem 0 1.2rem 2.4rem}
+.steps>li{display:grid;grid-template-columns:1.7rem 1fr;gap:.5rem;padding:.4rem 0}
+.steps>li.after{grid-template-columns:1fr;padding-left:2.2rem}.after a{margin-right:1.2rem;line-height:2.2}
+input[type=checkbox]{width:1.25rem;height:1.25rem;margin:.15rem 0 0;accent-color:var(--good)}
+.mile{color:var(--good)}.side{margin-left:.6rem}
+button{font:inherit;font-size:.93rem;color:var(--accent);background:var(--fill);border:1px solid #b9cbe0;border-radius:5px;padding:.2rem .7rem;cursor:pointer}
+button:hover{background:#e2ecf7}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}
+td,th{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+.steps td:first-child{font-weight:700}.steps td:last-child{white-space:nowrap;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin-top:.35rem;font-size:.95rem}
+code{font-family:Consolas,monospace;font-size:.9em}
+.problems{padding-left:1.1rem;margin:.4rem 0}
+.symptoms th{padding-top:1.3rem;color:var(--accent)}.symptoms td:first-child{width:48%}
+.later{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.8rem 2.2rem}
+.later ol{margin:.2rem 0;padding-left:1.7rem}.later p{margin:.3rem 0}
+.links{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;padding:0;list-style:none}
+#said{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.5rem 1rem;border-radius:6px;opacity:0;pointer-events:none}
+#said.on{opacity:1}
+@media(max-width:600px){h1{font-size:2rem}.steps{padding-left:0}#found li{grid-template-columns:1fr}.steps td:last-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+<h1>ML preparation</h1>
+<p>Your route through the book. Tick a step when it is done, and this button takes you to the next one.</p>
+<a class="next" id="next" href="#chapter-0">Start with Chapter 0</a>
+<div class="bar"><i id="fill"></i></div>
+<div id="total"></div>
+</header>
+<main>
+<label for="q">Find a topic, an exercise or a symptom</label>
+<input id="q" type="search" autocomplete="off" placeholder="softmax, condition number, loss is nan, AdamW...">
+<ul id="found" aria-live="polite"></ul>
+
+{{CHAPTERS}}
+<p class="small">Run the copied commands in a terminal opened in the book's folder: <code>{{PATH}}</code>. <a href="{{FOLDER}}">Open it in VS Code</a>.</p>
+
+<h2>Something is broken</h2>
+<details><summary>All symptoms and their likely causes</summary>
+<div class="wide"><table class="symptoms">{{SYMPTOMS}}</table></div></details>
+
+<h2>Your records</h2>
+<ul class="links">
+<li><a href="{{PROGRESS}}">Progress log, in VS Code</a></li>
+<li><a href="dist/notes/errata.html">Corrections to the book</a></li>
+<li><a href="dist/notes/outline.html">Full outline, milestones and gates</a></li>
+</ul>
+<p class="small">The ticks are stored in this browser only. Keep hours and weak points in the progress log.</p>
+
+<h2>Not written yet</h2>
+<div class="later">{{LATER}}</div>
+</main>
+<div id="said" role="status"></div>
+<script type="application/json" id="data">{{SEARCH}}</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const boxes = [...document.querySelectorAll('[data-step]')];
+let store = {};
+try { store = JSON.parse(localStorage.getItem('ml-prep')) || {}; } catch { /* storage is blocked: ticks last until the page closes */ }
+
+const refresh = () => {
+  const done = boxes.filter(b => b.checked).length;
+  $('fill').style.width = 100 * done / boxes.length + '%';
+  $('total').textContent = `${done} of ${boxes.length} steps done`;
+  for (const c of document.querySelectorAll('.chapter')) {
+    const all = [...c.querySelectorAll('[data-step]')], n = all.filter(b => b.checked).length;
+    c.classList.toggle('done', n === all.length);
+    c.querySelector('[data-count]').textContent = n === all.length ? 'Done' : `${n} of ${all.length}`;
+  }
+  const next = boxes.find(b => !b.checked);
+  if (!next) { $('next').textContent = 'Everything here is done'; $('next').href = '#'; return; }
+  const chapter = next.closest('.chapter'), link = next.closest('li').querySelector('a.go');
+  const what = (link || next.closest('li').querySelector('summary')).textContent;
+  $('next').textContent = `Next: Chapter ${chapter.id.split('-')[1]}, ${what[0].toLowerCase() + what.slice(1)}`;
+  $('next').href = link ? link.getAttribute('href') : '#' + chapter.id;
+  $('next').dataset.target = next.id;
+};
+for (const b of boxes) {
+  b.checked = !!store[b.id];
+  b.onchange = () => {
+    store[b.id] = b.checked;
+    try { localStorage.setItem('ml-prep', JSON.stringify(store)); } catch { /* see above */ }
+    refresh();
+  };
+}
+refresh();
+
+// Open the chapter that a link points to, and the one that holds the next step
+const show = () => { const c = $(location.hash.slice(1)); if (c?.matches('.chapter')) { c.open = true; c.scrollIntoView(); } };
+addEventListener('hashchange', show);
+const first = boxes.find(b => !b.checked)?.closest('.chapter');
+if (first) first.open = true;
+show();
+$('next').addEventListener('click', () => {
+  const box = $($('next').dataset.target); if (!box) return;
+  box.closest('.chapter').open = true;
+  const inner = box.closest('li').querySelector('details'); if (inner) inner.open = true;
+  if ($('next').getAttribute('href') === location.hash) show();
+});
+
+const say = text => { $('said').textContent = text; $('said').className = 'on'; setTimeout(() => $('said').className = '', 1600); };
+document.addEventListener('click', async e => {
+  const text = e.target.dataset?.copy; if (!text) return;
+  try { await navigator.clipboard.writeText(text); say('Copied: ' + text); }
+  catch { prompt('Copy this command', text); }
+});
+
+const entries = JSON.parse($('data').textContent);
+const order = ['Term', 'Section', 'Symptom', 'Exercise', 'TensorTonic'];
+$('q').addEventListener('input', () => {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), list = $('found');
+  list.replaceChildren();
+  if (!words.length) return;
+  const score = ([kind, text]) => {
+    const t = text.toLowerCase(), q = words.join(' ');
+    return (t === q ? -10 : 0) + 2 * order.indexOf(kind) + (t.startsWith(q) ? 0 : 1);
+  };
+  const hits = entries.filter(([, text, , more]) => words.every(w => (text + ' ' + more).toLowerCase().includes(w)))
+    .sort((a, b) => score(a) - score(b));
+  for (const [kind, text, link, , detail] of hits.slice(0, 12)) {
+    const li = document.createElement('li'), tag = document.createElement('span'), box = document.createElement('div');
+    const a = document.createElement('a'), small = document.createElement('small');
+    tag.textContent = kind; a.textContent = text.length > 150 ? text.slice(0, 147) + '...' : text;
+    a.href = link; small.textContent = detail; box.append(a, small); li.append(tag, box); list.append(li);
+  }
+  if (!hits.length) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = 'Nothing found. Try a shorter word.'; list.append(li); }
+  else if (hits.length > 12) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = `${hits.length - 12} more. Add a word to narrow it down.`; list.append(li); }
+});
+}
+</script>
+</body>
+</html>

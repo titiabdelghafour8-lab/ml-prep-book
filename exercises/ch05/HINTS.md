@@ -34,6 +34,11 @@ Read one hint, then try again for at least ten minutes.
 2. Plot 1.5 s - 0.5 s^3 for s between 0 and 1.
 3. The Frobenius norm is never smaller than the largest singular value.
 
+## 5.8 Convexity and constraints
+1. (a) Call the maximum h. Bound f in the middle using values of h at the two ends. Do the same for g.
+2. (b) Write the loss as a function of one number, s = -y w^T x, and differentiate twice.
+3. (c) Follow the softmax example of Section 5.9. Only the derivative of the penalty changes.
+
 ## Stream challenge
 1. A fixed learning rate cannot suit all three. Try a step, and halve it when the loss does not go down.
 2. Momentum helps on the bowl. To do better, learn the curvature: y = change in gradient is about H times s = change in w.

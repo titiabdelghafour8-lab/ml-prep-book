@@ -14,3 +14,5 @@ table{border-collapse:collapse;display:block;overflow-x:auto;font-size:.95rem}
 th,td{border-bottom:1px solid var(--line);padding:.4rem .7rem;text-align:left;vertical-align:top}
 img{max-width:100%;height:auto;display:block;margin:auto}figcaption{font-size:.9rem;color:#52606d;text-align:center}
 math[display=block]{overflow-x:auto;overflow-y:hidden;padding:.3rem 0}
+.top{font-family:Calibri,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;margin:0 0 1.5rem}
+details{border-bottom:1px solid var(--line);padding:.4rem 0}summary{cursor:pointer;color:var(--accent)}

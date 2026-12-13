@@ -35,6 +35,11 @@ Read one hint, then try again for at least ten minutes.
 1. Work with log-weights. Subtract the maximum before the exponential.
 2. Dividing by the sum makes any constant in log_p cancel.
 
+## 3.8 Planning
+1. (a) Only the 24 questions with exactly one right answer carry information. What is d? Then use the formula of Section 3.8.
+2. (b) Expand the variance of a sum of 5 values. How many pairs are there, and what is the covariance of each?
+3. (c) Solve the same formula for the gain. The small squared term can be ignored.
+
 ## Stream challenge
 1. Store counts per class, the total number of words per class, and the vocabulary.
 2. The score of a class is log P(class) plus the sum of log P(word | class).

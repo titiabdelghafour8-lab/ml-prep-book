@@ -1,0 +1,212 @@
+"""Build index.html, the front door of the book, from the chapters that exist.
+
+    python tools/build_index.py        (tools/build.py also runs it after each chapter)
+
+Everything is read from the built chapters, so a new chapter appears here by itself.
+"""
+import html
+import json
+import re
+import subprocess
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST, NOTES = ROOT / "dist", ROOT / "dist" / "notes"
+# Bold words that are emphasis, not terms worth looking up
+NOT_TERMS = set("""all every local not once one right row columns properties relative paired increasing
+steps done when keep as evidence from the left always log you are ready if symmetric shape cosine""".split())
+
+
+def plain(fragment: str) -> str:
+    fragment = re.sub(r"<annotation.*?</annotation>|<style.*?</style>", "", fragment, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
+
+
+def vscode(path: Path) -> str:
+    return "vscode://file/" + quote(path.as_posix(), safe="/:")
+
+
+def rows(fragment: str) -> list[list[str]]:
+    """Cells (inner HTML) of the first table in the fragment, without its header."""
+    table = re.search(r"<table.*?</table>", fragment, flags=re.S)
+    body = re.search(r"<tbody>(.*?)</tbody>", table.group(), flags=re.S).group(1) if table else ""
+    return [re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S) for row in body.split("</tr>") if "<td" in row]
+
+
+def note(source: str, name: str, title: str, hints: bool = False) -> str:
+    """Render a Markdown note with the book's style. Return its address from the index."""
+    NOTES.mkdir(parents=True, exist_ok=True)
+    out = NOTES / f"{name}.html"
+    nav = NOTES / "nav.tmp"
+    nav.write_text('<p class="top"><a href="../../index.html">Index</a></p>', encoding="utf-8")
+    subprocess.run(["pandoc", str(ROOT / source), "-f", "gfm", "-t", "html", "--standalone", "--embed-resources",
+                    "--metadata", f"pagetitle={title}", f"--include-before-body={nav}",
+                    f"--css={ROOT / 'tools' / 'book.css'}", "-o", str(out)], check=True)
+    nav.unlink()
+    if hints:  # one closed box per hint, so that opening one does not show the next
+        text = out.read_text(encoding="utf-8")
+        text = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+)', r'<h2 id="ex\1-\2">\1.\2', text)
+
+        def close(match: re.Match) -> str:
+            items = re.findall(r"<li>(.*?)</li>", match.group(1), flags=re.S)
+            return "\n".join(f"<details><summary>Hint {i}</summary><p>{item}</p></details>"
+                             for i, item in enumerate(items, 1))
+
+        out.write_text(re.sub(r"<ol[^>]*>(.*?)</ol>", close, text, flags=re.S), encoding="utf-8")
+    return f"dist/notes/{name}.html"
+
+
+def read_chapter(source: Path) -> dict:
+    number, stem = int(source.stem[:2]), source.stem
+    nn, page = f"{number:02}", (DIST / f"{stem}.html").read_text(encoding="utf-8")
+    page = page[page.index("</nav>"):] if "</nav>" in page else page
+    url = f"dist/{stem}.html"
+    fresh = DIST / f"{stem}.new.pdf"  # exists only while the PDF is open in another program
+    chapter = {"n": number, "url": url, "pdf": f"dist/{fresh.name if fresh.exists() else stem + '.pdf'}",
+               "title": plain(re.search(r"<h1[^>]*>(.*?)</h1>", page, flags=re.S).group(1)).split(". ", 1)[1],
+               "sections": [], "terms": {}, "symptoms": [], "exercises": [], "problems": []}
+
+    parts = re.split(r'(?=<h[23] id=")', page)[1:]
+    for part in parts:
+        head = re.match(r'<h[23] id="([^"]+)"[^>]*>(.*?)</h[23]>', part, flags=re.S)
+        title, link = plain(head.group(2)), f"{url}#{head.group(1)}"
+        if "Open investigation" in title:
+            chapter["investigation"] = (title.split(": ", 1)[1], link)
+        if "Stream challenge" in title:
+            bold = re.search(r"<strong>(.*?)</strong>", part[head.end():], flags=re.S)
+            chapter["challenge"] = (plain(bold.group(1)).rstrip(".:"), link)
+        if "Explain it out loud" in title:
+            chapter["aloud"] = link
+        if "Mistakes you will make" in title:
+            chapter["symptoms"] = [(cells[0], cells[1], link) for cells in rows(part)]
+        if title.endswith("Exercises"):
+            chapter["exercises"] = [{"id": plain(c[0]), "html": c[1], "level": plain(c[2])} for c in rows(part)]
+        if title == "On TensorTonic":
+            chapter["problems"] = [(*re.search(r'href="([^"]+)"[^>]*>(.*?)</a>', c[0], flags=re.S).groups(),
+                                    plain(c[1]), plain(c[2])) for c in rows(part)]
+        chapter["sections"].append((title, link))
+        for term in re.findall(r"<strong>(.*?)</strong>", part, flags=re.S):
+            name = plain(term)
+            skip = name[-1:] in ".:?," or len(name.split()) > 3 or set(name.lower().split()) <= NOT_TERMS
+            if number and not skip and not re.search(r"[\d%=`\[]", name) and name.lower() not in chapter["terms"]:
+                chapter["terms"][name.lower()] = (name, link)
+
+    folder, solved = ROOT / "exercises" / f"ch{nn}", ROOT / "solutions" / f"ch{nn}"
+    for exercise in chapter["exercises"]:
+        k = exercise["id"].split(".")[1]
+        found = sorted(folder.glob(f"ex{k}_*.py"))
+        exercise["file"] = vscode(found[0]) if found else ""
+        exercise["command"] = f"pytest exercises/ch{nn} -k ex{k}" if found else ""
+    if folder.exists():
+        chapter["hints"] = note(f"exercises/ch{nn}/HINTS.md", f"hints-{nn}", f"Hints {number}", hints=True)
+        chapter["answers"] = note(f"solutions/ch{nn}/ANSWERS.md", f"answers-{nn}", f"Answers {number}")
+        chapter["grid"] = note(f"solutions/ch{nn}/INVESTIGATION.md", f"investigation-{nn}", f"Investigation {number}")
+        chapter["code"], chapter["solved"] = vscode(folder), vscode(solved)
+    box = re.search(r"Milestone (M\d+): ([^<]+)<", page)
+    chapter["milestone"] = plain(box.group(2)) if box else ""
+    return chapter
+
+
+def read_outline() -> list[dict]:
+    parts, text = [], (ROOT / "OUTLINE.md").read_text(encoding="utf-8")
+    for block in re.split(r"^## Part ", text, flags=re.M)[1:]:
+        name, body = block.split("\n", 1)
+        body = re.split(r"^## ", body, flags=re.M)[0]
+        chapters = [(int(n), t.split(":")[0].replace("*(sample chapter)*", "").strip())
+                    for n, t in re.findall(r"^(\d+)\. (.+)$", body, flags=re.M)]
+        project = re.search(r"\*\*(Project \w+: [^*.]+|Project \w+: [^*]+)\.?\*\*", body)
+        parts.append({"name": name.strip(), "chapters": chapters, "project": project.group(1).rstrip(".") if project else ""})
+    return parts
+
+
+def step(key: str, label: str, body: str) -> str:
+    return (f'<li><input type="checkbox" id="{key}" data-step aria-label="Done: {html.escape(label)}">'
+            f"<div>{body}</div></li>")
+
+
+def chapter_html(c: dict) -> str:
+    n, nn, e = c["n"], f"{c['n']:02}", html.escape
+    read = f'<a class="go" href="{c["url"]}">Read the chapter</a> <a class="side" href="{c["pdf"]}">PDF</a>'
+    if not c["exercises"]:
+        steps = step(f"c{n}-read", "read", read)
+        steps += step("c0-test", "test", f'<a class="go" href="{c["url"]}#which-chapters-can-you-skip">Take the '
+                      '90-minute test on paper</a> <a class="side" href="dist/notes/skip-test.html">Answers</a>')
+    else:
+        table = "".join(
+            f'<tr><td>{x["id"]}</td><td>{x["html"]}<div class="tools">'
+            + (f'<a href="{x["file"]}">Open in VS Code</a><button data-copy="{x["command"]}">Copy test command</button>'
+               if x["file"] else "<span>On paper</span>")
+            + f'<a href="{c["hints"]}#ex{x["id"].replace(".", "-")}">Hints</a></div></td><td>{x["level"]}</td></tr>'
+            for x in c["exercises"])
+        problems = "".join(f'<li><a href="{u}">{t}</a> <span>{e(l)}, after {e(a[0].lower() + a[1:])}</span></li>'
+                           for u, t, l, a in c["problems"])
+        title, link = c["investigation"]
+        goal, where = c["challenge"]
+        steps = (step(f"c{n}-read", "read", read)
+                 + step(f"c{n}-ex", "exercises", f'<details><summary>{len(c["exercises"])} exercises</summary>'
+                        f'<div class="wide"><table>{table}</table></div></details>')
+                 + step(f"c{n}-inv", "investigation", f'<a class="go" href="{link}">Investigate {e(title)}</a> '
+                        f'<button data-copy="python tools/investigate.py {n}">Copy command</button>')
+                 + step(f"c{n}-tt", "TensorTonic", f'<details><summary>{len(c["problems"])} TensorTonic problems</summary>'
+                        f'<ul class="problems">{problems}</ul></details>')
+                 + step(f"c{n}-loud", "out loud", f'<a class="go" href="{c["aloud"]}">Answer the questions out loud</a>')
+                 + step(f"c{n}-ch", "challenge", f'<a class="go" href="{where}">Stream challenge</a>, three days later: '
+                        f'{e(goal[0].lower() + goal[1:])} <button data-copy="pytest exercises/ch{nn} -k challenge">'
+                        "Copy test command</button>"))
+        if c["milestone"]:
+            steps += step(f"c{n}-m", "milestone", f'<b class="mile">Milestone:</b> <a class="go" href="{where}">{e(c["milestone"])}</a>')
+        steps += (f'<li class="after"><details><summary>Answers, for after you have tried</summary>'
+                  f'<a href="{c["answers"]}">Written answers</a> <a href="{c["grid"]}">Investigation report</a> '
+                  f'<a href="{c["solved"]}">Solution code in VS Code</a></details></li>')
+    return (f'<details class="chapter" id="chapter-{n}"><summary><span class="num">{n}</span>'
+            f'<span class="name">{e(c["title"])}</span><span class="count" data-count></span></summary>'
+            f'<ul class="steps">{steps}</ul></details>')
+
+
+def main() -> None:
+    chapters = [read_chapter(p) for p in sorted((ROOT / "book").glob("[0-9]*.md"))
+                if (DIST / f"{p.stem}.html").exists()]
+    note("solutions/part1/SKIP_TEST.md", "skip-test", "Part 1 test: answers")
+    note("ERRATA.md", "errata", "Errata")
+    note("OUTLINE.md", "outline", "Outline")
+    e, written = html.escape, {c["n"] for c in chapters}
+
+    search = []  # kind, text shown, address, extra words to match, detail
+    for c in chapters:
+        tag = f"Chapter {c['n']}"
+        skip = ("Exercises", "Explain it out loud", "Practice and further reading", "On TensorTonic", "To go deeper",
+                "The problem", "Mistakes you will make", "In production", "Stream challenge")
+        search += [["Term", name, link, "", tag] for name, link in c["terms"].values()]
+        search += [["Section", t, link, "", tag] for t, link in c["sections"] if not t.endswith(skip)]
+        search += [["Symptom", plain(s), link, plain(cause), plain(cause)] for s, cause, link in c["symptoms"]]
+        search += [["Exercise", f'{x["id"]} {plain(x["html"])}', f"#chapter-{c['n']}", "", tag] for x in c["exercises"]]
+        search += [["TensorTonic", plain(t), u, "", f"{l}, {tag}"] for u, t, l, _ in c["problems"]]
+
+    symptoms = "".join(f'<tbody><tr><th colspan="2">{e(c["title"])}</th></tr>' + "".join(
+        f'<tr><td>{s}</td><td><a href="{link}">{cause}</a></td></tr>' for s, cause, link in c["symptoms"]) + "</tbody>"
+        for c in chapters if c["symptoms"])
+
+    later, ready = "", ""
+    for part in read_outline():
+        here = [c for c in chapters if c["n"] in dict(part["chapters"]) or (c["n"] == 0 and part["name"][0] == "1")]
+        if here:
+            ready += f"<h2>Part {e(part['name'])}</h2>\n" + "\n".join(map(chapter_html, here)) + "\n"
+        left = [(n, t) for n, t in part["chapters"] if n not in written]
+        if left:
+            later += (f"<section><h3>Part {e(part['name'])}</h3><ol>"
+                      + "".join(f'<li value="{n}">{e(t)}</li>' for n, t in left) + "</ol>"
+                      + (f"<p><b>{e(part['project'])}</b></p>" if part["project"] else "") + "</section>")
+
+    page = (ROOT / "tools" / "index_template.html").read_text(encoding="utf-8")
+    data = json.dumps(search, ensure_ascii=False).replace("</", "<\\/")
+    for key, value in {"CHAPTERS": ready, "SYMPTOMS": symptoms, "LATER": later,
+                       "SEARCH": data, "PROGRESS": vscode(ROOT / "PROGRESS.md"), "FOLDER": vscode(ROOT),
+                       "PATH": e(str(ROOT))}.items():
+        page = page.replace("{{" + key + "}}", value)
+    (ROOT / "index.html").write_text(page, encoding="utf-8")
+    print(f"built index.html: {len(chapters)} chapters, {len(search)} searchable entries")
+
+
+if __name__ == "__main__":
+    main()

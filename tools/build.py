@@ -1,6 +1,7 @@
 """Build a chapter to HTML and PDF.
 
     python tools/build.py book/04-autograd.md
+    python tools/build.py all
 
 Chapter files can use:
   {{snip code/ch04/value.py#value}}   insert a marked region of a tested source file
@@ -37,6 +38,16 @@ def run_blocks(text: str, namespace: dict) -> str:
     return re.sub(r"```\{\.python \.run\}\n(.*?)```\n", run, text, flags=re.S)
 
 
+def navigation(src: Path) -> str:
+    """Links to the index and to the neighbouring chapters, for the web page only."""
+    chapters = sorted((ROOT / "book").glob("[0-9]*.md"))
+    i = chapters.index(src)
+    links = ['<a href="../index.html">Index</a>']
+    links += [f'<a href="{c.stem}.html">{word}: Chapter {int(c.stem[:2])}</a>'
+              for word, j in (("Previous", i - 1), ("Next", i + 1)) if 0 <= j < len(chapters) for c in [chapters[j]]]
+    return f'<p class="top">{" ".join(links)}</p>'
+
+
 def main(source: str) -> None:
     src = ROOT / source
     chapter = re.match(r"\d+", src.stem).group()
@@ -56,10 +67,13 @@ def main(source: str) -> None:
     merged.write_text(text, encoding="utf-8")
     common = ["pandoc", str(merged), "-f", "markdown", "--standalone",
               f"--resource-path={ROOT / 'book'}", f"--lua-filter={ROOT / 'tools' / 'boxes.lua'}"]
-    subprocess.run(common + ["-o", str(dist / f"{src.stem}.html"), "--math-method=mathml", "--toc",
+    nav = dist / "nav.tmp"
+    nav.write_text(navigation(src), encoding="utf-8")
+    subprocess.run(common + ["-o", str(dist / f"{src.stem}.html"), f"--include-before-body={nav}", "--math-method=mathml", "--toc",
                              "--toc-depth=2", "--embed-resources",
                              "--default-image-extension=svg",
                              f"--css={ROOT / 'tools' / 'book.css'}"], check=True)
+    nav.unlink()
     pdf = dist / f"{src.stem}.pdf"
     fresh = dist / f"{src.stem}.new.pdf"
     subprocess.run(common + ["-o", str(fresh), "--pdf-engine=xelatex",
@@ -75,4 +89,9 @@ def main(source: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "all":  # one process each, so that chapters cannot share variables
+        for path in sorted((ROOT / "book").glob("[0-9]*.md")):
+            subprocess.run([sys.executable, __file__, f"book/{path.name}"], check=True)
+    else:
+        main(sys.argv[1])
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], check=True)
