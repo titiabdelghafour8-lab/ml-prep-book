@@ -189,7 +189,7 @@ def main() -> None:
 
     later, ready = "", ""
     for part in read_outline():
-        here = [c for c in chapters if c["n"] in dict(part["chapters"]) or (c["n"] == 0 and part["name"][0] == "1")]
+        here = [c for c in chapters if c["n"] in dict(part["chapters"])]
         if here:
             ready += f"<h2>Part {e(part['name'])}</h2>\n" + "\n".join(map(chapter_html, here)) + "\n"
         left = [(n, t) for n, t in part["chapters"] if n not in written]
