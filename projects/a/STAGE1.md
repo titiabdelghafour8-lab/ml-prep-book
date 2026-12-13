@@ -89,7 +89,7 @@ Five rules make the difference between a test and a toy:
 2. **No free points.** Many prices did not move for years. In our first draft, 213 of 400 `change` questions had the answer 0.0. Reject tables in which nothing happens.
 3. **No copies.** Two questions about the same table stand or fall together, so they count for less than two (Section 3.2). Use at most 5 questions per product.
 4. **Know the score of a fool.** For each type, work out what a program gets that always gives the most common answer. A model must beat that, not zero. Look for rules, not only for answers: in our first draft, one type asked for the month with the highest index, and "the last month shown" was right 19 times out of 40, because prices tend to rise.
-5. **Hard enough to fail.** With tables of 5 cities and 6 months, a model of 8 billion parameters got 89 of the first 90 questions right. A test that everyone passes measures nothing. Use 10 cities and 12 months, and look at your first 50 results before you go on.
+5. **Hard enough to fail.** With tables of 5 cities and 6 months, a model of 8 billion parameters got 89 of the first 90 questions right. A test that everyone passes measures nothing. Use 10 cities and 12 months, and look at your first 50 results, some of each type, before you go on.
 
 **Now do 20 questions by hand**, four of each type, with a calculator and the table, before you run any model. If your answer and the file disagree, find out who is right. Almost every test set has wrong answers in it, and this is the cheapest moment to find yours.
 
@@ -101,9 +101,9 @@ Write a program that sends each question to the model and saves everything it sa
 - Tell the model to finish with one line of a fixed form, such as `Answer: ...`, and what to say when the table does not contain the answer.
 - Save the **raw text** of every answer. You will change your scorer several times, and you should never have to ask the model again for that.
 - The program will stop in the middle at least once. Starting it again must continue, not begin again.
-- A crash or a cut answer is a result, and it counts as wrong. Leaving it out would raise the score.
+- A crash or a cut answer is a result, and it counts as wrong. Leaving it out would raise the score. But make sure that the model ran out of words, and not your program. We first stopped every answer at 600 tokens. After 105 questions the model had 8 mistakes, all in `compare`, and all 8 were answers that we had cut. With a limit of 2,500 it got 7 of those 8 right. Ollama tells you in `done_reason`: `stop` means that the model finished, `length` means that it was cut. Save that field, and count the cut answers in your report.
 
-Try 10 questions first. {TIME}
+Try 10 questions first. On our laptop (RTX 4070, 8 GB of GPU memory) they take about a minute. All 200 took 34 minutes with `ministral-3:8b` and 42 minutes with `qwen3.5:9b`. Close other programs that use the GPU first: a 3D editor made the same model many times slower.
 
 ## Step 5. The scorer (2 hours)
 
@@ -155,7 +155,18 @@ This is the step that people skip, and the one that interviewers ask about. Draw
 
 Correct the first two kinds, score again from the saved text, and write down how much the number moved. Then also read 10 answers marked *right*, because scorers fail in both directions.
 
-{TRIAL}
+**Our trial, for comparison.** Read it only when your own 20 lines are written. Our questions follow the same rules as yours, but they are not the same questions, so your numbers will differ.
+
+| | lookup | change | compare | count | missing | all 200 | 95% interval |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| `ministral-3:8b` | 40 | 40 | 37 | 25 | 40 | 182 | 0.862 to 0.942 |
+| `qwen3.5:9b` | 40 | 39 | 39 | 36 | 40 | 194 | 0.936 to 0.986 |
+
+Three things were worth more than the two totals:
+
+1. **The mistakes have a pattern.** In `count`, the two models made 19 mistakes, and all 19 answers were too *low*. The models copy the right numbers from the table, and then write lines such as "108.5 < 108.2, no" or "113.2 < 110.3, no". They miss increases. You cannot see this in an accuracy. You see it after reading five answers.
+2. **The scorer can decide who wins.** `ministral-3:8b` writes "3.5%" where the file says 3.5. A scorer that compares the text exactly marks all 40 of its `change` answers as wrong, and gives it 142 instead of 182. `qwen3.5:9b` writes the number alone and keeps its 194. The gap between the models would look like 26 points, and it is 6.
+3. **Most of the test measures nothing.** Three of the five types are at or near 40 of 40 for both models. They cannot show which model is better, and they cannot show that your next prompt is worse. Keep a few as a check that nothing is broken, and make the rest harder in version 2 of your questions: for example, the largest change over *all* cities and months, or a count with a condition on two months.
 
 ## Done when
 
