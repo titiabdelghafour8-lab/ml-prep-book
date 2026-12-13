@@ -413,5 +413,6 @@ Do these a few days after the section, timed and without AI. The study plan [Num
 **Write a 2-D convolution without any Python loop.** It takes a batch of multi-channel images, several kernels and a stride.
 
 - Time limit: 20 minutes. No AI, no notes.
+- File: `exercises/ch01/challenge01.py`
 - Pass mark: `pytest exercises/ch01 -k challenge` is green.
 - Say out loud: the shape of every intermediate array, and which of them are views.
