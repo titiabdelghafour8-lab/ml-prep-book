@@ -9,6 +9,9 @@ Part 1 test: first try __ / 15 on ____, second try __ / 15 on ____
 | 3 | | | | __ / 3 | | |
 | 4 | | | | __ / 3 | | |
 | 5 | | | | __ / 3 | | |
+| 6 | | | | __ / 3 | | |
+| 7 | | | | __ / 3 | | |
+| 8 | | | | __ / 3 | | |
 
 ## Projects
 Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").

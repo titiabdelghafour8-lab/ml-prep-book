@@ -56,7 +56,7 @@ MISTAKES: dict[str, tuple[Callable, str]] = {
     "same id": (lambda p: p["questions"][1].update(id=0), "same id"),
     "unknown type": (lambda p: p["questions"][0].update(type="other"), "types must be"),
     "one product": (lambda p: [q.update(product="tea") for q in p["questions"][:6]], "about one product"),
-    "easy to guess": (lambda p: [q.update(answer=0.0) for q in p["questions"][:9]], "too easy to guess"),
+    "easy to guess": (lambda p: [q.update(answer=0.0) for q in p["questions"][:13]], "too easy to guess"),
     "answer not shown": (lambda p: [q.update(context="") for q in p["questions"]], "is not in its context"),
     "crash not recorded": (lambda p: p["results"].pop(), "have no result"),
     "correct without answer": (lambda p: p["results"][0].update(parsed=None), "without a parsed answer"),

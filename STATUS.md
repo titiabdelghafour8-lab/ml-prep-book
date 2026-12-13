@@ -5,7 +5,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
 | 1 | 0 to 5 | yes | math yes, newest sections (5.9 BFGS, timed coding) not yet | yes |
-| 2 | 6 to 8 | in progress | | |
+| 2 | 6 to 8 | 6 done and checked, 7 is next | after chapter 8 | |
 | 3 | 9 to 13 | | | |
 | 4 | 14 to 21 | | | |
 | 5 | 22 to 26 | | | |
@@ -13,6 +13,17 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | 7 | 35 to 37 | | | |
 
 Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. Nothing is pushed.
+
+## Next steps
+1. Chapter 7, then Chapter 8, with the briefs below. One writer each, then a full read and the tests.
+2. Independent review of Part 2. Include Section 5.9 (BFGS) and the Part 1 timed problems, which nobody else has checked.
+3. Close Part 2: `solutions/part2/SKIP_TEST.md`, catch-up table, checks before Part 3, milestone M2 box after Chapter 8.
+4. Project A: `projects/a/STAGE1.md` still has `{TIME}` and `{TRIAL}`. They need a run of the harder questions (10 cities, 12 months) on two
+   local models. Ollama was closed by the user: ask before opening it. Then write the briefs of stages 2 and 3.
+5. Parts 3 to 7. The environment for PyTorch is ready: `.venv/Scripts/python.exe` (torch 2.14.1, CUDA 13.0, RTX 4070 with 8 GB).
+
+**Cost.** One chapter takes about a third to a half of a 5-hour limit and 5 to 8 percent of a weekly limit, on the Pro plan. A short conversation is
+cheaper than a long one, so start a new session in this folder for each part.
 
 ## Part 2 briefs
 

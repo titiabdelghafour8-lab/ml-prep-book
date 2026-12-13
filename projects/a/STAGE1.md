@@ -78,17 +78,18 @@ Write a generator that produces `questions.jsonl`, one JSON object per line, alw
 | `lookup` | one number from the table | a number |
 | `change` | a change in percent between two months | a number, one decimal |
 | `compare` | the city where the index rose most between two months, in percent | a city |
-| `extreme` | the month, among those shown, where one city's index was highest | a month |
+| `count` | in how many of the cities shown the index was higher in one month than in another | a whole number |
 | `missing` | a city or a month that is *not* in the table | `not available` |
 
 Each object needs `id`, `type`, `product`, `question`, `context` (the table, as text) and `answer`. Show the product's code as well as its name.
 
-Four rules make the difference between a test and a toy:
+Five rules make the difference between a test and a toy:
 
-1. **One right answer.** In `compare` and `extreme`, reject a table where the first two are tied or nearly tied. Rounding would decide.
-2. **No free points.** Many prices did not move for years. {ZERO} Reject tables in which nothing happens.
+1. **One right answer.** In `compare`, reject a table where the first two cities are tied or nearly tied. Rounding would decide.
+2. **No free points.** Many prices did not move for years. In our first draft, 213 of 400 `change` questions had the answer 0.0. Reject tables in which nothing happens.
 3. **No copies.** Two questions about the same table stand or fall together, so they count for less than two (Section 3.2). Use at most 5 questions per product.
-4. **Know the score of a fool.** For each type, work out what a program gets that always gives the most common answer. A model must beat that, not zero.
+4. **Know the score of a fool.** For each type, work out what a program gets that always gives the most common answer. A model must beat that, not zero. Look for rules, not only for answers: in our first draft, one type asked for the month with the highest index, and "the last month shown" was right 19 times out of 40, because prices tend to rise.
+5. **Hard enough to fail.** With tables of 5 cities and 6 months, a model of 8 billion parameters got 89 of the first 90 questions right. A test that everyone passes measures nothing. Use 10 cities and 12 months, and look at your first 50 results before you go on.
 
 **Now do 20 questions by hand**, four of each type, with a calculator and the table, before you run any model. If your answer and the file disagree, find out who is right. Almost every test set has wrong answers in it, and this is the cheapest moment to find yours.
 
@@ -121,7 +122,7 @@ The scorer reads the raw text, finds the final answer, and compares it with the 
 | not available | `Answer: Not available.` | right |
 | not available | `Answer: 101.2` | wrong, and the most serious kind: it invented a number |
 
-For `lookup`, allow no difference at all: the number is in front of the model.
+For `lookup` and `count`, allow no difference at all.
 
 Write each result to `results/stage1.jsonl` with `id`, `raw`, `parsed` (the answer you found, or `null`) and `correct` (`true` or `false`).
 
@@ -131,7 +132,10 @@ Write `results/stage1.report.json` with `model`, `prompt_version`, `data_sha256`
 
 | Right | Questions | Interval |
 |---:|---:|:---|
-{WILSON}
+| 148 | 200 | 0.675 to 0.796 |
+| 32 | 40 | 0.652 to 0.895 |
+| 40 | 40 | 0.912 to 1.000 |
+| 3 | 40 | 0.026 to 0.199 |
 
 Then run the checker from the book's folder. It reads your files, not your code:
 
@@ -139,7 +143,7 @@ Then run the checker from the book's folder. It reads your files, not your code:
 python projects/a/check.py PATH_TO_YOUR_PROJECT
 ```
 
-**Look at the interval for one type alone.** With 40 questions, it is more than twice as wide as the one for all 200. So be careful with a sentence such as "it is better at `compare` than at `extreme`".
+**Look at the interval for one type alone.** With 40 questions, it is more than twice as wide as the one for all 200. So be careful with a sentence such as "it is better at `compare` than at `count`".
 
 ## Step 7. Read the mistakes (1 to 2 hours)
 

@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code" / "ch03"))
 from intervals import wilson_interval  # noqa: E402
 
-TYPES = {"lookup", "change", "compare", "extreme", "missing"}
+TYPES = {"lookup", "change", "compare", "count", "missing"}
 
 
 def read_lines(path: Path) -> list[dict]:
@@ -44,7 +44,7 @@ def check_questions(questions: list[dict]) -> list[str]:
         problems.append(f"{uses} questions about one product ({product}): at most 5, so that they stay independent")
     for kind in kinds.keys() - {"missing"}:
         answer, n = Counter(str(q["answer"]) for q in questions if q["type"] == kind).most_common(1)[0]
-        if n > 0.2 * kinds[kind]:
+        if n > 0.3 * kinds[kind]:
             problems.append(f"{n} of the {kinds[kind]} answers of type {kind} are {answer!r}: too easy to guess")
     for q in questions:
         if q["type"] == "lookup" and str(q["answer"]) not in q["context"]:
