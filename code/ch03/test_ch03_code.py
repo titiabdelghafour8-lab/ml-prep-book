@@ -1,6 +1,12 @@
 import numpy as np
 from information import cross_entropy, entropy, kl
-from intervals import bootstrap_interval, paired_difference, wald_interval, wilson_interval
+from intervals import (
+    bootstrap_interval,
+    paired_difference,
+    questions_needed,
+    wald_interval,
+    wilson_interval,
+)
 
 
 def test_information():
@@ -27,3 +33,13 @@ def test_paired_and_bootstrap_agree():
     _, lo, hi = paired_difference(a, b)
     d = a.astype(float) - b
     np.testing.assert_allclose(bootstrap_interval(d, np.mean), (lo, hi), atol=0.005)
+
+
+def test_questions_needed_gives_80_percent_power():
+    n = questions_needed(gain=0.04, disagreement=0.25)
+    rng, found = np.random.default_rng(0), 0
+    for _ in range(3000):
+        only_a, only_b, _ = rng.multinomial(n, [0.145, 0.105, 0.75])
+        mean = (only_a - only_b) / n
+        found += mean - 1.96 * np.sqrt(((only_a + only_b) / n - mean**2) / n) > 0
+    assert 0.77 < found / 3000 < 0.83

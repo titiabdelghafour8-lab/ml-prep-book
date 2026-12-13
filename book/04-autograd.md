@@ -13,7 +13,7 @@ Every deep learning framework is built around one function: `backward()`. In thi
 
 - derive the gradient of any operation, including matrix products and softmax cross-entropy
 - write a working autograd engine from memory
-- prove that a gradient is correct instead of hoping so
+- check a gradient numerically instead of hoping it is right
 - explain why training uses far more memory than inference
 
 Exercises marked *optional* can wait for a second pass. All code lives in `code/ch04` and is tested.
@@ -102,7 +102,7 @@ The fix is to process each node only after **all** the nodes that use it: here $
 
 ## 4.4 Why go backwards?
 
-Write a network as a chain $L = f_k \circ \dots \circ f_1(x)$, where each $f_i$ has a Jacobian matrix $J_i$. The gradient is a product:
+Write a network as a chain $L = f_k \circ \dots \circ f_1(x)$, where each $f_i$ has a Jacobian matrix $J_i$. The **Jacobian** of a function from $n$ numbers to $m$ numbers is the $m \times n$ table of all its partial derivatives: entry $(a, b)$ is the derivative of output $a$ with respect to input $b$. The gradient is a product:
 
 $$\frac{\partial L}{\partial x} = J_k \, J_{k-1} \cdots J_2 \, J_1 .$$
 
@@ -160,7 +160,7 @@ A small change $dX$ then changes the loss by $dL = \sum_{ij} \bar X_{ij}\, dX_{i
 
 ### Elementwise functions
 
-If $Y_{ij} = f(X_{ij})$ then $dY = f'(X) \odot dX$, so $\bar X = \bar Y \odot f'(X)$.
+If $Y_{ij} = f(X_{ij})$ then $dY = f'(X) \odot dX$, so $\bar X = \bar Y \odot f'(X)$. The symbol $\odot$ means entry by entry, like `*` in NumPy.
 
 ### Matrix multiplication
 
@@ -227,7 +227,7 @@ Look at what the second `lambda` uses: `other.data` and `self.data`. It keeps bo
 
 {{snip code/ch04/tensor.py#tensor_relu}}
 
-ReLU has no derivative at 0, so any slope between 0 and 1 is defensible there. We use 0, which matches PyTorch's rule of choosing the subgradient of smallest norm [[2]](#ref2).
+ReLU has no derivative at 0, so any slope between 0 and 1 is defensible there. Such a slope, one whose line through the corner stays below the graph, is called a **subgradient**. We use 0, which matches PyTorch's rule of choosing the subgradient of smallest norm [[2]](#ref2).
 
 The file also has `pow`, `tanh`, `exp`, `log` and `mean`, built the same way.
 
@@ -266,7 +266,7 @@ print("stable:", cross_entropy(Tensor(z), y).data)
 
 The true loss is 1000. The naive version returns infinity, and the probability of the other class is `nan`. During training, a single `nan` spreads to every parameter at the next update.
 
-## 4.9 Prove that it works
+## 4.9 Check that it works
 
 Compare autograd with central differences on random inputs. Multiplying the output by fixed random weights turns any function into a scalar one, and errors in different entries cannot easily cancel out.
 
@@ -388,6 +388,16 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 4.7 | Derive and write the backward pass of layer normalization. | optional, hard |
 | 4.8 | Build activation checkpointing on top of the tensor engine. | optional, hard |
 
+### Open investigation: where do the gradients go?
+
+The same 20-layer network is started with three sizes of random weights. In one case, the first and last layers get gradients of nearly equal size, and yet the network cannot learn. Explain all three cases, then find the healthy zone for `tanh` and for `relu`.
+
+```bash
+python tools/investigate.py 4
+```
+
+There is no test to turn green. Write one page: what you observed, at least two possible causes, the experiment that separates them, your conclusion, and what you still cannot explain. Write each prediction *before* you run the experiment. Then grade yourself with `solutions/ch04/INVESTIGATION.md`.
+
 ## 4.14 Explain it out loud
 
 Answer each in under two minutes, without notes. Model answers are in `solutions/ch04/ANSWERS.md`.
@@ -404,11 +414,16 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ### On TensorTonic
 
-Do these a few days after the chapter, timed and without AI:
+Do these a few days after the section, timed and without AI. The study plan [Build Micrograd From Scratch](https://www.tensortonic.com/study-plans/autograd-from-scratch) has more if you need it. If derivatives still slow you down, start with [Calculus for ML](https://www.tensortonic.com/study-plans/math-calculus).
 
-- *Finite Difference Gradient Checking* (medium)
-- *Train a Tiny Micrograd MLP* (hard)
-- the study plan *Build Micrograd from Scratch*
+| Problem | Level | After |
+|:-------------------------------------------------------------|:-----------|:-----------------|
+| [Finite Difference Gradient Checking](https://www.tensortonic.com/problems/calculus-gradient-check) | medium | Section 4.2 |
+| [Check a Product-Chain Gradient](https://www.tensortonic.com/problems/autograd-l01-gradient-check-product-chain) | easy | Section 4.3 |
+| [Topologically Sort a Computation DAG](https://www.tensortonic.com/problems/autograd-l05-topological-sort) | hard | Section 4.5 |
+| [Softmax + Cross-Entropy Gradient](https://www.tensortonic.com/problems/calculus-softmax-ce-gradient) | hard | Section 4.8 |
+| [Gradient-Check an Autodiff Graph](https://www.tensortonic.com/problems/autograd-l05-autodiff-gradient-check) | hard | Section 4.9 |
+| [Train a Tiny Micrograd MLP](https://www.tensortonic.com/problems/autograd-l08-train-tiny-micrograd-mlp) | hard | the challenge |
 
 ### To go deeper
 

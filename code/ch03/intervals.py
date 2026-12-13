@@ -34,9 +34,17 @@ def paired_difference(a: np.ndarray, b: np.ndarray, z: float = 1.96):
 
 # [snip:bootstrap]
 def bootstrap_interval(data: np.ndarray, statistic, rounds: int = 2000, seed: int = 0):
-    """95% interval for any statistic. Rows of data are the independent units."""
+    """95% interval for a statistic that no single row decides. Rows must be independent."""
     rng = np.random.default_rng(seed)
     n = len(data)
     values = [statistic(data[rng.integers(0, n, size=n)]) for _ in range(rounds)]
     return tuple(np.percentile(values, [2.5, 97.5]))
+# [/snip]
+
+
+# [snip:planning]
+def questions_needed(gain: float, disagreement: float, z: float = 1.96, power_z: float = 0.84):
+    """Questions needed to detect a gain with a paired comparison, 80% of the time."""
+    variance = disagreement - gain**2  # of the difference, which is -1, 0 or 1
+    return int(np.ceil((z + power_z) ** 2 * variance / gain**2))
 # [/snip]

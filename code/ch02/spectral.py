@@ -6,7 +6,7 @@ import numpy as np
 
 # [snip:power]
 def top_eigenvector(a: np.ndarray, steps: int = 200, seed: int = 0):
-    """Eigenpair of a symmetric matrix whose eigenvalue is largest in absolute value."""
+    """Eigenpair of a symmetric matrix whose largest |eigenvalue| stands alone."""
     v = np.random.default_rng(seed).normal(size=len(a))
     for _ in range(steps):
         v = a @ v

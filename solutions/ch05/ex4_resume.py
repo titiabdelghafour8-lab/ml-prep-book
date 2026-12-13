@@ -1,5 +1,5 @@
-"""The state is m, v and t. Forgetting t is the classic mistake: the bias correction then restarts and
-the first steps are far too large. Copy on the way out and on the way in."""
+"""The state is m, v and t. Forgetting t is the classic mistake: the bias correction then restarts on
+averages that are already warm, and for hundreds of steps the updates are up to 7 times too small. Copy on the way out and on the way in."""
 import numpy as np
 
 

@@ -29,7 +29,7 @@ lists are paired: (0, 1), (0, 2), (1, 3). A slice sits between them, so NumPy pu
 4. **Broadcasting.** Align on the right, lengths must match or be 1, and length 1 is stretched. It hides a bug
    when `p / p.sum(axis=1)` runs on a square matrix and divides columns, or when (N, 1) minus (N,) gives
    (N, N).
-5. **Dark images.** Integer arithmetic on uint8: subtracting a mean wraps around. Check dtypes before and
+5. **Dark images.** Integer arithmetic on uint8: subtracting an integer such as 128 wraps around. Check dtypes before and
    after each step, and plot images after preprocessing, not before. Then check that dark images are
    present in the training data.
 6. **All pairs.** The N x M x D temporary array does not fit in memory. With 100,000 x 100,000 even the

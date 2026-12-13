@@ -24,7 +24,7 @@ You measured three points, $(0, 0)$, $(1, 0)$ and $(2, 3)$, and want a line $y =
 
 $$\underbrace{\begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{pmatrix}}_{X} \underbrace{\begin{pmatrix} w_0 \\ w_1 \end{pmatrix}}_{w} = \underbrace{\begin{pmatrix} 0 \\ 0 \\ 3 \end{pmatrix}}_{y}.$$
 
-There are three equations and two unknowns, and no line passes through all three points. Every regression in ML looks like this: more examples than parameters, and no exact answer. Three questions follow. What *can* $X$ reach? Which reachable answer is the closest to $y$? And can we trust the result?
+There are three equations and two unknowns, and no line passes through all three points. Classical regression looks like this: more examples than parameters, and no exact answer. (Large neural networks are often the opposite, with more parameters than examples.) Three questions follow. What *can* $X$ reach? Which reachable answer is the closest to $y$? And can we trust the result?
 
 ## 2.2 What a matrix does
 
@@ -93,7 +93,7 @@ since $d^\top r = 0$. It is Pythagoras' theorem. The solution is unique when onl
 
 ### The projection matrix
 
-With independent columns, the closest point is $Py$, where $P = X(X^\top X)^{-1}X^\top$. Projecting twice changes nothing, so $P^2 = P$. The formula becomes much simpler when the columns are orthogonal and of length 1. Call such a matrix $Q$. Then $Q^\top Q = I$, and
+With independent columns, the closest point is $Py$, where $P = X(X^\top X)^{-1}X^\top$. Projecting twice changes nothing, so $P^2 = P$. The formula becomes much simpler when the columns are orthogonal and of length 1, which is called **orthonormal**. Call such a matrix $Q$. Then $Q^\top Q = I$, and
 
 $$P = Q Q^\top .$$
 
@@ -119,11 +119,11 @@ In the basis $Q$, the matrix just multiplies each coordinate by a number.
 
 **Curvature.** For a symmetric $A$, the function $x^\top A x$ equals $\sum_i \lambda_i c_i^2$, where $c = Q^\top x$. So the signs of the eigenvalues decide its shape. All positive gives a bowl, and mixed signs give a saddle. A matrix with $x^\top A x \geq 0$ for all $x$ is **positive semidefinite** (PSD). Chapter 5 reads the difficulty of an optimization problem from these eigenvalues.
 
-**Variance.** If the rows of $X$ are centered examples, $C = \frac1N X^\top X$ is their covariance matrix. It is PSD, because $x^\top C x = \frac1N \|Xx\|^2$. For a unit vector $q$, the number $q^\top C q$ is the variance of the data along $q$. It is largest along the top eigenvector. That is PCA (Chapter 7).
+**Variance.** Let the rows of $X$ be examples, *centered* so that each column has mean 0. The variance of a column is then the average of its squares (Section 3.2 has the full story). The **covariance matrix** $C = \frac1N X^\top X$ holds these variances on its diagonal, and the average products of pairs of columns elsewhere. It is PSD, because $x^\top C x = \frac1N \|Xx\|^2$. For a unit vector $q$, the number $q^\top C q$ is the variance of the data along $q$. It is largest along the top eigenvector. That is PCA (Chapter 7).
 
 ### Finding them
 
-Multiply any starting vector by $A$ again and again. Write it as $\sum c_i q_i$. After $k$ steps it has become $\sum c_i \lambda_i^k q_i$. The term with the largest $|\lambda_i|$ grows fastest and ends up dominating.
+Take a symmetric $A$, and multiply a random starting vector by it again and again. Write the vector as $\sum c_i q_i$. After $k$ steps it has become $\sum c_i \lambda_i^k q_i$. The term with the largest $|\lambda_i|$ grows fastest and ends up dominating. This needs one eigenvalue to be strictly larger than the others in absolute value. With eigenvalues $1$ and $-1$, nothing ever dominates and the method never settles.
 
 {{snip code/ch02/spectral.py#power}}
 
@@ -170,9 +170,9 @@ The sum $\sum_i \sigma_i u_i v_i^\top$ is sorted by importance. Keep the first $
 
 {{snip code/ch02/spectral.py#truncate}}
 
-The **Eckart-Young theorem** says that nothing of rank $k$ is closer to $A$. The worst error it makes on a unit vector is exactly $\sigma_{k+1}$.
+How far is the result from $A$? There are two usual ways to measure the size of a matrix $E$. The **spectral norm** is the largest $\|Ez\|$ over all unit vectors $z$, which is the first singular value of $E$. The **Frobenius norm** is the length of $E$ seen as one long vector, $\sqrt{\sum_{ij} E_{ij}^2}$. The **Eckart-Young theorem** says that no matrix of rank $k$ or less is closer to $A$, in either of them. In spectral norm, the error is exactly $\sigma_{k+1}$.
 
-**Proof for that error.** Let $B$ be any matrix of rank $k$, acting on $\mathbb{R}^N$. Its null space has dimension at least $N - k$. The vectors $v_1, \ldots, v_{k+1}$ span a space of dimension $k+1$. The two dimensions add up to more than $N$, so the two spaces share a unit vector $z = \sum_{i \leq k+1} c_i v_i$. Then $Bz = 0$, and
+**Proof for the spectral norm.** Let $B$ be any matrix of rank at most $k$, acting on $\mathbb{R}^N$. Its null space has dimension at least $N - k$. The vectors $v_1, \ldots, v_{k+1}$ span a space of dimension $k+1$. The two dimensions add up to more than $N$, so the two spaces share a unit vector $z = \sum_{i \leq k+1} c_i v_i$. Then $Bz = 0$, and
 
 $$\|(A - B)z\|^2 = \|Az\|^2 = \sum_{i \leq k+1} c_i^2 \sigma_i^2 \geq \sigma_{k+1}^2 \sum_{i \leq k+1} c_i^2 = \sigma_{k+1}^2 .$$
 
@@ -199,11 +199,11 @@ for f in (low_rank, randomized_low_rank):
           f"{(left.size + right.size) / a.size:.0%} of the numbers")
 ```
 
-With 2% of the numbers, the error is 12% of the matrix's norm, and the theorem says that no rank-20 matrix does better. The second function gets almost the same quality in a fraction of the time. It multiplies $A$ by a few random vectors. The results are mixtures of the columns, dominated by the large directions, so they span almost the right space. Then it needs the SVD of only a small matrix [[1]](#ref1).
+With 2% of the numbers, the error is 12% of the matrix's Frobenius norm, which is what `np.linalg.norm` computes. The theorem, which we proved only for the spectral norm, says that no rank-20 matrix does better. The second function gets almost the same quality in a fraction of the time. It multiplies $A$ by a few random vectors. The results are mixtures of the columns, dominated by the large directions, so they span almost the right space. Then it needs the SVD of only a small matrix [[1]](#ref1).
 
 {{snip code/ch02/spectral.py#randomized}}
 
-The same idea appears in the fine-tuning of large models. **LoRA** freezes a weight matrix $W$ and learns an update of the form $BA$, where $B$ and $A$ have rank $k$ [[2]](#ref2). For a $4096 \times 4096$ layer and $k = 8$, that is 65,536 trainable numbers instead of 16.8 million. Chapter 21 builds it.
+The same idea appears in the fine-tuning of large models. **LoRA** freezes a weight matrix $W$ and learns an update of the form $BA$, where $B$ has $k$ columns and $A$ has $k$ rows, so the update has rank at most $k$ [[2]](#ref2). For a $4096 \times 4096$ layer and $k = 8$, that is 65,536 trainable numbers instead of 16.8 million. Chapter 21 builds it.
 
 ## 2.7 When the answer cannot be trusted
 
@@ -294,7 +294,17 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 2.4 | Solve least squares with reflections, accurately enough where the normal equations fail. | core, hard |
 | 2.5 | Solve ridge regression for many values of $\lambda$ with one decomposition. | core |
 | 2.6 | **Repair a broken compressor.** It runs without errors and has three bugs. | core |
-| 2.7 | Write the conjugate gradient method, which solves $Ax = b$ from products alone. | optional, hard |
+| 2.7 | Write the conjugate gradient method, which solves $Ax = b$ from products alone, for symmetric $A$ with positive eigenvalues. | optional, hard |
+
+### Open investigation: embeddings that all look alike
+
+A search engine ranks documents by cosine similarity. The embeddings do contain the topic of each document, but only 18% of the results are relevant. Without training anything, get above 85%, and prove that it holds on documents you did not use.
+
+```bash
+python tools/investigate.py 2
+```
+
+There is no test to turn green. Write one page: what you observed, at least two possible causes, the experiment that separates them, your conclusion, and what you still cannot explain. Write each prediction *before* you run the experiment. Then grade yourself with `solutions/ch02/INVESTIGATION.md`.
 
 ## 2.11 Explain it out loud
 
@@ -312,7 +322,17 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ### On TensorTonic
 
-- the study plan *Linear Algebra*: do it in parallel with this chapter, timed and without AI
+Do these a few days after the section, timed and without AI. The study plan [Linear Algebra](https://www.tensortonic.com/study-plans/math-linear-algebra) has more if you need it.
+
+| Problem | Level | After |
+|:-------------------------------------------------------------|:-----------|:-----------------|
+| [Orthogonal Projection Matrix](https://www.tensortonic.com/problems/la-orthogonal-projection) | easy | Section 2.4 |
+| [Least Squares Solution](https://www.tensortonic.com/problems/la-least-squares) | medium | Section 2.4 |
+| [Gram-Schmidt Orthogonalization](https://www.tensortonic.com/problems/la-gram-schmidt) | medium | Section 2.4 |
+| [Eigendecomposition](https://www.tensortonic.com/problems/la-eigendecomposition) | medium | Section 2.5 |
+| [Low-Rank Approximation](https://www.tensortonic.com/problems/la-low-rank-approx) | medium | Section 2.6 |
+| [Ridge Regression: Closed-Form Solution](https://www.tensortonic.com/problems/ridge-regression) | medium | Section 2.7 |
+| [Whitening Transform](https://www.tensortonic.com/problems/la-whitening) | hard | Section 2.7 |
 
 ### To go deeper
 

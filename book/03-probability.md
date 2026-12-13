@@ -50,9 +50,9 @@ Now break the assumption. If you ask the same question twice, the two answers ar
 
 ## 3.3 Bayes' rule
 
-The probability of $A$ given $B$ is $P(A \mid B) = P(A, B) / P(B)$. Write $P(A, B)$ in both orders and you get
+Write $P(A, B)$ for the probability that $A$ and $B$ both happen. The probability of $A$ given $B$ is $P(A \mid B) = P(A, B) / P(B)$. Express $P(A, B)$ in both orders and you get
 
-$$\boxed{P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}}, \qquad P(B) = P(B \mid A)P(A) + P(B \mid \bar A)P(\bar A).$$
+$$\boxed{P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}}, \qquad P(B) = P(B \mid A)P(A) + P(B \mid \text{not } A)P(\text{not } A).$$
 
 **Example.** A safety filter catches 95% of harmful prompts and wrongly flags 5% of normal ones. One prompt in 100 is harmful. A prompt is flagged. How likely is it to be harmful? Count 10,000 prompts:
 
@@ -63,9 +63,9 @@ $$\boxed{P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}}, \qquad P(B) = P(B \mid 
 
 Of the 590 flagged prompts, 95 are harmful: **16%**. The filter is good, yet most of its alarms are false, because normal prompts are so much more common. Ignoring how rare the event is, the **base rate**, is a common and costly mistake.
 
-The rule is even simpler with **odds**, the ratio $P(A) / P(\bar A)$:
+The rule is even simpler with **odds**, the ratio $P(A) / P(\text{not } A)$:
 
-$$\underbrace{\frac{P(A \mid B)}{P(\bar A \mid B)}}_{\text{new odds}} = \underbrace{\frac{P(A)}{P(\bar A)}}_{\text{old odds}} \times \underbrace{\frac{P(B \mid A)}{P(B \mid \bar A)}}_{\text{evidence}}.$$
+$$\underbrace{\frac{P(A \mid B)}{P(\text{not } A \mid B)}}_{\text{new odds}} = \underbrace{\frac{P(A)}{P(\text{not } A)}}_{\text{old odds}} \times \underbrace{\frac{P(B \mid A)}{P(B \mid \text{not } A)}}_{\text{evidence}}.$$
 
 Here it is $\frac{1}{99} \times \frac{0.95}{0.05} = \frac{19}{99}$, so the probability is $19 / 118 = 16\%$ again. To improve the filter, look at the evidence ratio. Lowering the false alarms from 5% to 1% raises the answer from 16% to 49%. Catching 100% instead of 95% would barely change it.
 
@@ -130,7 +130,7 @@ where the sums run over the $x$ with $p(x) > 0$. Equality needs $q = p$.
 
 ### What training really does
 
-Let $p$ be the distribution of the data and $q_\theta$ the model. Since $H(p)$ does not depend on $\theta$, minimizing the cross-entropy is the same as minimizing $\mathrm{KL}(p \,\|\, q_\theta)$. So three things you may have seen separately are one: maximum likelihood, minimum cross-entropy, and minimum KL from the data to the model. It also explains why the loss of a good language model never reaches 0. The entropy of the text itself is the floor.
+Let $p$ be the distribution of the data and $q_\theta$ the model. Since $H(p)$ does not depend on $\theta$, minimizing the cross-entropy is the same as minimizing $\mathrm{KL}(p \,\|\, q_\theta)$. So three things you may have seen separately are one: maximum likelihood, minimum cross-entropy, and minimum KL from the data to the model. It also explains why even a perfect language model has a loss above 0 on *new* text: the entropy of the text itself is the floor. On its training text a model can go below that floor, by memorizing.
 
 **Perplexity** is $e^{\text{cross-entropy}}$. A perplexity of 20 means that the model is as unsure, on average, as if it chose among 20 equally likely tokens.
 
@@ -147,7 +147,7 @@ Training on data uses the first. Reinforcement learning from human feedback typi
 
 ## 3.6 How sure are you?
 
-A model answers 80 of 100 questions correctly. The 80% is an estimate. Another 100 questions would give another number. The **central limit theorem** says that the average of many independent values is close to Gaussian, whatever their own distribution is, with standard deviation $\sigma / \sqrt N$. A Gaussian stays within 1.96 standard deviations of its center 95% of the time. With $\sigma^2 = p(1-p)$, this gives the textbook interval
+A model answers 80 of 100 questions correctly. The 80% is an estimate. Another 100 questions would give another number. The **central limit theorem** says that the average of many independent values from one distribution is close to Gaussian, whatever that distribution is, as long as its variance $\sigma^2$ is finite. Its standard deviation is $\sigma / \sqrt N$. A Gaussian stays within 1.96 standard deviations of its center 95% of the time. With $\sigma^2 = p(1-p)$, this gives the textbook interval
 
 $$\hat p \pm 1.96 \sqrt{\frac{\hat p(1 - \hat p)}{N}} = 0.80 \pm 0.08 .$$
 
@@ -185,21 +185,21 @@ This is a quadratic inequality in $p$. Its two roots are the ends of the interva
 
 {{snip code/ch03/intervals.py#wilson}}
 
-Use it for every accuracy you report. Simulating a method before trusting it is the habit to keep. It works for any statistical procedure, including those you invent.
+Use it for every accuracy measured on *independent* questions. Exercise 3.5 handles the others. Simulating a method before trusting it is the habit to keep. It works for any statistical procedure, including those you invent.
 
 ### When there is no formula: the bootstrap
 
-For a median, a perplexity or an F1 score, a formula is hard to find. The **bootstrap** treats your sample as if it were the whole population, draws new samples from it *with replacement*, and looks at how much the result moves:
+For a median, a perplexity or an F1 score (a summary of two kinds of errors, Chapter 8), a formula is hard to find. The **bootstrap** treats your sample as if it were the whole population, draws new samples from it *with replacement*, and looks at how much the result moves:
 
 {{snip code/ch03/intervals.py#bootstrap}}
 
-It needs two things: enough data, and rows that are independent. If questions come in groups, resample the groups.
+It needs three things. Enough data. Rows that are independent: if questions come in groups, resample the groups. And a statistic that does not hang on one or two extreme rows. We tried it on the *maximum* of 200 uniform numbers, 300 times. The interval never contained the true maximum.
 
 ## 3.7 Tests, and how to fool yourself
 
 A **p-value** answers one narrow question: if there were *no* real difference, how often would chance alone produce a difference at least this large? It is not the probability that the models are equal, and a small p-value does not mean a large effect. A 95% interval that excludes 0 corresponds to $p < 0.05$, and it also shows the size of the effect. Report the interval.
 
-The usual limit of 5% means that 1 useless idea in 20 looks like a success. Two habits make it much worse.
+The usual limit of 5% means that 1 useless idea in 20 looks like it changed something, half of the time for the better. Two habits make it much worse.
 
 ```{.python .run}
 noise = rng.normal(size=(4000, 1000))  # 4000 experiments where nothing is true
@@ -214,7 +214,7 @@ print(f"best of 20 equal checkpoints: {scores.max(axis=1).mean():.1%}, truth 70.
 
 **Peeking.** If you stop as soon as the result looks significant, you give chance many opportunities. Decide the sample size in advance.
 
-**Choosing the best of many.** The best of 20 identical models looks almost 4 points better than it is. This happens each time you pick a checkpoint, a prompt or a seed by its score. The score of the winner is biased upward, so measure the winner again on data that played no part in the choice. This is why a test set must be separate from a validation set (Chapter 8).
+**Choosing the best of many.** The best of 20 identical models looks almost 4 points better than it is. Here each model gets its own random questions. On a shared test the scores move together, so the bias is smaller, but it does not vanish. This happens each time you pick a checkpoint, a prompt or a seed by its score. The score of the winner is biased upward, so measure the winner again on data that played no part in the choice. This is why a test set must be separate from a validation set (Chapter 8).
 
 ## 3.8 Is model A better than model B?
 
@@ -250,19 +250,45 @@ The first analysis ignores the covariance. The **paired** one works with the dif
 
 Pairing costs nothing. You only need to store the result of each question, not just the total. Miller's guide to evaluating language models recommends it [[1]](#ref1), and also recommends accounting for questions that come in groups, such as several questions about one text. You will do that in Exercise 3.5.
 
+### Plan the size before you run
+
+How many questions are enough? Decide first which gain $\delta$ would change your decision. Then ask for two things: at most 5% false alarms, and an 80% chance of seeing the gain if it is real. That chance is called the **power**.
+
+You will announce a gain when the observed mean difference is above 1.96 standard errors. Suppose the true gain is $\delta$. The observed mean is spread around $\delta$ with the same standard error, and a Gaussian value lands above its center minus 0.84 standard deviations 80% of the time. So you need
+
+$$\delta - 0.84\,\mathrm{SE} \geq 1.96\,\mathrm{SE} \quad\Longleftrightarrow\quad \delta \geq 2.8\,\mathrm{SE}.$$
+
+In a paired comparison, the difference on one question is $-1$, $0$ or $1$. Let $d$ be the share of questions where exactly one model is right. The mean square of the difference is $d$, so its variance is $d - \delta^2$. With $\mathrm{SE}^2 = (d - \delta^2) / N$:
+
+$$\boxed{N \geq \frac{2.8^2\,(d - \delta^2)}{\delta^2}} .$$
+
+{{snip code/ch03/intervals.py#planning}}
+
+```{.python .run}
+from intervals import questions_needed
+
+print("gain    questions, if exactly one model is right on 20% of them")
+for gain in (0.05, 0.02, 0.01):
+    print(f"{gain:.0%} {questions_needed(gain, disagreement=0.20):10,}")
+```
+
+Half the gain costs *four times* the questions. As two separate tests at 70% accuracy, detecting 2 points would take $2.8^2 \times 2 \times 0.21 / 0.02^2 \approx 8{,}200$ questions, twice as many as with pairing.
+
+Where does $d$ come from? Run a small pilot of 100 to 200 questions and count. If the answer is more than you can afford, you have learned something important *before* spending the money: this evaluation cannot answer your question.
+
 ## 3.9 Estimating with samples
 
 Many averages in ML cannot be computed exactly. **Monte Carlo** replaces them with samples: draw $x_1, \ldots, x_n$ from $p$ and use
 
 $$\mathbb{E}_{p}[f(x)] \approx \frac1n \sum_i f(x_i), \qquad \text{with error about } \frac{\operatorname{std}(f)}{\sqrt n}.$$
 
-The error does not depend on the dimension of $x$. That is why sampling works for images and text, where a grid would be hopeless.
+This needs $f$ to have a finite variance. The $1/\sqrt n$ does not depend on the dimension of $x$, although $\operatorname{std}(f)$ may. That is why sampling works for images and text, where a grid would be hopeless.
 
 Sometimes you have samples from $q$ but want an average under $p$. Multiply and divide by $q$:
 
 $$\mathbb{E}_p[f(x)] = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_q\Big[\frac{p(x)}{q(x)}\, f(x)\Big].$$
 
-This is **importance sampling**. The ratio corrects for drawing from the wrong distribution. It is exact on average, but dangerous in practice. If $q$ rarely visits a region that $p$ likes, a few samples receive enormous weights and the estimate rests on them alone. Reinforcement learning reuses old data with exactly this ratio, and PPO exists largely to keep it under control (Chapter 23).
+This is **importance sampling**. The ratio corrects for drawing from the wrong distribution. It is exact on average, provided that $q(x) > 0$ wherever $p(x)f(x) \neq 0$: samples cannot tell you about places they never visit. It is also dangerous in practice. If $q$ rarely visits a region that $p$ likes, a few samples receive enormous weights and the estimate rests on them alone. Reinforcement learning reuses old data with exactly this ratio, and PPO exists largely to keep it under control (Chapter 23).
 
 ## 3.10 Mistakes you will make
 
@@ -271,7 +297,7 @@ This is **importance sampling**. The ratio corrects for drawing from the wrong d
 | A detector with "95% accuracy" mostly raises false alarms | base rate ignored |
 | Probability underflows to 0 on long inputs | product of probabilities. Add logarithms |
 | Loss is `inf` on rare events | probability exactly 0. Smooth, or work from logits |
-| Perplexities of two papers do not match | different tokenizers, or bits against nats |
+| Perplexities of two papers do not match | different tokenizers, or a loss in bits raised with $e$ |
 | A gain disappears on new data | best of many runs, reported on the data used to choose |
 | Intervals are suspiciously narrow | rows that are not independent |
 | Accuracy of 100% reported with no uncertainty | textbook interval at the edge. Use Wilson |
@@ -284,7 +310,7 @@ Perplexity is measured *per token*. A model with longer tokens has fewer and har
 
 - **Work with logarithms from start to end.** Store log-probabilities, and convert to probabilities only to display them. The functions to know are `logsumexp` and `log_softmax` (Section 1.6).
 - **Save the result of each example**, not only the average. You cannot compute a paired interval, a bootstrap or an error analysis from a single number.
-- **Plan the size of an evaluation before running it.** To detect a difference $\delta$, you need a standard error well below $\delta / 2$. With $\sigma / \sqrt N$, that gives you $N$.
+- **Plan the size of an evaluation before running it** (Section 3.8), and write the plan down before you see any result.
 - **Language model evaluations have two sources of noise**: which questions you chose, and the random sampling of answers. Asking each question several times reduces only the second.
 
 ## 3.12 Exercises
@@ -301,12 +327,23 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | | Exercise | Level |
 |:-----|:---------------------------------------------------------------------|:-----------------|
 | 3.1 | **On paper.** (a) The filter of Section 3.3 flags a prompt, and a second, independent filter with the same error rates flags it too. How likely is it to be harmful? (b) Events arrive with Poisson probabilities $e^{-\lambda}\lambda^k / k!$, and you count 3, 5 and 4. Derive the maximum likelihood $\lambda$. (c) Compute $\mathrm{KL}(p \,\|\, q)$ and $\mathrm{KL}(q \,\|\, p)$ in bits for $p = (\frac12, \frac12)$ and $q = (\frac14, \frac34)$. | core |
-| 3.2 | Sample from a softmax without computing it. Prove that the trick works. | core |
+| 3.2 | Sample from a softmax without computing it. (Softmax is the function of Section 1.6. It turns scores, called *logits*, into probabilities.) Prove that the trick works. | core |
 | 3.3 | Estimate the lifetime of disks when most of them have not failed yet. | core |
 | 3.4 | Derive the KL divergence between two Gaussians, then check it by sampling. | core |
 | 3.5 | Build an interval that stays honest when questions come in groups. | core |
 | 3.6 | **Repair a broken metric.** It runs without errors and has three bugs. | core |
 | 3.7 | Estimate an average under one distribution with samples from another. | optional |
+| 3.8 | **On paper: plan an evaluation.** (a) In a pilot of 200 questions, two models disagree on 24. How many questions detect a gain of 1 point with 80% power? (b) Your questions come in groups of 5 about one text, and within a text the differences have correlation 0.3. Show that the variance of the mean grows by a factor $1 + (5 - 1) \times 0.3$. How many texts do you need? (c) You can afford 2,000 independent questions. What is the smallest gain you can expect to detect? | core |
+
+### Open investigation: the leaderboard
+
+Twelve models answered the same 600 questions. The press release claims that model L is the new leader, and that the new method (models G to L) beats the old one (A to F). One of these claims survives. Which one, and why not the other?
+
+```bash
+python tools/investigate.py 3
+```
+
+There is no test to turn green. Write one page: what you observed, at least two possible causes, the experiment that separates them, your conclusion, and what you still cannot explain. Write each prediction *before* you run the experiment. Then grade yourself with `solutions/ch03/INVESTIGATION.md`.
 
 ## 3.13 Explain it out loud
 
@@ -324,7 +361,18 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ### On TensorTonic
 
-- the study plan *Probability & Statistics*: do it in parallel with this chapter, timed and without AI
+Do these a few days after the section, timed and without AI. The study plan [Probability and Statistics](https://www.tensortonic.com/study-plans/math-probability) has more if you need it.
+
+| Problem | Level | After |
+|:-------------------------------------------------------------|:-----------|:-----------------|
+| [Bayes' Theorem](https://www.tensortonic.com/problems/probstat-bayes-theorem) | easy | Section 3.3 |
+| [Maximum Likelihood Estimation](https://www.tensortonic.com/problems/probstat-mle-normal) | easy | Section 3.4 |
+| [Bayesian Updating](https://www.tensortonic.com/problems/probstat-bayesian-updating) | easy | Section 3.4 |
+| [Perplexity Computation](https://www.tensortonic.com/problems/perplexity-computation) | easy | Section 3.5 |
+| [KL Divergence: Discrete and Continuous](https://www.tensortonic.com/problems/calculus-kl-divergence) | medium | Section 3.5 |
+| [Bootstrap Confidence Interval](https://www.tensortonic.com/problems/probstat-bootstrap-ci) | hard | Section 3.6 |
+| [A/B Test on Conversion Rates](https://www.tensortonic.com/problems/ab-test-conversion-rates) | medium | Section 3.8 |
+| [Naive Bayes Log-Likelihood (Bernoulli)](https://www.tensortonic.com/problems/naive-bayes-bernoulli) | hard | the challenge |
 
 ### To go deeper
 

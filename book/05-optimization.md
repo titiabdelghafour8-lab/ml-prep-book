@@ -15,6 +15,7 @@ Chapter 4 gave us the gradient. This chapter is about what to do with it. You wi
 - derive momentum, Adam and AdamW, and write each in a few lines
 - explain warmup, decay schedules and gradient clipping
 - find a good learning rate in a few short runs
+- recognize a convex problem, and optimize under a constraint
 
 Exercises marked *optional* can wait for a second pass. All code lives in `code/ch05` and is tested.
 
@@ -32,7 +33,7 @@ Near a minimum, a smooth function looks like a quadratic. Put the minimum at 0:
 
 $$f(w) = \tfrac12 w^\top H w, \qquad \nabla f(w) = H w .$$
 
-$H$ is the matrix of second derivatives, the **Hessian**. It is symmetric, so it has orthonormal eigenvectors (Section 2.5). In that basis the coordinates do not interact. Coordinate $i$, with curvature $\lambda_i$, follows
+$H$ is the matrix of second derivatives, the **Hessian**. We take all its eigenvalues to be positive, so the function curves upward in every direction. It is symmetric, so it has orthonormal eigenvectors (Section 2.5). In that basis the coordinates do not interact. Coordinate $i$, with curvature $\lambda_i$, follows
 
 $$w_i \;\leftarrow\; w_i - \eta \lambda_i w_i = (1 - \eta\lambda_i)\, w_i .$$
 
@@ -99,7 +100,7 @@ for lr in (0.5, 0.1, 0.01):
           f"predicted {lr / (2 - lr):.4f}")
 ```
 
-With a constant learning rate, SGD never arrives. It wanders around the minimum, in a cloud whose size is proportional to $\eta$. Large steps travel fast but stay blurry, and small steps are slow but precise. So start large and finish small. That is all a **learning rate schedule** does.
+As long as the gradients are noisy at the minimum, SGD with a constant learning rate never arrives. It wanders around, in a cloud whose *variance* is roughly proportional to $\eta$. (A model that can fit every example exactly is the exception: there the noise disappears at the minimum.) Large steps travel fast but stay blurry, and small steps are slow but precise. So finish with small steps. That is the main job of a **learning rate schedule**.
 
 The formula also relates $\eta$ and $B$. The variance depends on $\eta / B$, so doubling the batch leaves room to double the learning rate. Goyal et al. used this linear rule, together with a warmup, to train on ImageNet with batches of 8,192 images without losing accuracy [[1]](#ref1). It stops working when $\eta$ meets the stability limit of Section 5.2.
 
@@ -113,15 +114,18 @@ $$v \leftarrow \beta v + g, \qquad w \leftarrow w - \eta\, v .$$
 
 ![Twenty steps on the same valley. The cross marks the minimum.](figures/ch05-paths){width=100%}
 
-**Watch the scale.** If the gradient stays equal to $g$, then $v$ grows to $g(1 + \beta + \beta^2 + \cdots) = g / (1 - \beta)$. With $\beta = 0.9$, the steps become 10 times longer. So when you turn momentum on, divide the learning rate by 10. Section 5.8 confirms this on a real network.
+**Watch the scale.** If the gradient stays equal to $g$, then $v$ grows to $g(1 + \beta + \beta^2 + \cdots) = g / (1 - \beta)$. With $\beta = 0.9$, the steps become 10 times longer. So to keep the *same effective step* when you turn momentum on, divide the learning rate by 10. Then search again, because momentum also tolerates larger effective steps.
 
-**What you gain.** With the best settings, the rate on a quadratic improves from $\frac{\kappa - 1}{\kappa + 1}$ to $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$. Goh's article derives this with animations [[2]](#ref2). For $\kappa = 100$, that is 0.82 instead of 0.98 per step:
+**What you gain.** With the best settings, the rate on a quadratic improves from $\frac{\kappa - 1}{\kappa + 1}$ to $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$. Goh's article derives this with animations [[2]](#ref2). For $\kappa = 100$, that is 0.82 instead of 0.98 per step. The stability limit moves as well, from $2/\lambda_{\max}$ to $2(1 + \beta)/\lambda_{\max}$. So a rate of 0.03, far beyond the limit of Section 5.2, becomes safe:
 
 ```{.python .run}
 best_lr, best_momentum = (2 / 11) ** 2, (9 / 11) ** 2  # for curvatures 1 and 100
-print("gradient descent:", steps_needed(2 / 101))
-print("with momentum:   ", steps_needed(best_lr, best_momentum))
+print("gradient descent, best rate:", steps_needed(2 / 101))
+print("momentum, best settings:    ", steps_needed(best_lr, best_momentum))
+print("momentum 0.9, rate 0.03:    ", steps_needed(0.03, 0.9))
 ```
+
+A rate of 0.82 per step suggests $\ln(10^6) / \ln\frac{11}{9} \approx 69$ steps, and we measure more. With momentum, the rate describes only the long run. At these settings the error behaves like $t \times 0.82^t$, and the factor $t$ costs the extra steps.
 
 ## 5.5 Adam
 
@@ -207,7 +211,7 @@ Four lessons:
 
 1. **The learning rate matters more than the optimizer.** A well-tuned SGD beats a badly tuned AdamW by a wide margin.
 2. **AdamW has the widest good region**, from about 0.02 to 0.2 here. That is its practical advantage: a rough guess works.
-3. **The momentum curve is the SGD curve moved left by a factor of 10.** At 0.01 it gives 0.115, where SGD needs 0.1 to give 0.110. This is the $1/(1 - \beta)$ of Section 5.4.
+3. **At small rates, the momentum curve is the SGD curve moved left by a factor of 10.** At 0.01 it gives 0.115, where SGD needs 0.1 to give 0.110. This is the $1/(1 - \beta)$ of Section 5.4. At large rates the match ends: momentum still trains well at 0.18, while SGD at 1.8 fails.
 4. **The best rate is close to the cliff.** Just after the minimum, training fails.
 
 Do not read more into it. This is one tiny problem, judged by its training loss. And when a paper claims that a new optimizer wins, check how well the old one was tuned.
@@ -223,13 +227,54 @@ Typical starting points for AdamW are $10^{-3}$ for small networks, and $10^{-4}
 
 ## 5.9 What the bowl does not tell you
 
-Neural network losses are not quadratic, and two differences matter.
+Neural network losses are not quadratic. Before we look at the differences, what would we *like* to have?
 
-**Zero gradient does not mean minimum.** It can be a **saddle**, which goes up in some directions and down in others. In high dimension, a minimum needs *every* eigenvalue of $H$ to be positive, so saddles are far more common. Noise and momentum help to leave them.
+### Convex: every valley is the lowest one
+
+A function is **convex** when the straight segment between any two points of its graph never passes below the graph:
+
+$$f\big((1 - \theta)a + \theta b\big) \leq (1 - \theta) f(a) + \theta f(b) \qquad \text{for } 0 \leq \theta \leq 1.$$
+
+Try $f(w) = w^2$ between $-1$ and $3$. In the middle, $f(1) = 1$, and the segment is at $\frac{1 + 9}{2} = 5$. Fine. Now try $f(w) = w^4 - 2w^2$ between $-1$ and $1$. In the middle, $f(0) = 0$, but the segment is at $-1$. Not convex: there are two valleys with a hill between them.
+
+**In a convex problem, every local minimum is a global one.** Suppose $a$ is a local minimum and some $b$ is strictly lower. Walk from $a$ towards $b$. For every $\theta > 0$, however small, the definition gives a value of at most $(1 - \theta) f(a) + \theta f(b) < f(a)$. So there are lower points as close to $a$ as you like, and $a$ was not a local minimum after all.
+
+**How to recognize one.** A function with continuous second derivatives is convex exactly when its Hessian is positive semidefinite everywhere (Section 2.5). Sums of convex functions are convex, and so is $f(Aw + b)$ when $f$ is. Two examples cover much of classical ML:
+
+- Least squares: the Hessian of $\|Xw - y\|^2$ is $2X^\top X$, which is PSD.
+- Logistic regression (Chapter 6): you will show it in Exercise 5.8.
+
+Neural networks are usually *not* convex. Take a tiny one, with loss $f(u, v) = (uv - 1)^2$. It has perfect solutions at $(1, 1)$ and $(-1, -1)$. Halfway between them, at $(0, 0)$, the loss is 1.
+
+Convexity promises that you will not get stuck in a bad valley. It does not promise speed, since $\kappa$ can still be huge, or that the minimum is unique.
+
+### Optimizing under a constraint
+
+Sometimes $w$ must satisfy a condition $g(w) = c$. At the best allowed point, a small move *along* the constraint cannot change $f$ to first order, otherwise one of the two directions would improve it. So $\nabla f$ has no component along the constraint. It is parallel to $\nabla g$:
+
+$$\boxed{\nabla f(w) = \lambda\, \nabla g(w), \qquad g(w) = c}$$
+
+as long as $\nabla g \neq 0$ there. The number $\lambda$ is a **Lagrange multiplier**. (It is not an eigenvalue, the two just share a letter.)
+
+**Example.** Which point of the line $x + 2y = 5$ is closest to the origin? Minimize $x^2 + y^2$. The condition is $(2x, 2y) = \lambda (1, 2)$, so $y = 2x$. The constraint then gives $x = 1$, $y = 2$ and $\lambda = 2$. The multiplier is a price. For a line $x + 2y = c$, the minimum is $c^2 / 5$, and its derivative at $c = 5$ is 2. So raising $c$ a little raises the minimum $\lambda$ times as much.
+
+**Softmax is the answer to such a problem.** You have scores $z_i$ and want probabilities $p_i$ that favour high scores, without putting everything on one option. Reward the entropy (Section 3.5) with a weight $T > 0$:
+
+$$\text{maximize } \sum_i p_i z_i + T\, H(p) \quad \text{subject to} \quad \sum_i p_i = 1 .$$
+
+The derivative of $-p_i \ln p_i$ is $-\ln p_i - 1$, so the condition is $z_i - T(\ln p_i + 1) = \lambda$ for every $i$. Solve for $p_i$. Everything that does not depend on $i$ becomes one constant, fixed by the sum:
+
+$$p_i = \frac{e^{z_i / T}}{\sum_k e^{z_k / T}} .$$
+
+This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability goes to the best score. As it grows, the choice becomes uniform. You will meet it when sampling from language models (Chapter 18). Exercise 5.8 changes one term and finds what RLHF is aiming for (Chapter 23).
+
+### How neural networks differ
+
+**Zero gradient does not mean minimum.** It can be a **saddle**, which goes up in some directions and down in others. At a minimum, *no* eigenvalue of $H$ may be negative. With millions of eigenvalues that is a lot to ask, so one expects many more saddles than bad minima. (This is an argument, not a proof.) Noise and momentum help to leave them.
 
 **The curvature changes as you train.** Cohen et al. trained networks with full-batch gradient descent and measured $\lambda_{\max}$ along the way. It tends to rise until it hovers just above $2/\eta$, the limit of Section 5.2. There the loss goes up and down from step to step but still falls over long periods [[6]](#ref6). So a slightly noisy curve at a high learning rate is normal.
 
-**What about second-order methods?** Multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, and it converges in a few steps. But $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It replaces the update $USV^\top$ by $UV^\top$, so that all directions get equal strength [[7]](#ref7). Exercise 5.7 builds its key step.
+**What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It replaces the update $USV^\top$ by $UV^\top$, so that all directions get equal strength [[7]](#ref7). Exercise 5.7 builds its key step.
 
 ## 5.10 Mistakes you will make
 
@@ -239,8 +284,9 @@ Neural network losses are not quadratic, and two differences matter.
 | Loss is `nan` after a long healthy run | one huge gradient. Add clipping, and log the norm |
 | Loss falls, then stays flat but noisy | constant rate. Decay it |
 | Loss barely moves from the start | rate far too small, or inputs not scaled |
-| Loss jumps after restarting from a checkpoint | optimizer state or step counter not saved |
-| Momentum makes training diverge | rate not multiplied by $1 - \beta$ |
+| Loss jumps after restarting from a checkpoint | optimizer state or schedule step not saved |
+| Progress crawls after restarting Adam | its step counter $t$ was reset, so steps are up to 7 times too small |
+| Adding momentum changes everything | the effective step is $1/(1 - \beta)$ times longer. Retune the rate |
 | A new optimizer "wins" | only the new one was tuned |
 
 ::: {.pitfall title="The loss is fine, the model is not"}
@@ -274,6 +320,17 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 5.5 | Derive and write Newton's method for logistic regression. | core |
 | 5.6 | **Repair a broken AdamW.** The loss goes down, and it has three bugs. | core |
 | 5.7 | Write the matrix iteration at the heart of Muon. | optional, hard |
+| 5.8 | **On paper.** (a) Prove that the maximum of two convex functions is convex. (b) Show that the loss $\ln(1 + e^{-y\, w^\top x})$ with $y = \pm 1$ is convex in $w$. (c) You have a model $q$ over a few answers and a reward $r_i$ for each. Find the probabilities $p$ that maximize $\sum_i p_i r_i - \beta\, \mathrm{KL}(p \,\|\, q)$. What happens when $\beta$ is very large, and very small? | core |
+
+### Open investigation: the strange training run
+
+A linear model trains well, except that something keeps knocking its loss back up. Find the cause, prove it with a control experiment, then fix it. Shuffling the data makes the spikes harder to see. Is that a fix?
+
+```bash
+python tools/investigate.py 5
+```
+
+There is no test to turn green. Write one page: what you observed, at least two possible causes, the experiment that separates them, your conclusion, and what you still cannot explain. Write each prediction *before* you run the experiment. Then grade yourself with `solutions/ch05/INVESTIGATION.md`.
 
 ## 5.13 Explain it out loud
 
@@ -291,8 +348,19 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ### On TensorTonic
 
-- the study plan *Optimization*: do it in parallel with this chapter, timed and without AI
-- the study plan *Calculus for ML*, if derivatives still slow you down
+Do these a few days after the section, timed and without AI. The study plan [Optimization](https://www.tensortonic.com/study-plans/math-optimization) has more if you need it.
+
+| Problem | Level | After |
+|:-------------------------------------------------------------|:-----------|:-----------------|
+| [Learning Rate Sweep](https://www.tensortonic.com/problems/optim-lr-sweep) | easy | Section 5.2 |
+| [Classical Momentum](https://www.tensortonic.com/problems/optim-classical-momentum) | medium | Section 5.4 |
+| [Adam Optimizer](https://www.tensortonic.com/problems/optim-adam) | medium | Section 5.5 |
+| [AdamW (Decoupled Weight Decay)](https://www.tensortonic.com/problems/optim-adamw) | hard | Section 5.6 |
+| [Warmup + Linear Decay LR Schedule](https://www.tensortonic.com/problems/warmup-decay-lr) | easy | Section 5.7 |
+| [Convexity Certificate via the Hessian](https://www.tensortonic.com/problems/optim-convexity-certificate) | easy | Section 5.9 |
+| [Orthogonalize a Muon Momentum Update](https://www.tensortonic.com/problems/cs336-l11-muon-spectral-update) | medium | Exercise 5.7 |
+| [L-BFGS](https://www.tensortonic.com/problems/optim-lbfgs) | hard | the challenge |
+| [Optimizer Showdown](https://www.tensortonic.com/problems/optim-showdown) | hard | the challenge |
 
 ### To go deeper
 

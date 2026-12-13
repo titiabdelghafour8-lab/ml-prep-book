@@ -1,5 +1,6 @@
-"""m - E[m] = (1/N) sum_g R_g, up to a negligible error in m. The texts are independent and each
-R_g averages to about 0, so Var(m) = (1/N^2) sum_g Var(R_g), estimated by sum_g R_g^2 / N^2."""
+"""Let R*_g be the sum of d - E[m] over the questions of text g. Then m - E[m] = (1/N) sum_g R*_g.
+The texts are independent and each R*_g has mean 0, so Var(m) = (1/N^2) sum_g E[R*_g^2]. We do not
+know E[m], so put m in its place: R_g = sum of d - m over text g. The estimate is sum_g R_g^2 / N^2."""
 import numpy as np
 
 

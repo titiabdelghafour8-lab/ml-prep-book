@@ -255,7 +255,7 @@ print(f"by rows {rows:.0f} ms, by columns {cols:.0f} ms")
 
 Same numbers, same amount of arithmetic, very different time.
 
-**And stop before memory runs out.** Vectorizing trades memory for speed. Subtracting every pair among 50,000 points with 100 features builds an array of $50{,}000^2 \times 100 \times 8$ bytes, which is 2 TB. When that happens, process blocks of rows: a Python loop over 50 blocks costs nothing, while a loop over 50,000 rows does. Better still, rewrite the formula so the large array never exists. Exercise 4.3 does that.
+**And stop before memory runs out.** Vectorizing trades memory for speed. Subtracting every pair among 50,000 points with 100 features builds an array of $50{,}000^2 \times 100 \times 8$ bytes, which is 2 TB. When that happens, process blocks of rows. A block of 50 rows against all the others needs $50 \times 50{,}000 \times 100 \times 8$ bytes, or 2 GB, and a Python loop over 1,000 blocks costs almost nothing. Better still, rewrite the formula so the large array never exists. Exercise 4.3 does that.
 
 ## 1.8 Randomness you can repeat
 
@@ -277,7 +277,7 @@ Two traps are worth knowing:
 
 ## 1.9 A data loader you can trust
 
-Let us put the chapter together. A training loop needs shuffled batches. If training stops at epoch 7, it must be able to restart there with *exactly* the same order.
+Let us put the chapter together. A training loop needs shuffled batches. One full pass over the data is called an **epoch**. If training stops at epoch 7, it must be able to restart there with *exactly* the same order.
 
 {{snip code/ch01/loader.py#loader}}
 
@@ -360,6 +360,16 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 1.6 | **Repair a broken pipeline.** It runs without errors and has three bugs. | core |
 | 1.7 | Build a small `ndarray` on top of a Python list: views, slices, transpose, reshape. | optional, hard |
 
+### Open investigation: the slow size
+
+Copying a matrix into its transpose should take a little longer when the matrix is a little larger. On many machines, size 1024 is several times slower *per element* than size 1025. Find out why, and fix it.
+
+```bash
+python tools/investigate.py 1
+```
+
+There is no test to turn green. Write one page: what you observed, at least two possible causes, the experiment that separates them, your conclusion, and what you still cannot explain. Write each prediction *before* you run the experiment. Then grade yourself with `solutions/ch01/INVESTIGATION.md`.
+
 ## 1.13 Explain it out loud
 
 Answer each in under two minutes, without notes. Model answers are in `solutions/ch01/ANSWERS.md`.
@@ -376,7 +386,17 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 ### On TensorTonic
 
-- the study plan *NumPy Sheet*: do it in parallel with this chapter, timed and without AI
+Do these a few days after the section, timed and without AI. The study plan [NumPy](https://www.tensortonic.com/study-plans/numpy-basics) has more if you need it.
+
+| Problem | Level | After |
+|:-------------------------------------------------------------|:-----------|:-----------------|
+| [Mutation Trap](https://www.tensortonic.com/problems/numpy-mutation-trap) | easy | Section 1.3 |
+| [Outer Sum](https://www.tensortonic.com/problems/numpy-outer-sum) | easy | Section 1.4 |
+| [Pairwise Differences](https://www.tensortonic.com/problems/numpy-pairwise-diff) | easy | Section 1.4 |
+| [Fancy Indexing](https://www.tensortonic.com/problems/numpy-fancy-indexing) | medium | Section 1.5 |
+| [Normalize Columns](https://www.tensortonic.com/problems/numpy-normalize-columns) | medium | Section 1.5 |
+| [Softmax Numerical Stability & Log-Sum-Exp](https://www.tensortonic.com/problems/calculus-softmax-stability) | medium | Section 1.6 |
+| [Multichannel 2D Convolution](https://www.tensortonic.com/problems/cv-conv2d-multichannel) | medium | the challenge |
 
 ### To go deeper
 

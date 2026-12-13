@@ -1,7 +1,8 @@
 """Exercise 5.7 (optional, hard): the key step of the Muon optimizer.
 
 Muon replaces the update matrix G = U S V^T by U V^T: same directions, all with equal strength. An SVD is
-slow on a GPU, so it uses a few matrix products instead.
+slow on a GPU, so it uses a few matrix products instead. Below is the classical iteration. Muon itself
+uses a polynomial with tuned coefficients, which gets close in fewer steps.
 """
 
 

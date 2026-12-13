@@ -63,6 +63,15 @@ def test_ex4_least_squares():
     assert np.abs(w - 1).max() < 1e-6, "the normal equations are not accurate enough here"
 
 
+@pytest.mark.parametrize("tiny", [0.0, 1e-9])
+def test_ex4_nothing_cancels(tiny):
+    from ex4_householder import least_squares
+
+    x = np.array([[-2.0, 1.0], [tiny, 3.0], [0.0, 1.0]])  # first column almost on the axis
+    y = np.array([1.0, 2.0, 5.0])
+    np.testing.assert_allclose(least_squares(x, y), np.linalg.lstsq(x, y)[0], rtol=1e-9)
+
+
 # ---------------------------------------------------------------- 2.5
 @pytest.mark.parametrize("n, d", [(40, 6), (5, 12)])
 def test_ex5_ridge_path(n, d, monkeypatch):

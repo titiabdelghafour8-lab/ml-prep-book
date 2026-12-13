@@ -1,0 +1,138 @@
+---
+pagetitle: "Chapter 0. Start Here"
+lang: en
+---
+
+# Chapter 0. Start Here
+
+Read this once, in one evening. It explains how to use the book, sets up your computer, and finds out which chapters of Part 1 you can skip.
+
+## 0.1 What the book does, and what you do
+
+The book explains, shows tested code, sets problems and checks your answers. It cannot do the part that makes you good: solving without help, building, and letting other people criticize your work. Reading alone gives a feeling of understanding that disappears in front of an empty file. So every chapter ends in front of an empty file.
+
+## 0.2 How to study a chapter
+
+1. **Read with the computer open.** When the text prints a result, change one thing and predict the new result before you run it.
+2. **Do the exercises.** Work for 15 minutes before opening a hint, and read only one hint at a time. Read the solution after you pass the tests, or after the last hint. Then compare it with yours.
+3. **Do the open investigation.** It has no tests, because real problems do not come with any.
+4. **Answer the questions out loud**, standing, without notes. If you get stuck, you have found what to reread.
+5. **Wait three days, then do the stream challenge** from an empty file. The wait is the point: it tests what stayed.
+6. **Write three lines in `PROGRESS.md`**: what you can do now, what is still weak, and how many hours it took.
+
+With 15 hours per week and one chapter per week, a first guess for the split is below. It is only a guess. After two chapters, replace it with your own numbers.
+
+| Activity | Hours |
+|:-------------------------------------------|:---------|
+| Reading and running the code | 4 |
+| Exercises | 5 |
+| Open investigation | 2 |
+| TensorTonic, timed | 2 |
+| Out loud, stream challenge, review of older chapters | 2 |
+
+**Review older chapters.** Each week, redo one exercise from the previous chapter and one from a month ago, from an empty file. It takes less than an hour and keeps the rest from fading.
+
+## 0.3 Using AI without fooling yourself
+
+You will be interviewed and judged on what you can do alone. But AI tools are part of the job, and refusing them would also be a mistake. The line is simple:
+
+| Situation | Allowed |
+|:------------------------------------------------|:-------------------------------------------|
+| Exercises, investigations, stream challenges | no AI at all |
+| A passage you do not understand, after two readings | ask for another explanation, then close it and write your own |
+| After you finish an exercise | ask for a critical review of *your* code |
+| Projects | yes, if you can explain and defend every line you keep |
+
+One test settles the doubtful cases: *could I write this again tomorrow, alone?*
+
+## 0.4 Set up
+
+You need Python 3.12 and Git. From the book's folder:
+
+```bash
+python -m pip install numpy scipy matplotlib pytest
+pytest code                          # should pass: this is the book's code
+pytest exercises --solutions         # should pass: the reference solutions
+pytest exercises/ch01                # should FAIL: these are yours to write
+```
+
+Part 1 does not use the GPU. Chapter 10 installs PyTorch.
+
+Work on your own branch, so that corrections to the book never touch your answers:
+
+```bash
+git switch -c my-answers
+```
+
+::: {.note title="Windows"}
+If `pytest` is not found, write `python -m pytest` instead.
+:::
+
+## 0.5 Which chapters can you skip?
+
+Take this test before you start: 90 minutes, pen and paper, no computer and no notes. There are three questions per chapter. Answers are in `solutions/part1/SKIP_TEST.md`.
+
+**You may skip a chapter's text if** its three answers are all right *and* you pass its stream challenge within the time limit. Do its open investigation anyway. With two right answers, read only the sections you missed, then do the exercises.
+
+Keep your answer sheet. Repeat the test after Part 1 and compare. A low first score is normal, and it is the best record of progress you will have.
+
+```{=latex}
+\newpage
+```
+
+**Chapter 1**
+
+1. What is `a.sum()` at the end?
+
+```python
+a = np.arange(12).reshape(3, 4)
+b = a[:, ::2]
+b += 100
+c = a[[0, 2]]
+c[:] = 0
+```
+
+2. `x` has shape `(8, 5)`. What does `x / x.sum(axis=1)` do? And when `x` has shape `(5, 5)`? Write the correct line.
+3. Two `uint8` values are 200 and 100. What is their sum in `uint8`? And what is $16{,}777{,}216 + 1$ in `float32`?
+
+**Chapter 2**
+
+4. Fit $y = wt$, without intercept, to the points $(1, 1)$ and $(2, 3)$ by least squares. Show that the residual is orthogonal to the inputs.
+5. Give the singular values of $\begin{pmatrix} 0 & 3 \\ 2 & 0 \end{pmatrix}$, its condition number, and the closest matrix of rank 1.
+6. The condition number of $X$ is $10^5$. About how many correct digits can you expect from the normal equations in `float32`? And from `lstsq` in `float64`?
+
+**Chapter 3**
+
+7. A detector flags 90% of bad items and 10% of good ones. One item in ten is bad. An item is flagged. What is the probability that it is bad?
+8. The truth is $(\frac12, \frac12)$ and you believe $(\frac18, \frac78)$. Compute the cross-entropy and the KL divergence in bits. You may use $\log_2 \frac87 \approx 0.19$.
+9. Two models answer the same 400 questions. On 30 of them only A is right, and on 18 only B. Is A better?
+
+**Chapter 4**
+
+10. Let $L = (ab + a)^2$ with $a = 2$ and $b = 3$. Find both derivatives by going backwards through the graph.
+11. A softmax outputs $(0.7, 0.2, 0.1)$ and the correct class is the second. What is the gradient of the cross-entropy with respect to the logits?
+12. $Y = XW$ and you are given $\bar Y = \partial L / \partial Y$. Write $\bar X$ and $\bar W$. Why does training use reverse mode?
+
+**Chapter 5**
+
+13. A bowl has curvatures 2 and 50. What is the largest stable learning rate, the best one, and the factor by which the best one shrinks the error at each step?
+14. Adam starts with learning rate 0.01 and its first gradient is $(100, -0.001)$. What is the first update?
+15. Minimize $x^2 + 3y^2$ subject to $x + y = 4$.
+
+## 0.6 If you fall behind
+
+You will have exams, illness and bad weeks. Do not try to catch up by reading faster. Use the short version of Part 1 instead, and come back for the rest later. It is enough to continue with Part 2.
+
+| | Sections | Exercises | Plus |
+|:-----|:---------------------------|:-----------------------|:------------------------|
+| 1 | 1.3 to 1.6, 1.9 | 1.3, 1.6 | challenge |
+| 2 | 2.4, 2.6, 2.7 | 2.1, 2.6 | out loud 1 to 4 |
+| 3 | 3.2, 3.4 to 3.6, 3.8 | 3.1, 3.6 | investigation |
+| 4 | 4.3 to 4.9 | 4.1, 4.3, 4.6 | challenge, milestone M1 |
+| 5 | 5.2, 5.4 to 5.7 | 5.1, 5.6 | investigation |
+
+If you have been away for more than two weeks, start again with the stream challenge of the last chapter you finished. It shows in 25 minutes what you still have.
+
+## 0.7 When the book is wrong
+
+It will be, somewhere. If a step does not convince you, check it with numbers first: most claims in Part 1 can be tested in ten lines of Python. If the book is still wrong, write it in `ERRATA.md` with the section and your evidence. Finding a real error is worth more than an exercise.

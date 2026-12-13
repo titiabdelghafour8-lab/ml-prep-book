@@ -1,7 +1,8 @@
 # ML Preparation: Top Labs
 
 A self-contained, project-driven book for becoming a strong ML and software engineer.
-Status: **outline v0.4; Part 1 (chapters 1 to 5) written.** See `OUTLINE.md` and `CHAPTER_GUIDE.md`.
+Status: **outline v0.4; Part 1 (chapters 1 to 5) written.** **Start with `book/00-start-here.md`.**
+See also `OUTLINE.md`, `PROGRESS.md` (your log), `ERRATA.md` and `CHAPTER_GUIDE.md`.
 
 | Folder | Content |
 |---|---|
@@ -16,7 +17,8 @@ Status: **outline v0.4; Part 1 (chapters 1 to 5) written.** See `OUTLINE.md` and
 pytest code                           # the code shown in the book
 pytest exercises/ch04                 # your answers (they fail until you solve them)
 pytest exercises/ch04 --solutions     # the reference solutions
+python tools/investigate.py 5           # start the open investigation of chapter 5
 python tools/build.py book/04-autograd.md
 ```
 
-Needs Python 3.12 with numpy, matplotlib and pytest, plus pandoc and XeLaTeX for the build.
+Needs Python 3.12 with numpy, scipy, matplotlib and pytest, plus pandoc and XeLaTeX for the build.

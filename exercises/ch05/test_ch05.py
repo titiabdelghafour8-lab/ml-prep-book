@@ -91,8 +91,17 @@ def test_ex5_newton():
     w = newton_logistic(x, y, reg=1e-3, steps=12)
     p = 1 / (1 + np.exp(-x @ w))
     np.testing.assert_allclose(x.T @ (p - y) / 400 + 1e-3 * w, 0, atol=1e-10)
+
+
+def test_ex5_huge_scores_do_not_overflow():
+    from ex5_newton import newton_logistic
+
+    z = np.random.default_rng(0).normal(size=(200, 1))
+    x = np.vstack([z, [[1e5], [-1e5]]])  # two extreme but correctly labelled examples
+    y = (x[:, 0] + 0.5 * np.random.default_rng(1).normal(size=202) > 0).astype(float)
     with np.errstate(over="raise", invalid="raise"):
-        newton_logistic(1000 * x[:, :1], (x[:, 0] > 0).astype(float), reg=1.0, steps=3)
+        w = newton_logistic(x, y, reg=1e-3, steps=12)
+    assert np.abs(x @ w).max() > 1000 and np.isfinite(w).all()
 
 
 # ---------------------------------------------------------------- 5.6
