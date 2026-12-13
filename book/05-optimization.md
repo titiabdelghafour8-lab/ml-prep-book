@@ -291,7 +291,7 @@ $$B \;\leftarrow\; (I - \rho\, s y^\top)\, B\, (I - \rho\, y s^\top) + \rho\, s 
 
 Check it with numbers, in one dimension with $H = 100$. A step $s = 0.1$ changes the gradient by $y = 10$, so $\rho = 1$. Both brackets are $1 - 1 = 0$, and the new $B$ is $0.1^2 = 0.01 = 1/H$. One step was enough. In general, $(I - \rho\, y s^\top)\, y = y - y = 0$, so only the last term acts on $y$, and $By = \rho\, s\, (s^\top y) = s$. If $y^\top s \leq 0$, skip the correction. Otherwise $-B\,\nabla f$ may no longer point down.
 
-On the bowl of Section 5.2, these two ideas need 6 gradients, where plain gradient descent at its best rate needs 691. The price is $D^2$ numbers for $B$. **L-BFGS** avoids it by keeping only the last few pairs $(s, y)$. And with mini-batches, $y$ measures noise as much as curvature, which is one reason why neural networks are still trained with AdamW. You will assemble these pieces yourself in the stream challenge.
+On the bowl of Section 5.2, these two ideas need 10 gradients, where plain gradient descent at its best rate needs 691. The price is $D^2$ numbers for $B$. **L-BFGS** avoids it by keeping only the last few pairs $(s, y)$. And with mini-batches, $y$ measures noise as much as curvature, which is one reason why neural networks are still trained with AdamW. You will assemble these pieces yourself in the stream challenge.
 
 ## 5.10 Mistakes you will make
 
