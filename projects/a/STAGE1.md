@@ -2,7 +2,7 @@
 
 **You are ready if** the stream challenge of Chapter 3 passes and you can answer its out loud questions 5 and 6.
 
-**Time:** a first guess is 10 to 12 hours. Spread it over the weeks of Chapters 4 and 5, or take one week for it alone. Write down the real number.
+**Time estimate.** The seven steps add up to 11.5 to 12.5 hours. Reserve 13 project hours separately, for example 12 in a project week and one the following week for the delayed rewrite. If you need longer, log the overrun and postpone chapter work.
 
 ## What you will build
 

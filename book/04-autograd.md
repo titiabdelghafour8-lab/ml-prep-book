@@ -306,7 +306,7 @@ A multilayer perceptron needs nothing beyond what we have built:
 
 {{snip code/ch04/train_spiral.py#mlp}}
 
-The starting weights have variance $2/n_{\text{in}}$, which keeps the signal from shrinking or growing through ReLU layers. Chapter 11 derives it.
+The starting weights have variance $2/n_{\text{in}}$, which keeps the signal from shrinking or growing through ReLU layers. Chapter 14 derives it.
 
 The data is three interleaved spirals, 100 points each, and we test on a second set drawn with a different seed.
 
@@ -454,16 +454,16 @@ Do these a few days after the section, timed and without AI. The study plan [Bui
 Explain each line as you write it. If you run out of time, note where you stopped, reread that section, and try again in three days.
 
 ::: {.milestone title="Milestone M1: publish your first repo"}
-**You are ready if** the stream challenge passes and you can answer questions 1 to 4 above.
+**You are ready if** you have finished Workshop 1, passed the stream challenge and can answer questions 1 to 4 above. If the workshop is still in preparation, keep your engine and return to M1 when it is ready.
 
 **Steps**
 
 1. Start a new public repository for your engine. Write it yourself, do not copy the book's code.
 2. Add at least two operations the book does not have, such as `max` and batched matrix multiplication, each with a gradient check.
 3. Add a README: what it is, how to install it, one example, and what it does **not** do.
-4. Run the tests automatically on every push with GitHub Actions.
+4. Package the code with its dependencies. Diagnose a failing test from the terminal. Ask a peer to review the change. Add automatic checks after Workshop 2.
 
 **Done when** someone who has never seen it can install it and run the tests by following the README. Ask a classmate to try while you watch, and do not help them.
 
-**Keep as evidence:** the link, one design decision you can defend, and one bug that your gradient check caught.
+**Keep as evidence:** the link, the review and your response, one design decision and one bug caught by a gradient check.
 :::

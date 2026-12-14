@@ -143,7 +143,7 @@ $\mathrm{KL}(p \,\|\, q)$ and $\mathrm{KL}(q \,\|\, p)$ are different numbers, a
 - **$\mathrm{KL}(p \,\|\, q)$ averages over $p$.** If $q$ is near 0 where $p$ is not, the cost explodes. So $q$ covers everything, even the empty middle.
 - **$\mathrm{KL}(q \,\|\, p)$ averages over $q$.** Now $q$ must not go where $p$ is near 0. So it picks one peak and ignores the other.
 
-Training on data uses the first. Reinforcement learning from human feedback typically penalizes the second, with $q$ as the new model and $p$ as the original one. It keeps the new model away from text that the original would never write, but lets it drop some of what the original could do (Chapter 24).
+Training on data uses the first. Reinforcement learning from human feedback typically penalizes the second, with $q$ as the new model and $p$ as the original one. It keeps the new model away from text that the original would never write, but lets it drop some of what the original could do (Chapter 28).
 
 ## 3.6 How sure are you?
 
@@ -288,7 +288,7 @@ Sometimes you have samples from $q$ but want an average under $p$. Multiply and 
 
 $$\mathbb{E}_p[f(x)] = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_q\Big[\frac{p(x)}{q(x)}\, f(x)\Big].$$
 
-This is **importance sampling**. The ratio corrects for drawing from the wrong distribution. It is exact on average, provided that $q(x) > 0$ wherever $p(x)f(x) \neq 0$: samples cannot tell you about places they never visit. It is also dangerous in practice. If $q$ rarely visits a region that $p$ likes, a few samples receive enormous weights and the estimate rests on them alone. Reinforcement learning reuses old data with exactly this ratio, and PPO exists largely to keep it under control (Chapter 24).
+This is **importance sampling**. The ratio corrects for drawing from the wrong distribution. It is exact on average, provided that $q(x) > 0$ wherever $p(x)f(x) \neq 0$: samples cannot tell you about places they never visit. It is also dangerous in practice. If $q$ rarely visits a region that $p$ likes, a few samples receive enormous weights and the estimate rests on them alone. Reinforcement learning reuses old data with exactly this ratio, and PPO exists largely to keep it under control (Chapter 28).
 
 ## 3.10 Mistakes you will make
 
@@ -406,5 +406,5 @@ Do these a few days after the section, timed and without AI. The study plan [Pro
 
 You will write 200 questions with answers computed from official data, ask a small model that runs on your own computer, and report its accuracy with an interval you can defend. It is the first project of the book, and you write all of it, in your own repository.
 
-**Start here:** `projects/a/STAGE1.md`, linked under Chapter 3 in `index.html`. Allow 10 to 12 hours, next to Chapters 4 and 5.
+**Start here:** `projects/a/STAGE1.md`, linked under Chapter 3 in `index.html`. Reserve 13 project hours separately. If you work alongside Chapters 4 and 5, subtract those hours from chapter time.
 :::

@@ -7,6 +7,8 @@ You did not write these chapters. Your job is to find what is wrong with them be
 
 Work in a scratch copy of the repository (`git clone` does not include uncommitted files, so copy the folder without `dist` and `.git`). Change nothing in the repository itself.
 
+Use the release checks in CHAPTER_GUIDE.md. Include timed tasks and challenges in adversarial testing. Identify manual checks for complexity, missing seed recipes, clipped axes, blocked prerequisites and estimated versus measured workload.
+
 For each chapter, in this order:
 1. **Math.** Redo every derivation and every worked number yourself, before you read the next line. Check signs, conditions ("only if"), off-by-one, and claims such as "always" or "never".
 2. **Truth.** For each factual claim about ML, libraries or papers, decide whether it is right and whether it is stated with the right certainty. Open the source when a claim depends on it.

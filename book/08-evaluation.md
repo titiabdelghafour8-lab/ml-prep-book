@@ -158,7 +158,7 @@ The other small gaps between the last two columns are noise: each honest test ha
 
 ### The same leaks in language models
 
-A language model is trained on a large part of the internet, and public benchmarks are there too. That is the duplicate leak, at scale. To measure it, one team wrote 1,205 new problems in the style of a school mathematics benchmark, GSM8k. The worst models lost 8 points, and some families lost at almost every size. The strongest models lost very little [[6]](#ref6). Chapter 14 shows how to search for copies.
+A language model is trained on a large part of the internet, and public benchmarks are there too. That is the duplicate leak, at scale. To measure it, one team wrote 1,205 new problems in the style of a school mathematics benchmark, GSM8k. The worst models lost 8 points, and some families lost at almost every size. The strongest models lost very little [[6]](#ref6). Chapter 17 shows how to search for copies.
 
 Two others hide in small projects. Twenty questions are generated from one document, and count as twenty independent rows. Or you improve a prompt thirty times on the same 200 questions, and report the last score.
 
@@ -318,7 +318,7 @@ and the KL is 0 only for $p = q$ (Section 3.5). The same proof works for any num
 
 **The Brier score $(y - p)^2$ is proper too:** $q(1-p)^2 + (1-q)\,p^2 = (p - q)^2 + q(1-q)$. Which one? The log loss punishes a confident mistake without limit, and a single probability of 0 for the true class makes it infinite. The Brier score cannot exceed 1.
 
-Accuracy is weaker: if $q = 0.6$, the reports 0.51 and 0.99 earn the same. And the absolute error $|y - p|$ teaches a model to lie, as Exercise 8.8 shows. This matters when a score becomes a reward (Chapter 24).
+Accuracy is weaker: if $q = 0.6$, the reports 0.51 and 0.99 earn the same. And the absolute error $|y - p|$ teaches a model to lie, as Exercise 8.8 shows. This matters when a score becomes a reward (Chapter 28).
 
 **What is inside the Brier score?** Ten rows. Five have $p = 0.2$, and one of them is positive. Five have $p = 0.8$, and three are positive. Let $\bar y_k$ be the share of positives in group $k$, and $\bar y = 0.4$ the share over all rows. For group $k$,
 

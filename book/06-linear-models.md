@@ -361,7 +361,7 @@ So only differences between classes mean something. Add the same vector to every
 
 **As a baseline.** Fit a ridge or logistic regression first. It trains in seconds, and gives a number that a larger model must beat.
 
-**As a probe.** To find out whether a network *knows* something, take its internal vectors for some examples, and train a linear classifier on them [[5]](#ref5). If a flat boundary separates the classes on new examples, the information is there, in an easy form. Chapter 26 does this with language models. But those vectors often have thousands of entries, and you may have only hundreds of labels. Below, 1,024 features contain one useful direction. We train with the real labels, then with the same labels shuffled.
+**As a probe.** To find out whether a network *knows* something, take its internal vectors for some examples, and train a linear classifier on them [[5]](#ref5). If a flat boundary separates the classes on new examples, the information is there, in an easy form. Chapter 30 does this with language models. But those vectors often have thousands of entries, and you may have only hundreds of labels. Below, 1,024 features contain one useful direction. We train with the real labels, then with the same labels shuffled.
 
 ```{.python .run}
 rng = np.random.default_rng(0)

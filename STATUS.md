@@ -4,26 +4,25 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
-| 1 | 0 to 5 | yes | yes, all of it | yes |
-| 2 | 6 to 8 | yes | 6 and 7 yes (GPT-6.3 Astra, 2026-12-14), 8 not yet | |
-| 3 | 9 to 13 | | | |
-| 4 | 14 to 21 | | | |
-| 5 | 22 to 26 | | | |
-| 6 | 27 to 34 | | | |
-| 7 | 35 to 37 | | | |
+| 1 | 0 to 5 | yes | reviewed, regression audit open | original edition |
+| 2 | 6 to 8 | yes | all three reviewed, corrections open | no |
+| 3 | 9 to 11 | planned | pending | no |
+| 4 | 12 to 16 | planned | pending | no |
+| 5 | 17 to 25 | planned | pending | no |
+| 6 | 26 to 30 | planned | pending | no |
+| 7 | 31 to 38 | planned | pending | no |
+| 8 | 39 to 41 | planned | pending | no |
 
-Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. The private repository on GitHub (`ml-prep-book`) gets every finished, tested chapter. Keep it private.
+Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. The private repository on GitHub (`ml-prep-book`) remains private. Commit or push only on explicit request.
 
-## Next steps
-1. `REVISION_BRIEF.md` (a large revision of the book and the curriculum) waits for the user's go. Do it before Part 3, because it may change the outline.
-2. Independent review of Chapter 8. (Chapters 6 and 7, Section 5.9 and all timed problems were reviewed by GPT-6.3 Astra. Each finding was
-   reproduced, then fixed. Left out on purpose: results that overflow near 1e308, and weights near 5e-324.)
-3. Close Part 2: `solutions/part2/SKIP_TEST.md`, catch-up table, checks before Part 3, milestone M2 box after Chapter 8.
-4. Project A: the brief of stage 1 is complete, with the results of our own trial. Write the briefs of stages 2 and 3. The trial says that `lookup`, `change` and `missing` are too easy for models of 8 billion parameters, so stage 2 should ask for harder questions.
-5. Parts 3 to 7. The environment for PyTorch is ready: `.venv/Scripts/python.exe` (torch 2.14.1, CUDA 13.0, RTX 4070 with 8 GB).
+## Revision in progress
 
-**Cost.** One chapter takes about a third to a half of a 5-hour limit and 5 to 8 percent of a weekly limit, on the Pro plan. A short conversation is
-cheaper than a long one, so start a new session in this folder for each part.
+The user approved REVISION_PLAN.md and started the implementation. Follow REVISION_BRIEF.md with its no-fixed-hours amendment. See IMPLEMENTATION_STATUS.md for current verification and REVIEW_DECISIONS.md for all three reports. OUTLINE.md controls chapter numbers, prerequisites, milestones, gates and estimates. The original plan and brief are historical inputs.
+
+1. Step 1 completed. Curriculum, workload and written references migrated and tested. Step 2 is next. Preserve chapter IDs 0–8, existing progress and the browser storage key.
+2. The independent Chapter 8 report is available. Reproduce its findings and recheck prior fixes including numerical contracts and uncertain recipes. Then close Part 2 with skip questions and answers, catch-up table, checks for real data and the M2 box. Its release depends on Workshop 2 and A3.
+3. Trial and write Workshop 1 before M1 and Workshop 2 before A3. Only A1 exists. Trial A2 and A3 separately before publishing briefs, hints and checkers. Keep the original question mix separate from harder diagnostic questions.
+4. Write Part 3, trial Project D and the data gate, then continue Parts 4–8. Before writing D check release lags, rights, data vintages and a messier source. Never publish the trial solution. The local PyTorch environment is .venv/Scripts/python.exe for the 8 GB GPU.
 
 ## Part 2 briefs
 
@@ -38,7 +37,7 @@ Part 2 uses numpy, scipy and matplotlib. scikit-learn may appear only to check o
 - Ridge as shrinkage per singular direction. Lasso: why corners give zeros, soft thresholding derived for one coordinate, then coordinate descent. When each is the right choice.
 - Choosing the strength with cross-validation. Standardize inside the fold, do not punish the intercept.
 - Logistic regression from log-odds: reading the coefficients, and how correlated features make that reading fail. Separable data: why the weights grow forever, and what stops them. Several classes.
-- Linear models in modern work: baselines, and linear probes on embeddings (Chapter 26).
+- Linear models in modern work: baselines, and linear probes on embeddings (Chapter 30).
 **Investigation idea:** adding training data makes the test error worse. The hidden cause is $N \approx D$. Controls: a little ridge, or noise-free targets.
 **Exercise ideas:** leave-one-out error from a single fit (hat matrix); ridge updated one example at a time without solving again; elastic net with warm starts; a broken regression pipeline with three bugs; on paper, the best ridge strength for one coordinate; on paper, coefficients of two copies of the same feature under L2 and L1.
 **Belongs elsewhere:** metrics, calibration, leakage in general, nested cross-validation (Chapter 8).
@@ -61,7 +60,7 @@ Part 2 uses numpy, scipy and matplotlib. scikit-learn may appear only to check o
 **Builds on:** intervals 3.6, paired comparison 3.8, Bayes and base rates 3.3, cross-entropy 3.5, Chapter 6 and 7 models.
 **Must contain**
 - What a test set promises, and what each reuse costs. Splits that match the real use: random, by group, by time. Cross-validation, its variance, and nested cross-validation, with the optimism of the non-nested one measured.
-- Metrics from a confusion table: precision, recall, F1, ROC and AUC (derive AUC = P(score of a positive > score of a negative)), precision-recall curves, what imbalance does to each. Averages over classes.
+- Metrics from a confusion table: precision, recall, F1, ROC and AUC (derive AUC = strict win probability plus half the tie probability), precision-recall curves, what imbalance does to each. Averages over classes.
 - Decisions: the threshold from costs, derived. Why not resample by reflex.
 - Calibration: reliability diagram, ECE and its bias with bins, the Brier score and its decomposition, temperature scaling. Proper scoring rules with a short proof for log loss.
 - Leakage: five forms, each shown by a small experiment where the score is too good (target leakage, preprocessing on all data, duplicates, groups, time).

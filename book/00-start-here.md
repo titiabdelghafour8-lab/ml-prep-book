@@ -23,17 +23,24 @@ The book explains, shows tested code, sets problems and checks your answers. It 
 6. **Wait three days, then do the stream challenge** from an empty file. The wait is the point: it tests what stayed.
 7. **Write three lines in `PROGRESS.md`**: what you can do now, what is still weak, and how many hours it took.
 
-With 15 hours per week and one chapter per week, a first guess for the split is below. It is only a guess. After two chapters, replace it with your own numbers.
+### Plan one week at a time
 
-| Activity | Hours |
-|:-------------------------------------------|:---------|
-| Reading and running the code | 4 |
-| Exercises | 4 |
-| Open investigation | 2 |
-| Timed coding and TensorTonic | 3 |
-| Out loud, stream challenge, review of older chapters | 2 |
+Start with the hours university leaves you. These are examples in hours. A project replaces study time. Give an unfinished chapter another week. Use the reserve in the outline when debugging or exams delay you.
 
-**Review older chapters.** Each week, redo one exercise from the previous chapter and one from a month ago, from an empty file. It takes less than an hour and keeps the rest from fading.
+| Week | Read | Solve | Investigate | Timed | Recall | Build | Outside | Total |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 4 | 4 | 2 | 3 | 2 | 0 | 0 | 15 |
+| Project | 0 | 0 | 0 | 1 | 1 | 12 | 1 | 15 |
+| Exams | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 |
+| Catch-up | 1 | 3 | 1 | 1 | 2 | 1 | 1 | 10 |
+
+Read includes derivations and running code. Solve includes debugging. Timed includes practice problems. Recall includes oral answers and the delayed challenge. Build includes tests, reports and maintenance. Outside includes papers, applications, reviews and interviews. Move time between columns for a deadline and keep the total fixed for that week. A project week can carry one timed problem and a due challenge. Schedule the other two later.
+
+**First two weeks at this pace.** In week one spend five hours on setup, the test below and checking your answers. Use ten for Chapter 1. Read Sections 1.2 to 1.9, predict the views in 1.1, implement Exercise 1.2, and start the other core exercises. Try the first timed problem. In week two use five hours to finish the core work including repair 1.6, investigate, finish timed practice and answer out loud. Leave three days before the challenge. Use the other ten hours for Chapter 2 through conditioning and the first exercises. Carry unfinished work forward. If you pass a skip test, use the saved reading time on its investigation and weak points.
+
+**Each week** redo one exercise from the previous chapter and one from a month ago when available. Start from an empty file. After two chapters replace the estimates with actual times in `PROGRESS.md`. Track the reason for each overrun. Check the remaining work against your graduation date and exam calendar.
+
+**Read the outline before a project.** E means essential and S means specialization. The data gate after Chapter 11 asks you to restore a forecast after a bad import. Keep evidence of each failure and fix. Later gates test training, a transformer, systems and interviews. Check the status file for material still being written.
 
 ## 0.3 Using AI without fooling yourself
 
@@ -59,9 +66,9 @@ pytest exercises --solutions         # should pass: the reference solutions
 pytest exercises/ch01                # should FAIL: these are yours to write
 ```
 
-Part 1 does not use the GPU. Chapter 10 installs PyTorch.
+The foundation exercises run on a CPU. Chapter 13 introduces PyTorch. Budget local model runs for Project A separately.
 
-Work on your own branch, so that corrections to the book never touch your answers:
+Open a terminal in the folder containing this book. Run `git status` to check your starting point. Create a branch for your answers and use `git diff` to inspect edits before saving a change in Git. Keep the book private.
 
 ```bash
 git switch -c my-answers
@@ -124,17 +131,17 @@ c[:] = 0
 
 ## 0.6 If you fall behind
 
-You will have exams, illness and bad weeks. Do not try to catch up by reading faster. Use the short version of Part 1 instead, and come back for the rest later. It is enough to continue with Part 2.
+You will have exams, illness and bad weeks. Do not try to catch up by reading faster. Use the short version of Part 1 instead, and come back for the rest later. Before Part 2 also pass the four checks in Section 5.16. Schedule the workshop and project separately.
 
 | | Sections | Exercises | Plus |
 |:-----|:---------------------------|:-----------------------|:------------------------|
 | 1 | 1.3 to 1.6, 1.9 | 1.3, 1.6 | challenge |
 | 2 | 2.4, 2.6, 2.7 | 2.1, 2.6 | out loud 1 to 4 |
 | 3 | 3.2, 3.4 to 3.6, 3.8 | 3.1, 3.6 | investigation |
-| 4 | 4.3 to 4.9 | 4.1, 4.3, 4.6 | challenge, milestone M1 |
+| 4 | 4.3 to 4.9 | 4.1, 4.3, 4.6 | challenge, Workshop 1 then M1 |
 | 5 | 5.2, 5.4 to 5.7 | 5.1, 5.6 | investigation |
 
-If you have been away for more than two weeks, start again with the stream challenge of the last chapter you finished. It shows in 25 minutes what you still have.
+If you have been away for more than two weeks, start again with the stream challenge of the last chapter you finished. Use its stated time limit. Return to deferred core work before claiming mastery.
 
 ## 0.7 When the book is wrong
 

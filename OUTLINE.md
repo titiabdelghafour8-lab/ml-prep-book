@@ -1,198 +1,155 @@
-# Outline (draft v0.6)
+# ML preparation, outline v0.7
 
-**Purpose:** a guide to becoming a great ML and software engineer, with frontier labs as the bar.
-**The book's job:** explain, show, test, and point to the next step.
-**Your job:** solve without AI, build, ship, defend your decisions, and get feedback from people.
+Can you take unfamiliar records, define the decision, find a leak, defend a baseline, hand over a running system, restore it after a failure and explain your choices without AI? Keep the tests, failures and feedback that answer this question.
 
-Setup: English, 44 working weeks at 15 h/week, one RTX 4070 Laptop GPU (8 GB VRAM).
-Size: quality decides the length. About 550 pages expected, with no hard limit. Sections are marked **core** (about 350 pages) or **optional**.
+**E** means essential. **S** means specialization. Do E in order. Choose one depth extension after Part 5. You can skip any S chapter without losing a prerequisite. Within chapters do the core exercises first. Optional problems add depth. Plan for one RTX 4070 Laptop GPU with 8 GB of memory. Shrink the model or task before cutting controls.
 
-## Quality rules
-- Every paragraph must teach, show, test or warn. If removing it loses nothing, remove it.
-- Never skip a step that a reader needs in order to follow a derivation or run the code.
-- One good example beats three similar ones. Explain each idea once, then link back to it.
-- No filler: no motivational padding, no history unless it explains a design, no repeated summaries.
-- A chapter is done when its code and tests pass, its math has had a second review, its sources
-  were opened and checked, and a cutting pass has removed what is not needed.
-- Corrections go in an errata page. Fast-changing chapters carry a "last checked" date.
+Chapters 0 through 8 and Project A stage 1 exist. Everything later, both workshops and the other project stages are specifications until released. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
 
-## Teaching tools
-- **Skip tests** before each part, so you do not study what you already master.
-- **Stepped hints** for each exercise: small hint, bigger hint, then the solution. Kept in the repo.
-- **Catch-up plan** for each part: the minimum version that keeps you moving after a bad month.
+## How to work
 
-## Every chapter contains
-1. The problem it solves, and the intuition
-2. The math that matters, derived step by step
-3. Working code, run and tested
-4. Common mistakes, and how to spot them
-5. An engineering note: how this looks in production code
-6. Exercises with pytest tests (solutions kept apart)
-7. Interview questions to answer out loud
-8. Matching TensorTonic problems, and exact further reading
-9. A stream challenge: goal, time limit, pass mark
+Follow Chapter 0. Predict numbers, derive results, implement the core yourself, then compare with a library. Each chapter has an investigation, a broken program, three timed coding problems, oral questions and a challenge after three days. Review one recent and one older exercise each week. Use each part's skip test and catch-up plan when available. Take the test again at the end. A missed core problem stays in your log until you can redo it.
 
-## Part 0. Start here (before week 1)
-0. Study method, AI-use rules, environment, baseline test, progress tracker
+## Part 1. Foundations
 
-## Part 1. Foundations (5 weeks)
-1. Python and NumPy for ML: vectorization, broadcasting, typing, tests
-2. Linear algebra: projections, eigenvalues, SVD, conditioning
-3. Probability, statistics and information theory: MLE, Bayes, entropy, KL, confidence intervals
-4. Autograd from scratch: chain rule, computational graphs, gradient checking *(sample chapter)*
-5. Optimization: SGD, momentum, Adam, AdamW, schedules
+0. E Start here: setup, study method, AI rules, baseline and progress log
+1. E Python and NumPy: broadcasting, vectorization, types, tests and a broken loader
+2. E Linear algebra: projections, eigenvalues, SVD and conditioning
+3. E Probability and statistics: Bayes, likelihood, entropy, KL, intervals and paired comparisons
+4. E Autograd: chain rule, computational graphs and gradient checks
+5. E Optimization: SGD, momentum, AdamW, schedules and constrained optimization
 
-## Part 2. Classical ML (3 weeks)
-6. Linear and logistic regression, regularization, bias and variance
-7. Trees, random forests and gradient boosting; k-means and PCA
-8. Evaluation: splits, metrics, calibration, imbalance, leakage, error analysis
+**Workshop 1 (E), after 4 and before M1.** Use the terminal, Git branches, diffs and a debugger to isolate a failing test. Package the engine with declared dependencies. A peer installs it in a clean environment and reviews a change. Before this workshop use the setup in Chapter 0 for Git and tests.
 
-**Project A: an evaluation tool for question answering, written by you.** It starts after Chapter 3, not here.
-The first stage has its brief: `projects/a/STAGE1.md`.
-Every stage starts from an empty folder or from your own code. "What counts as yours", below, sets the rules.
+## Part 2. Classical ML
 
-| After | You build | Done when |
-|---|---|---|
-| Ch. 3 | A loader for one public dataset (Moroccan consumer prices), 200 questions with answers computed by your code, and a runner that scores a small local model | You report accuracy with a confidence interval, and can explain every wrong answer in a sample of 20 |
-| Ch. 5 | A paired comparison of two systems on the same questions, and their mistakes sorted by type | You can say whether the difference is real, and how many questions it would take to be sure |
-| Ch. 8 | A fix for the largest type of mistake, tested on questions you had not looked at; a small API, Docker and CI | Someone else can run it with one command, and the write-up is public |
+6. E Linear models: regularization, bias, variance, logistic regression and probes
+7. E Trees and clusters: forests, boosting, importance, k-means, mixtures and PCA
+8. E Evaluation: splits, leakage, decisions, calibration and error analysis
 
-The Morocco by the Numbers assistant was made with AI, so it is not your project. Here it has one role:
-it can be one of the systems you test, from the outside. Do not copy its loader, its questions or its checks.
+**Project A: evaluate a model on questions about prices.**
 
-Chapter 7 stays theory and exercises. Classical models have no project of their own.
+- A1 after 3. Write a loader, generate 200 questions with computed answers and score a local model. Report an interval and explain 20 mistakes. Use projects/a/STAGE1.md. Treat the AI-built Morocco by the Numbers assistant as a black box. Never copy its loader, questions or checks.
+- A2 after A1 and 5. Compare two systems on identical questions, estimate paired uncertainty and inspect disagreements. Keep the original mix separate from harder questions. Estimate the sample size needed to resolve a useful difference.
+- **Workshop 2 (E)** after 8 and A2. Add configuration, logs, an API, a loader-to-scorer integration test, Docker and CI. Review a change, reproduce a failure locally and in CI, and have a peer follow the setup.
+- A3 after Workshop 2. Fix a frequent error. Evaluate once on untouched questions. Report the effect and uncertainty even if the fix fails. Ship at M2.
 
-## Part 3. Deep learning (5 weeks)
-9. Backprop by hand and an MLP from scratch
-10. PyTorch properly: tensors, autograd, modules, data loading, reproducibility
-11. Training craft: initialization, normalization, regularization, mixed precision
-12. Debugging neural networks: a set of broken training scripts to repair
-13. CNNs, sequence models, embeddings and contrastive learning
+## Part 3. Real data
 
-## Part 4. Large language models (10 weeks)
-14. Tokenization and text data: BPE, filtering, deduplication, contamination
-15. The transformer line by line: attention, RoPE, norms, masking, shape checks
-16. Pretraining: objectives, scaling laws, compute and memory estimates
-17. Modern architectures: mixture of experts, long context, efficient attention
-18. Inference: KV cache, sampling, batching, quantization, speculative decoding
-19. Evaluation: benchmarks, building eval sets, LLM judges, statistical significance
-20. Applied LLM systems: retrieval, structured output, tool calls, prompt injection
-21. Agents: the loop, tools and environments, context, sandboxes, evaluating long tasks, failures
+9. E SQL and databases: after 1 and 3, define keys and cardinality, join price records, write a CTE and a window query unaided, inspect a query plan and expose a lag that crosses a missing month
+10. E Reliable pipelines: after 9, use pandas, Parquet and DuckDB to validate units, duplicates, gaps and schema changes, version snapshots, interrupt an incremental import and verify an identical rerun
+11. E Applied ML and forecasting: after 6–10, compare a scikit-learn pipeline with hand ridge, reconcile scaling, intercepts and penalties, then fit a boosting library and test rolling cutoffs with delayed features
 
-**Project B: GPT from scratch.** Many people have built one, so the code alone proves little to others.
-Yours must answer one question of your own, with ablations, several seeds and a write-up.
+**Project D: run a monthly price forecast.** After 11, reuse your A1 loader. Name the user, release date, horizon, allowable inputs and cost of error. Audit publication lag, revisions, missing series and redistribution rights before choosing data. Test a three-month horizon against actual release dates. Label a latest-only history a retrospective backtest. Archive every new vintage. Trial a second, messier source and inject known faults.
 
-## Part 5. Post-training and reinforcement learning (5 weeks)
-22. Supervised fine-tuning: LoRA, QLoRA, data curation, synthetic data
-23. RL foundations: MDPs, value functions, policy gradients, variance reduction
-24. PPO and reward models: RLHF, reward hacking
-25. DPO, GRPO and RL with verifiable rewards
-26. Safety and interpretability: red-teaming, oversight, probing, sparse autoencoders.
-    Includes a reading guide to published lab work, with prompts to form your own view
+Keep whole dates together. Tune on earlier origins, seal the last period and perturb future records to test every earlier feature. Compare last available value, regularized linear regression and boosted trees by MAE in index points. State weighting, city and category errors and uncertainty across dates allowing for overlapping windows. Keeping the baseline earns full credit with evidence.
 
-## Part 6. Software engineering and systems (7 weeks)
-27. Professional code: design, testing, refactoring, code review, reading large codebases,
-    directing and reviewing code written by AI
-28. Concurrency and performance: threads, processes, asyncio, profiling, memory,
-    and one hot loop rewritten in Rust or C++
-29. Distributed systems: queues, replication, consistency, failures, idempotency
-30. GPU performance: memory hierarchy, bottlenecks, torch.compile, CUDA and Triton kernels
-31. Distributed training: DDP, FSDP/ZeRO, tensor and pipeline parallelism, checkpointing
-32. Data pipelines and MLOps: feature stores, tracking, registries, drift, rollback
-33. Serving and cloud: Docker, AWS, Terraform, CI/CD, observability, cost
-34. ML system design: a method and 10 worked designs
+From a clean checkout rerun ingestion, training, scoring and scheduled batch prediction. Save snapshot, configuration, code version, preprocessing, model, metrics and forecast date. Replay a schema break and restore the previous model. Pass the data gate below. Operate for at least three months during later study. Record one outside request, an incident or drill, a rollback and a regression test. Start a new run only when the previous output can be identified and restored.
 
-**Project C: a model server, written by you.** It serves a small language model to several users at once:
-request queue, batching, KV cache, limits, metrics, and load tests before and after each improvement.
-It runs on your GPU first. A small version goes on AWS, with cost tracking and one-command teardown.
+## Part 4. Deep learning
 
-## Part 7. Research and interview craft (3 weeks, practised throughout)
-35. Research skills: choosing questions, baselines, ablations, seeds and noise, writing results
-36. Reading and reproducing papers; becoming a regular open-source contributor
-37. Interviews: timed coding, theory out loud, project deep-dives, behavioral, resume
+12. E Backprop and an MLP: rebuild from 2, 4 and 5, check gradients numerically
+13. E PyTorch: tensors, modules, loading and seeds, reproduce a NumPy step
+14. E Training craft: compare initialization, normalization and regularization, measure mixed precision and resume a checkpoint
+15. E Debugging: overfit one batch, isolate a planted training failure and prove the repair
+16. E Representations: compare convolutional and sequence models, embeddings and contrastive learning on a held-out task
 
-## Flagship project (6 reserved weeks; the environment is started during Part 4)
-Post-train a small model with RL to turn questions into SQL. Answers are checked by running them.
-Must include: a baseline, at least three ablations, several seeds, an honest failure analysis, tests,
-and a public write-up.
+## Part 5. Large language models
 
-- **After Chapter 19, build the environment:** databases, questions, a safe SQL runner and the reward.
-  Run every query on several versions of the data, so a wrong query cannot win by luck.
-- **After Chapter 25, train.** A model of about 1.5 billion parameters should fit in 8 GB with a
-  memory-saving library. Test this with a one-hour run before planning the experiments.
-- Lean 4 proofs are the harder second task, if time allows.
+17. E Tokenization and data: implement BPE, filter and deduplicate, audit contamination
+18. E Transformer: implement attention, RoPE and norms, verify masks and shapes
+19. E Pretraining: estimate compute and memory, measure a small scaling experiment
+20. S Modern architectures: compare mixture of experts, long context and efficient attention
+21. E Inference: from 18–19, test KV cache equivalence and benchmark sampling, batching, quantization and speculative decoding
+22. E Evaluation: build benchmarks, audit judge errors and paired effects using 8
+23. E Applied systems: test retrieval, structured output and tool calls with untrusted inputs
+24. E Agents: implement a bounded loop with isolated tools and evaluate long-task failures
+25. S Diffusion and multimodal models: from 16 and 18, implement a small denoising experiment and compare aligned and shuffled inputs
+
+**Project B: GPT from scratch.** Choose one paper result and a question by 19. Follow the reproduction protocol below. Build your own model and training loop. Include a baseline, ablations, repeated seeds and a public explanation of the gap. Use this same study at M5.
+
+## Part 6. Post-training and reinforcement learning
+
+26. E Fine-tuning: from 18–19, compare LoRA and QLoRA, curate and audit synthetic examples
+27. E Reinforcement learning: derive policy gradients from MDPs and value functions, measure variance reduction
+28. E PPO and reward models: use 27 to explain RLHF and expose a reward failure
+29. E DPO, GRPO and verifiable rewards: compare objectives on a small controlled example and test the reward
+30. S Safety and interpretability: compare oversight methods, probes and sparse autoencoders against controls, critique published lab work
+
+**Flagship (E).** After 22 and SQL, build an isolated read-only question-to-SQL environment with resource limits and a tested reward. Check each answer against several database instances. After 29 pass M8 before training. Pilot a complete small run on 8 GB, recording time and peak memory. Reduce model size or sequence length as needed. Report a baseline, at least three ablations, several seeds, failed runs, tests and a public write-up. Lean proofs are an optional extension.
+
+## Part 7. Software engineering and systems
+
+31. E Professional code: read an unfamiliar codebase, test and refactor it, review a human and an AI-generated patch
+32. E Concurrency and profiling: benchmark threads, processes and asyncio, identify memory and latency bottlenecks. Rust or C++ rewrite optional
+33. E Distributed systems: test queues, retries, replication, consistency and idempotency under failure
+34. S GPU performance: trace memory traffic, compare torch.compile and custom CUDA or Triton kernels
+35. E Distributed training: from 14, 19 and 33, reason about DDP, FSDP/ZeRO, tensor and pipeline parallelism, test checkpoint recovery locally. Several machines optional
+36. E Operating ML: use the pipeline from 10, track models and features, detect drift and degradation, run an incident, rollback and design an online experiment
+37. E Serving and cloud: deploy on one stack with Docker, AWS, Terraform, CI/CD, observability, cost limits and tested teardown
+38. E ML system design: defend trade-offs and failure handling across ten worked designs
+
+**Project C: serve a small language model.** Build the queue, batching, limits and cache after 21 and 33. Use 36–37 to monitor and release it. Measure latency percentiles, throughput, memory and cost under a fixed load, change one bottleneck and repeat. Roll back a failed deploy. Run locally first, then deploy a small version with a spending limit and one-command teardown. Maintain it through a user-requested change. Reuse A's CI.
+
+## Part 8. Research and interviews
+
+39. E Research practice: challenge a baseline, choose ablations and seeds, explain uncertainty and rewrite the flagship results
+40. E Papers and open source: audit a reproduction, respond to review and sustain contributions
+41. E Interviews: timed coding, oral theory, system design, project defense, behavioral answers and resume review
 
 ## What counts as yours
-Labs will question you on your projects, without AI. So a project counts as evidence only if:
-1. **You wrote the core.** For A: loader, scoring and statistics. For B: the model and training loop.
-   For C: queue, batching and cache. For the flagship: environment, reward and experiments.
-2. **AI had a limited role:** explaining ideas, reviewing code you had finished, and setup files such as Docker and CI.
-3. **You can rebuild it.** One week later, rewrite one core part from an empty file, chosen at random, with no AI.
-4. **You can defend it** for 20 minutes to someone who asks why after every answer.
-5. **The README says what AI did.** This includes older work: show an AI-made project only with that label.
 
-## Threads that run through the whole book
-- **Software engineering:** from week 1, all code in files is typed, tested and reviewed. Part 6 goes deeper, it does not start it.
-- **Timed coding:** three general interview problems per chapter (`timedNN.py`), no AI, about 110 in total. The tests also check the speed.
-- **Review:** spaced repetition weekly, and a closed-book test after each part.
-- **Open source:** a ladder that starts at milestone M3 and climbs through M6 and M9.
-- **Papers:** one a week from Part 3, first reproduction at milestone M5.
+Write the core without AI. For A that includes loader, questions, scoring and statistics. For D it includes SQL, validation, cutoffs, features and the rerun logic. For B, C and the flagship it includes the components named above. AI may explain an idea, review finished work and help with setup files. Disclose all help in the README. Label earlier AI-built work. After a week rebuild a random core component from an empty file without help and defend your choices for 20 minutes.
 
-## Choose one depth track (from Part 5)
-Each track has a reading path, three harder exercises and a project extension:
-post-training and RL / evals / interpretability and safety / inference and GPU performance.
+## Milestones and outside work
 
-## Milestones: "you are ready to..."
-Gates test what you know. Milestones send you out to use it. Each one appears in the book as a
-full-page box right after the chapter that unlocks it, with: a readiness check, the exact steps,
-what done looks like, common mistakes, and what to record as evidence for your resume.
+Start with one or two active repositories. Read contribution instructions, reproduce an issue and agree on scope before proposing a change. Return for M6 and M9. Keep the review and your response. A reviewed change counts even if a maintainer declines to merge it. If nobody replies, seek an independent review and record the outcome honestly.
 
-| # | Unlocked after | About week | You are ready to... | Done when |
-|---|---|---|---|---|
-| M1 | Ch. 4 | 4 | Publish your first repo: a tiny autograd with tests and a README | A stranger can install it and run the tests |
-| M2 | Ch. 8 | 8 | Ship Project A and write your first technical post | The tool runs from Docker; the post gives your measured gain, its interval and one failure |
-| M3 | Ch. 10 | 10 | Make your first open-source contribution: docs, a failing test or a small bug | A pull request is open and you answered the review |
-| M4 | Ch. 12 | 12 | Help others debug: answer real training questions on a forum or issue tracker | Three useful, verified answers |
-| M5 | Ch. 16 | 17 | Reproduce one result from a paper, at small scale | Your number, theirs, and an explanation of the gap |
-| M6 | Ch. 19 | 20 | Contribute code to an ML library: a bug fix, a test or an eval task | A code pull request is merged, or reviewed with clear feedback |
-| M7 | Ch. 21 | 23 | Second round of applications, with Project B as evidence, and your first mock interview | Resume reviewed by a person; five tailored applications sent |
-| M8 | Ch. 25 | 27 | Start training for the flagship, with a one-page research proposal | The environment is tested; question, baseline, metric and stop rule are written down |
-| M9 | Ch. 30 | 32 | Make a performance contribution, backed by a benchmark | Before and after numbers that others can reproduce |
-| M10 | Ch. 33 | 34 | Deploy Project C for real users | Five people used it, and you fixed something they found |
-| M11 | Ch. 36 + flagship | 42 | Publish the flagship and ask experts for criticism | Write-up is public; at least two outside reviews answered |
-| M12 | Gate 4 | 44 | Apply to your top labs, and to the programs you are eligible for | Tailored applications sent, each with your best evidence |
+From Part 4 read a paper regularly. Before M5 record the claim, data split, baseline, metric, seed list and compute limit before running anything. Reproduce one figure or table at small scale, show individual runs and explain discrepancies. Chapter 40 revisits this work.
 
-**Open-source ladder:** docs or test (M3), small fix (M6), performance or feature (M9), regular contributor.
-Stay with one or two projects, because maintainers remember people who come back.
-The book gives a method for picking a project and a first issue, plus a list of candidates checked
-for recent activity when that chapter is written.
+| Milestone | Unlock | Evidence |
+|---|---|---|
+| M1 | 4 and Workshop 1 | Publish a tested autograd package. A peer installs it and reviews a change. Diagnose a failing test from a terminal. |
+| M2 | 8, Workshop 2 and A3 | Publish the Docker command and technical post with paired effect, interval and one failure. |
+| M3 | 13 | Submit documentation, a test or a small fix. Record a review and response. |
+| M4 | 15 | Give three verified answers to real training questions. Keep reproductions. |
+| M5 | 19 and B experiment | Show the paper's number, your number and a defensible explanation of the gap. |
+| M6 | 22 | Submit a tested ML library change or evaluation task and respond to feedback. |
+| M7 | 24 and B | Have a person review your resume, run a mock interview and send five tailored applications. |
+| M8 | 29 and tested SQL environment | Write a one-page proposal with baseline, metric, controls and stopping rule. Pass the memory pilot. |
+| M9 | 32 | Contribute a performance change with a repeatable before/after benchmark. No kernel work required. |
+| M10 | 37 and running C | Five people use it. Fix one reported problem and confirm the fix with a user. |
+| M11 | 40 and flagship | Publish code and results and respond to two outside reviews. |
+| M12 | Gate 4 | Send tailored applications to eligible programs and labs with your strongest evidence. |
 
-**Check eligibility before M7, not at M12.** On 2026-12-13, the Anthropic Fellows Program required work
-authorization in the US, UK or Canada, and did not sponsor visas. Anthropic said it does sponsor visas for
-full-time jobs, but not for every role or candidate. Rules change, so read the current posting.
-
-**Internships have their own calendar.** Many close months before they start, so do not wait for M7. After Chapter 5,
-in January 2027 if you follow the plan, list 15 internships with their deadlines and what they ask for. Send the first
-five applications that month, with M1 as evidence. Include ML and software teams outside the top labs: experience counts.
-Update the list on the first day of each month.
-
-**If you are not ready:** the box names the chapters to revisit. Being late is fine; skipping a milestone is not.
-A merge depends on maintainers, so a well-made pull request that got a real review also counts.
+Track real deadlines from the start. After 5 list 15 internships, check location and work authorization against current postings and send the first five applications using M1 when available. Include software and ML teams outside the labs. Refresh monthly and apply earlier when deadlines require it. A milestone records evidence and never delays an application.
 
 ## Readiness gates
-Closed-book, timed, no AI. If you fail one, the book lists what to repeat.
-- **Gate 1 (after Part 3):** write backprop and an MLP from memory; repair a broken training script
-- **Gate 2 (after Part 4):** write a transformer from memory; defend Project B for 20 minutes
-- **Gate 3 (after Part 6):** one full system design; one concurrency problem; Project C deployed
-- **Gate 4 (after Part 7):** two mock interviews with a real person; flagship write-up published
 
-## What this book cannot do
-Give you experience on large clusters, replace mentors and reviewers, or promise an offer.
-It says so, and tells you where to look for those things.
+Closed book, timed, without AI. If you miss a condition, log it, repeat the indicated work and retry on a fresh case. A pass requires every item.
 
-## Time check
-5 + 3 + 5 + 10 + 5 + 7 + 3 = 38 weeks, plus 6 for the flagship and delays = 44.
+- **Data gate after 11 and D, before 12.** In 90 minutes a reviewer gives you an unseen file with a duplicate key, late observation and unseen category. Inspect, repair or quarantine, score only eligible records, rerun and defend release or rollback. Show no future leakage or duplicate outputs, account for every exclusion, reproduce the last good result and explain what an accuracy test would miss. Revisit 9–11 for a failed import or 8 and 11 for evaluation.
+- **Gate 1 after Part 4.** In 90 minutes write backprop and an MLP from memory, check gradients and repair a broken run. Repeat 12–15 as needed.
+- **Gate 2 after Part 5.** In 90 minutes write a small transformer with mask tests, then defend B for 20 minutes. Repeat 17–19 and 22.
+- **Gate 3 after Part 7.** In 90 minutes solve a concurrency problem and defend a system design. Demonstrate a deployed C and rollback, plus D's three monthly operating records. Repeat 32–38 as relevant, skipping S.
+- **Gate 4 after Part 8 and M11.** Complete two 60-minute interviews with a person, one coding and theory, one design and project defense. Have them check correctness, tests, trade-offs and failure recovery. Resolve each missed criterion in a fresh interview. Revisit 39–41 and the underlying weak chapter.
 
-## Open decisions
-1. The question that Project B will answer (decide after Chapter 16)
-2. Depth track (decide after Part 4)
+## Workload estimate
+
+These are unmeasured planning allowances. Allocate each hour once. A project report or reproduction inside B belongs to its build budget. Outside work covers separate reading and interactions. Recalculate after two chapters and every project. University exams pause the schedule.
+
+| Activity | Hours | Basis |
+|---|---:|---|
+| Chapter study | 555 | 37 essential numbered chapters after 0 at 15 each including exercises, investigation, timed work and recall |
+| Setup and workshops | 21 | Chapter 0 and entry test 5, workshops 8 each |
+| Checks and retries | 24 | Part tests, data gate, Gates 1–3 and retries |
+| M1 and A | 45 | Package 7, A1 13, A2 10, A3 15 |
+| D | 41 | Audit 5, features and splits 8, models 8, packaging 6, drills 5, report 3, three monthly runs at 2 each |
+| B and C | 95 | B 45 including reproduction, C 50 including deployment and maintenance |
+| Flagship | 84 | Environment 16, pilot 8, experiments 40, analysis and publication 20 |
+| Outside work | 75 | Papers 20, open source 20, external feedback and writing 12, applications 15, mocks including Gate 4 and follow-up 8 |
+| Reserve | 60 | Debugging overruns, interruptions and delays |
+
+**Total estimate 1,000 hours** including 600 study and checks, 265 building, 75 outside and 60 reserve. At 15 available hours this is about 67 active weeks before specialization. It says nothing about your graduation date. Compare remaining hours with real capacity and flag a shortfall early.
+
+Choose a depth track after Part 5. Budget another 25 hours for reading, three harder exercises and one extension in evaluation, RL, interpretability or inference. Add 15 per S chapter taken (20, 25, 30, 34). One extension with all four gives 1,085 hours. Price extra hardware, Lean or multi-machine work separately after a pilot. No exercise here replaces real cluster experience, mentors or external review.

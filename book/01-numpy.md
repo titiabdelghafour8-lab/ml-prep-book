@@ -177,7 +177,7 @@ same = q @ k.transpose(0, 2, 1)
 print(scores.shape, np.allclose(scores, same))
 ```
 
-This is the core of attention (Chapter 15). Both versions give the same numbers. The first one does not make you remember which axes to swap.
+This is the core of attention (Chapter 18). Both versions give the same numbers. The first one does not make you remember which axes to swap.
 
 ## 1.6 Numbers that do not fit
 
