@@ -62,7 +62,7 @@ def curves() -> None:
 
 
 def diagrams() -> None:
-    """The judge of Section 8.7 before and after one number is fitted, and the ECE of a perfect model."""
+    """The judge of Section 8.6 before and after one number is fitted, and the ECE of a perfect model."""
     data = train_judge(0)
     log_odds, good = data["validation"]
     t = fit_temperature(np.column_stack([np.zeros(len(good)), log_odds]), good)

@@ -44,17 +44,23 @@ def finish_time(hours: dict[str, int], needs: dict[str, list[str]]) -> int:
 
 
 def convert(rates: list[tuple[str, str, float]], amount: float, source: str, target: str) -> float | None:
-    graph: dict[str, list[tuple[str, float]]] = {}
+    from math import frexp, ldexp
+
+    # Keep each amount as a fraction times a power of two until the end.
+    graph: dict[str, list[tuple[str, float, int]]] = {}
     for a, b, rate in rates:
-        graph.setdefault(a, []).append((b, rate))
-        graph.setdefault(b, []).append((a, 1 / rate))
+        mantissa, exponent = frexp(rate)
+        graph.setdefault(a, []).append((b, mantissa, exponent))
+        graph.setdefault(b, []).append((a, 1 / mantissa, -exponent))
     if source not in graph or target not in graph:
         return None
-    value, todo = {source: amount}, [source]
+    value, todo = {source: frexp(amount)}, [source]
     while todo:
         unit = todo.pop()
-        for other, rate in graph[unit]:
+        fraction, power = value[unit]
+        for other, factor, shift in graph[unit]:
             if other not in value:
-                value[other] = value[unit] * rate
+                part, extra = frexp(fraction * factor)
+                value[other] = (part, power + shift + extra)
                 todo.append(other)
-    return value.get(target)
+    return ldexp(*value[target]) if target in value else None

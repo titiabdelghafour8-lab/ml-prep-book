@@ -5,6 +5,8 @@ lang: en
 
 # Chapter 6. Linear Models That Generalize
 
+Before reading, try the Part 2 test in Section 5.17.
+
 Chapter 5 made the training loss small. But a model is used on data it has never seen. This chapter is about the error on new data: where it comes from, and how to lower it. With linear models, theory gives numbers that you can check.
 
 **You need:** least squares (Section 2.4), the SVD and ridge (Sections 2.6 and 2.7), variance and maximum likelihood (Sections 3.2 and 3.4), convexity (Section 5.9).
@@ -136,7 +138,7 @@ The left half is the classical picture. At $D = N$ comes a peak, where the media
 
 **What this says about large networks.** A model with far more weights than examples can do well, if its training prefers small solutions. So counting weights does not tell you whether a model overfits. Double descent has been observed in deep networks too, as a function of model size, of training time, and of the amount of data [[2]](#ref2).
 
-**What it does not say.** Larger is not always better. Here every column carried some signal. When we kept 10 useful columns and added pure noise instead, the error was 0.55 with 10 columns, 0.64 with 200, and 1.15 with 5,000. The second descent never beat the first minimum. And look at the ridge curve: with a well-chosen penalty there is no peak at all. This has been proved for some linear models [[3]](#ref3).
+**What it does not say.** Larger is not always better. Here every column carried some signal. When we kept 10 useful columns and added pure noise instead, the error was 0.52 with 10 columns, 0.65 with 200, and 1.12 with 5,000. These are medians over 300 draws with seed 0. Run `python tools/replay_part2.py 6` to reproduce them to within 0.01. And look at the ridge curve: with a well-chosen penalty there is no peak at all. This has been proved for some linear models [[3]](#ref3).
 
 ## 6.4 Ridge: shrink the weak directions
 
@@ -242,7 +244,7 @@ The scaling and the intercept are part of each model:
 
 **Scale inside the fold.** The penalty compares the sizes of weights. Measure a length in millimetres instead of metres, and its weight becomes 1,000 times smaller, so it escapes the penalty. So give every column the same spread first, with statistics from the training folds only (Section 1.9).
 
-If you scale all rows once, before the loop, the damage is small: 2% on average in our simulations with 40 rows. For steps that look at $y$, it is a disaster. We took 50 rows and 1,000 columns of pure noise, kept the 10 columns most correlated with $y$, and *then* cross-validated. The average error was 0.51, when no honest model can do better than 1.0. One habit avoids both mistakes: everything that learns from data goes inside the fold. Chapter 8 has more of these leaks.
+In 200 simulations with 40 rows, ridge with training-only scales gave mean validation error 1.355. Using all rows for the scales gave 1.353. This small difference depends on the data. Selecting features by their correlation with the target can be much worse. On 50 rows with an independent standard normal target, keep the 10 of 1,000 noise columns most correlated with it in absolute value before splitting. Five-fold error averaged 0.522. Even predicting the true mean on fresh rows has expected error 1. Run `python tools/replay_part2.py 6` for both experiments (seed 0, 200 tables, fold by row number modulo five, tolerance 0.001). Fit every learned transformation inside each training fold. Chapter 8 has more of these leaks.
 
 **Do not punish the intercept.** Take 50 targets near 100 and $\lambda = 10$. If the intercept $b$ is punished, then even without features the best $b$ is $\frac{50 \times 100}{50 + 10} = 83$. Every prediction is 17 too low. When the columns are centered, they are orthogonal to the column of ones, so the intercept can be solved alone: it is $\bar y$. That is why `fit` subtracts the mean and never shows the intercept to the solver.
 
@@ -417,7 +419,7 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 
 | | Exercise | Level |
 |:-----|:---------------------------------------------------------------------|:-----------------|
-| 6.1 | **On paper.** (a) Find the $\lambda$ that minimizes the error along one direction in Section 6.4. Which quantity does it not depend on? (b) Your table consists of the same column twice. Describe *all* solutions of ridge, and all solutions of lasso. (c) With $D = 40$ Gaussian features and $N = 100$, a correct model has a training error of 1.5. Estimate the noise, then the error on new data. Predict both errors for $N = 200$. | core |
+| 6.1 | **On paper.** (a) Find the $\lambda$ that minimizes the error along one direction in Section 6.4. Which quantity does it not depend on? (b) Your table consists of the same nonzero column twice. Take a positive penalty. Describe *all* solutions of ridge, and all solutions of lasso. (c) With $D = 40$ Gaussian features and $N = 100$, a correct model has a training error of 1.5. Estimate the noise, then the error on new data. Predict both errors for $N = 200$. | core |
 | 6.2 | Cross-validate with $N$ folds, for many strengths, from a single decomposition. | core |
 | 6.3 | Write a ridge model that learns one example at a time, and can forget one, without solving again. | core |
 | 6.4 | Write the elastic net for a whole list of strengths, each started from the previous solution. | core |

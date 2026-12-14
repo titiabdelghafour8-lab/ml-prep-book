@@ -162,3 +162,13 @@ def test_awkward_inputs():
     np.testing.assert_array_equal(split_importance(forest.trees, 1), [0.0])
     assert kmeans(np.array([[0], [1]]), np.array([[0]]))[2] == 0.5  # whole numbers in, a fractional center out
     assert len(spread_start(np.ones((3, 1)), 2, np.random.default_rng(0))) == 2
+
+
+
+def test_overflowing_integer_midpoint_and_leaf_penalty() -> None:
+    x = np.array([[100], [110]], dtype=np.int8)
+    y = np.arange(2.)
+    gain, _, cut = best_split(x, y[:, None])
+    assert gain == pytest.approx(.5) and 100 <= cut < 110
+    with pytest.raises(ValueError):
+        boost(np.arange(4.)[:, None], squares(np.array([0, 1, 10, 11])), lam=0)

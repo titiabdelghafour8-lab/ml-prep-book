@@ -7,6 +7,7 @@ Stop when the time is up, even if it does not work. Then read one hint, finish i
 def closest_pair(values: list[float], target: float) -> tuple[int, int]:
     """10 minutes. `values` is sorted and has at least 2 entries. Return positions i < j whose sum is closest to target.
 
+    Use finite floats. Leave room for the sums and differences even for inputs near 1e308.
     If several pairs are equally close, any of them is accepted. Cost: O(N), with no extra list.
     """
     raise NotImplementedError

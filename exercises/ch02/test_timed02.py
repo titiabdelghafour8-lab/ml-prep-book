@@ -7,6 +7,8 @@ from timing import seconds
 def test_timed_closest_pair():
     from timed02 import closest_pair
 
+    assert closest_pair([9e307, 1e308, 1.1e308], 1e308) == (0, 1)
+
     rng = random.Random(0)
     for _ in range(300):
         v, t = sorted(rng.randint(-20, 20) / 4 for _ in range(rng.randint(2, 9))), rng.randint(-45, 45) / 4

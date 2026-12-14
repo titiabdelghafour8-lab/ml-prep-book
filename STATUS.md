@@ -4,8 +4,8 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
-| 1 | 0 to 5 | yes | reviewed, regression audit open | original edition |
-| 2 | 6 to 8 | yes | all three reviewed, corrections open | no |
+| 1 | 0 to 5 | yes | reviewed and regression checked | yes |
+| 2 | 6 to 8 | yes | all three reviewed and corrected | yes, M2 release pending |
 | 3 | 9 to 11 | planned | pending | no |
 | 4 | 12 to 16 | planned | pending | no |
 | 5 | 17 to 25 | planned | pending | no |
@@ -19,9 +19,9 @@ Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries
 
 The user approved REVISION_PLAN.md and started the implementation. Follow REVISION_BRIEF.md with its no-fixed-hours amendment. See IMPLEMENTATION_STATUS.md for current verification and REVIEW_DECISIONS.md for all three reports. OUTLINE.md controls chapter numbers, prerequisites, milestones, gates and estimates. The original plan and brief are historical inputs.
 
-1. Step 1 completed. Curriculum, workload and written references migrated and tested. Step 2 is next. Preserve chapter IDs 0–8, existing progress and the browser storage key.
-2. The independent Chapter 8 report is available. Reproduce its findings and recheck prior fixes including numerical contracts and uncertain recipes. Then close Part 2 with skip questions and answers, catch-up table, checks for real data and the M2 box. Its release depends on Workshop 2 and A3.
-3. Trial and write Workshop 1 before M1 and Workshop 2 before A3. Only A1 exists. Trial A2 and A3 separately before publishing briefs, hints and checkers. Keep the original question mix separate from harder diagnostic questions.
+1. Step 1 completed. Curriculum, workload and written references migrated and tested. Preserve chapter IDs 0–8, existing progress and the browser storage key.
+2. Step 2 completed. Part 2 closes with the entry and exit test in §5.17, solutions/part2/SKIP_TEST.md and §§8.15–8.16. M2 is a student release milestone. It remains pending until Workshop 2 and A3 exist. The inference addendum is reflected in OUTLINE.md. No engine has been installed.
+3. Next, trial and write Workshop 1 before M1 and Workshop 2 before A3. Only A1 exists. Trial A2 and A3 separately before publishing briefs, hints and checkers. Keep the original question mix separate from harder diagnostic questions.
 4. Write Part 3, trial Project D and the data gate, then continue Parts 4–8. Before writing D check release lags, rights, data vintages and a messier source. Never publish the trial solution. The local PyTorch environment is .venv/Scripts/python.exe for the 8 GB GPU.
 
 ## Part 2 briefs

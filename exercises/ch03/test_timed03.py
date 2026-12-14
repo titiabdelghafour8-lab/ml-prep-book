@@ -9,6 +9,8 @@ from timing import seconds
 def test_timed_pick():
     from timed03 import pick
 
+    assert pick([5e-324, 5e-324], .75) == 0
+
     assert [pick([1, 3, 4], u) for u in (0.0, 0.2, 0.25, 0.7, 0.75, 0.99)] == [0, 0, 1, 1, 2, 2]
     assert pick([0, 0, 2, 2], 0.0) == 2 and pick([0, 2, 2], 0.999) == 1 and pick([5], 0.5) == 0
     assert pick([0.25, 1.0], 0.5) == 1 and pick([0.25, 0.5, 1.0], 0.3) == 1

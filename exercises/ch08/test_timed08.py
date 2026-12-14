@@ -56,3 +56,20 @@ def test_timed_largest_job():
         assert largest_job(free) == want and free == before
     rising = list(range(100_000)) + list(range(100_000, 0, -1))
     assert seconds(lambda: largest_job(rising)) < 2.0, "N^2 is too slow"
+
+
+
+def test_timed_small_rise_and_precise_merge(monkeypatch) -> None:
+    import heapq
+    import timed08
+    from timed08 import best_rise, merge_shards
+
+    def forbidden(*args, **kwargs) -> None:
+        raise AssertionError("implement the heap merge yourself")
+
+    assert best_rise([0, .004]) == (0, 1)
+    for name, value in vars(timed08).items():
+        if value is heapq.merge:
+            monkeypatch.setattr(timed08, name, forbidden)
+    monkeypatch.setattr(heapq, "merge", forbidden)
+    assert list(merge_shards([[.14], [.13]])) == [.13, .14]

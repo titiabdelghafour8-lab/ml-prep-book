@@ -60,7 +60,7 @@ From a clean checkout rerun ingestion, training, scoring and scheduled batch pre
 18. E Transformer: implement attention, RoPE and norms, verify masks and shapes
 19. E Pretraining: estimate compute and memory, measure a small scaling experiment
 20. S Modern architectures: compare mixture of experts, long context and efficient attention
-21. E Inference: from 18–19, test KV cache equivalence and benchmark sampling, batching, quantization and speculative decoding
+21. E Inference: from 18–19, separate prefill and decode, test KV and prefix caches, explain paged attention, benchmark sampling, batching, quantization and speculative decoding by time to first token and tokens per second. S section on the ideas of AWQ, GPTQ and EAGLE
 22. E Evaluation: build benchmarks, audit judge errors and paired effects using 8
 23. E Applied systems: test retrieval, structured output and tool calls with untrusted inputs
 24. E Agents: implement a bounded loop with isolated tools and evaluate long-task failures
@@ -81,15 +81,15 @@ From a clean checkout rerun ingestion, training, scoring and scheduled batch pre
 ## Part 7. Software engineering and systems
 
 31. E Professional code: read an unfamiliar codebase, test and refactor it, review a human and an AI-generated patch
-32. E Concurrency and profiling: benchmark threads, processes and asyncio, identify memory and latency bottlenecks. Rust or C++ rewrite optional
+32. E Concurrency and profiling: benchmark threads, processes and asyncio, use a roofline model to distinguish memory and compute limits and locate latency bottlenecks. Rust or C++ rewrite optional
 33. E Distributed systems: test queues, retries, replication, consistency and idempotency under failure
-34. S GPU performance: trace memory traffic, compare torch.compile and custom CUDA or Triton kernels
-35. E Distributed training: from 14, 19 and 33, reason about DDP, FSDP/ZeRO, tensor and pipeline parallelism, test checkpoint recovery locally. Several machines optional
+34. S GPU performance: trace memory traffic, profile with Nsight, derive FlashAttention and compare torch.compile and custom CUDA or Triton kernels
+35. E Distributed training: from 14, 19 and 33, reason about DDP, FSDP/ZeRO, tensor and pipeline parallelism, test checkpoint recovery locally. Several machines optional. S section on serving parallelism and separate prefill and decode workers, concepts only
 36. E Operating ML: use the pipeline from 10, track models and features, detect drift and degradation, run an incident, rollback and design an online experiment
-37. E Serving and cloud: deploy on one stack with Docker, AWS, Terraform, CI/CD, observability, cost limits and tested teardown
+37. E Serving and cloud: deploy on one stack with Docker, AWS, Terraform, CI/CD, observability, cost limits and tested teardown. Explain when Kubernetes or Ray would help in one page
 38. E ML system design: defend trade-offs and failure handling across ten worked designs
 
-**Project C: serve a small language model.** Build the queue, batching, limits and cache after 21 and 33. Use 36–37 to monitor and release it. Measure latency percentiles, throughput, memory and cost under a fixed load, change one bottleneck and repeat. Roll back a failed deploy. Run locally first, then deploy a small version with a spending limit and one-command teardown. Maintain it through a user-requested change. Reuse A's CI.
+**Project C: serve a small language model.** Build the queue, batching, limits and cache after 21 and 33. Use 36–37 to monitor and release it. Measure latency percentiles, throughput, memory and cost under a fixed load, change one bottleneck and repeat. Roll back a failed deploy. Run locally first, then deploy a small version with a spending limit and one-command teardown. Maintain it through a user-requested change. Reuse A's CI. Compare with one established engine on the same GPU, model, precision, prompts, output lengths and concurrency. Explain the gap. Before naming vLLM or llama.cpp in the brief, verify Windows compatibility and seek permission before installing an engine.
 
 ## Part 8. Research and interviews
 
@@ -148,8 +148,9 @@ These are unmeasured planning allowances. Allocate each hour once. A project rep
 | B and C | 95 | B 45 including reproduction, C 50 including deployment and maintenance |
 | Flagship | 84 | Environment 16, pilot 8, experiments 40, analysis and publication 20 |
 | Outside work | 75 | Papers 20, open source 20, external feedback and writing 12, applications 15, mocks including Gate 4 and follow-up 8 |
+| Inference additions | 10 | Extra essential study 7 and Project C comparison 3 |
 | Reserve | 60 | Debugging overruns, interruptions and delays |
 
-**Total estimate 1,000 hours** including 600 study and checks, 265 building, 75 outside and 60 reserve. At 15 available hours this is about 67 active weeks before specialization. It says nothing about your graduation date. Compare remaining hours with real capacity and flag a shortfall early.
+**Total estimate 1,010 hours** including 607 study and checks, 268 building, 75 outside and 60 reserve. At 15 available hours this is about 68 active weeks before specialization. It says nothing about your graduation date. Compare remaining hours with real capacity and flag a shortfall early.
 
-Choose a depth track after Part 5. Budget another 25 hours for reading, three harder exercises and one extension in evaluation, RL, interpretability or inference. Add 15 per S chapter taken (20, 25, 30, 34). One extension with all four gives 1,085 hours. Price extra hardware, Lean or multi-machine work separately after a pilot. No exercise here replaces real cluster experience, mentors or external review.
+Choose a depth track after Part 5. Budget another 25 hours for reading, three harder exercises and one extension in evaluation, RL, interpretability or inference. Add 15 per S chapter taken (20, 25, 30, 34). Allow another 5 hours for all inference specialization additions. One extension with all four S chapters and those additions gives 1,100 hours. Price extra hardware, Lean or multi-machine work separately after a pilot. No exercise here replaces real cluster experience, mentors or external review.

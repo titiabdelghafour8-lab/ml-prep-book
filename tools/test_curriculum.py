@@ -50,10 +50,10 @@ def test_budget_and_week_examples() -> None:
                     for n, t in p["chapters"])
     assert hours == [essential * 15, 5 + 8 + 8, 24, 7 + 13 + 10 + 15,
                      35 + 3 * 2, 45 + 50, 16 + 8 + 40 + 20,
-                     20 + 20 + 12 + 15 + 8, 60]
-    assert sum(hours[:3]) == 600 and sum(hours[3:7]) == 265
+                     20 + 20 + 12 + 15 + 8, 7 + 3, 60]
+    assert sum(hours[:3]) + 7 == 607 and sum(hours[3:7]) + 3 == 268
     assert f"Total estimate {sum(hours):,} hours" in budget
-    assert f"{sum(hours) + 25 + 4 * 15:,} hours" in budget
+    assert f"{sum(hours) + 25 + 4 * 15 + 5:,} hours" in budget
     examples = read("book/00-start-here.md").split("### Plan one week")[1].split("## 0.3")[0]
     rows = re.findall(r"^\| (Ordinary|Project|Exams|Catch-up) \| (.+) \|$", examples, re.M)
     assert [name for name, _ in rows] == ["Ordinary", "Project", "Exams", "Catch-up"]
@@ -69,3 +69,27 @@ def test_only_released_stages_have_links() -> None:
         project = ROOT / "projects" / folder
         for filename in (f"STAGE{stage}.md", f"HINTS{stage}.md", "check.py", "test_check.py"):
             assert (project / filename).is_file()
+
+
+
+def test_part_two_handoff() -> None:
+    questions = read("book/05-optimization.md").split("{#part-2-test}")[1]
+    answers = read("solutions/part2/SKIP_TEST.md")
+    for text in (questions, answers):
+        assert re.findall(r"^(\d+)\. ", text, re.M)[:9] == list("123456789")
+    last = read("book/08-evaluation.md")
+    assert "{#milestone-m2 " in last and "{#before-part-3}" in last
+    assert "Workshop 2" in last and "A3" in last
+    assert "Section 5.17" in read("PROGRESS.md")
+
+
+
+def test_milestone_titles_in_built_index() -> None:
+    index = ROOT / "index.html"
+    if not index.exists():
+        import pytest
+        pytest.skip("build the web index first")
+    page = read("index.html")
+    for n, label in [(4, "publish your first repo"), (8, "ship Project A")]:
+        match = re.search(fr'id="c{n}-m".*?<a [^>]+>(.*?)</a>', page, re.S)
+        assert match and match[1] == label

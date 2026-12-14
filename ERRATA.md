@@ -28,3 +28,12 @@ The tests of 2.4 and 3.5 accepted some wrong solutions. If you solved them befor
 | Solution 5.4 | forgetting Adam's `t` makes the first steps too large | it makes them up to 7 times too small |
 
 About 20 statements also received a missing condition, for example finite variance for the central limit theorem.
+
+
+## Revision of 2026-12-14
+
+- Timed 2–5. Extreme finite numbers could overflow pair comparisons, select a zero-weight item, overflow a conversion path or overflow a median. Rerun the timed tests. Explain sorted-list insertion costs separately in timed 7.
+- §5.9 and Chapter 6. Zero singular directions stay zero. The duplicate-column exercise now specifies nonzero inputs. Exercises 6.2 and 6.3 state the scale limits of their formulas. Simulations now have replay commands.
+- Chapter 7. Narrow integer midpoints could create an empty child. Histogram boosting requires a positive leaf penalty. Centers can be empty, streaming PCA can lose substantial variance and the jittered mixture update can lower likelihood.
+- Chapter 8. A sample can exceed population accuracy. F1 of expected counts differs from expected sample F1. Count half of tied pairs in AUC and use occupied bins for calibration. Compare changes on a fixed mix and distinguish diagnostic questions.
+- Exercises 8.2–8.7 and the challenge. Rerun the strengthened tests. The repaired evaluation must allow no positives and must ignore test labels even when validation scores tie. The mixing proportions are finite EM iterates and judge intervals are approximate. The router investigation now shows weekly denominators and size-matched controls.

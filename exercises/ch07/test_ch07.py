@@ -350,7 +350,7 @@ def test_ex7_unlabeled_rows_help():
     assert (r.argmax(axis=1) == truth)[hidden].mean() > 0.9
     np.testing.assert_allclose(r[~hidden], np.eye(2)[labels[~hidden]])
     np.testing.assert_allclose(r.sum(axis=1), 1.0)
-    assert len(history) == 100 and (np.diff(history) > -1e-3).all(), "the likelihood must never fall"
+    assert len(history) == 100 and (np.diff(history) > -1e-3).all(), "unexpected large drop on this particular data set"
 
 
 @pytest.mark.parametrize("floor", [0.0, 0.5])
@@ -420,3 +420,23 @@ def test_challenge_twelve_questions(seed):
     assert time.perf_counter() - start < 30 and np.shape(labels) == (2400,)
     right = (np.asarray(labels) == truth).mean()
     assert right > 0.97, f"{right:.1%} correct with {len(asked)} questions"
+
+
+
+def test_ex2_zero_gain_and_integer_threshold() -> None:
+    from ex2_missing_split import best_split_missing
+
+    x = np.array([0, 0, 1, 1])[:, None]
+    assert best_split_missing(x, np.array([0, 1, 0, 1])) == (0., -1, 0., False)
+    x = np.array([[100], [110]], dtype=np.int8)
+    gain, feature, cut, _ = best_split_missing(x, np.arange(2.))
+    assert feature == 0 and gain == pytest.approx(.5) and 100 <= cut < 110
+
+
+
+def test_ex7_positive_floor_can_lower_likelihood() -> None:
+    from ex7_few_labels import fit_few_labels
+
+    x, labels = np.array([-2., 3., -1., 1.])[:, None], np.array([0, 1, -1, -1])
+    history = fit_few_labels(x, labels, 2, steps=8, floor=.001)[4]
+    np.testing.assert_allclose(history[6:8], [-7.0518271612, -7.0518273676], rtol=0, atol=1e-8)

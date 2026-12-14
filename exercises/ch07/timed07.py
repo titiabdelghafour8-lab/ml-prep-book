@@ -26,6 +26,6 @@ def fewest_batches(sizes: list[int], total: int) -> list[int] | None:
 def overtaken(finish: list[float]) -> list[int]:
     """30 minutes. Requests are listed in order of arrival, with the time at which each one finished.
 
-    For each request, count the later ones that finished strictly before it. Cost: O(N log N).
+    For each request, count the later ones that finished strictly before it. Cost: O(N log N). Explain the bound aloud. Count the shifts for ordered input if you insert into a list.
     """
     raise NotImplementedError

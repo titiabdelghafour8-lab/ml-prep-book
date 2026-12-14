@@ -22,7 +22,10 @@ class RunningMedian:
     def median(self) -> float:
         if len(self.low) > len(self.high):
             return -self.low[0]
-        return (self.high[0] - self.low[0]) / 2
+        a, b = -self.low[0], self.high[0]
+        if max(abs(a), abs(b)) > 8e307:
+            return a / 2 + b / 2
+        return (a + b) / 2
 
 
 def edit_distance(a: Sequence, b: Sequence) -> int:

@@ -4,10 +4,14 @@ from collections import Counter, deque
 
 def closest_pair(values: list[float], target: float) -> tuple[int, int]:
     i, j = 0, len(values) - 1
-    best = (i, j)
+    # A power of two leaves room for two terms and the target.
+    scale = 0.25 if max(abs(values[0]), abs(values[-1]), abs(target)) > 4e307 else 1
+    target *= scale
+    distance, best = float("inf"), (i, j)
     while i < j:
-        total = values[i] + values[j]
-        if abs(total - target) < abs(values[best[0]] + values[best[1]] - target):
+        total = scale * values[i] + scale * values[j]
+        if abs(total - target) < distance:
+            distance = abs(total - target)
             best = (i, j)
         if total < target:
             i += 1  # even the largest partner is too small for values[i]

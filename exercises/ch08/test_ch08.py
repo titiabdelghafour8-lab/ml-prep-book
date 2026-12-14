@@ -255,7 +255,7 @@ def test_ex5_test_labels_do_not_choose_the_threshold():
         part, p = np.asarray(first["part"]), np.asarray(first["p"])
         valid, test, t = part == 3, part == 4, first["threshold"]
         assert first["accuracy"] == pytest.approx(((p[test] >= t) == y[test]).mean())
-        best = max(((p[valid] >= u) == y[valid]).mean() for u in np.unique(p[valid]))
+        best = max(((p[valid] >= u) == y[valid]).mean() for u in np.append(np.unique(p[valid]), np.inf))
         # an independent choice on the validation rows must give the same score there
         assert ((p[valid] >= t) == y[valid]).mean() == pytest.approx(best), "this threshold is not the best one on part 3"
         moved |= t != 0.5
@@ -407,3 +407,107 @@ def test_challenge_promise(kind):
         promised.append(float(challenge08.promise(neighbours, x, y, user, day, x_new, user_new, day_new)))
     gap = np.mean(promised) - np.mean(real)
     assert abs(gap) < 0.05, f"{kind}: you promise {np.mean(promised):.1%} on average, and the model reaches {np.mean(real):.1%}"
+
+
+
+def test_ex2_small_and_large_class_weights() -> None:
+    from ex2_auc_groups import weighted_auc
+
+    for scale in (1e-200, 1e200):
+        assert weighted_auc(np.arange(2), np.arange(2), np.full(2, scale)) == pytest.approx(1)
+
+
+def test_ex2_percentile_tails() -> None:
+    from ex2_auc_groups import auc_interval
+
+    # Each group has both classes. Only drawing the reversed group three
+    # times gives area zero (1/27, between the 2.5% and 5% quantiles).
+    group = np.repeat([0, 1, 2], 2)
+    score, y = np.array([1, 0, 0, 1, 0, 1]), np.tile([0, 1], 3)
+    for values in (score, -score):
+        _, lo, hi = auc_interval(values, y, group, rounds=10000, seed=41)
+        assert (lo, hi) == pytest.approx((0, 1))
+
+
+def test_ex3_signed_groups_and_wide_fold_ids() -> None:
+    from ex3_splitter import balanced_group_folds
+
+    for n in (2, 129):
+        ids = np.arange(n) if n > 2 else np.array([-1, 1])
+        result = np.asarray(balanced_group_folds(np.zeros(n, dtype=np.uint64), ids, n))
+        assert set(result.tolist()) == set(range(n))
+
+
+def test_ex4_fractional_costs_and_distinct_scores() -> None:
+    from ex4_ask_a_human import cheapest_band
+
+    for p, y, costs, expected in [
+        ([.5, .5], [1, 0], (1, .5, 2), .25),
+        ([.50000001, .50000002], [0, 1], (1, 1, 3), 0),
+        ([.1, .9], [1, 0], (1e-9, 1e-9, 2e-10), 2e-10),
+    ]:
+        scores, truth = np.array(p), np.array(y)
+        lo, hi, cost = cheapest_band(scores, truth, *costs)
+        assert lo <= hi and cost == pytest.approx(expected, abs=1e-18)
+        assert band_cost(scores, truth, lo, hi, *costs) == pytest.approx(expected, abs=1e-18)
+
+
+def test_ex5_isolation_and_tied_winners() -> None:
+    from ex5_broken_report import evaluate
+
+    for seed in range(12):
+        x, topic, text, y = graded_answers(seed)
+        report = evaluate(x, topic, text, y, seed)
+        part = np.asarray(report["part"])
+        train, test = part < 3, part == 4
+        altered = x.copy()
+        altered[test, 0] += 10000
+        fitted = evaluate(altered, topic, text, y, seed)
+        np.testing.assert_allclose(np.asarray(fitted["p"])[train], np.asarray(report["p"])[train])
+        flipped = evaluate(x, topic, text, np.where(test, 1 - y, y), seed)
+        assert flipped["threshold"] == report["threshold"], "test labels broke a validation tie"
+
+
+def test_ex5_all_negative_validation() -> None:
+    from ex5_broken_report import evaluate
+
+    text = np.arange(10)
+    topic = np.zeros(10, int)
+    x = text[:, None]
+    y = text % 2
+    part = np.asarray(evaluate(x, topic, text, y)["part"])
+    y[part == 3] = 0
+    result = evaluate(x, topic, text, y)
+    np.testing.assert_array_equal(result["part"], part)
+    assert np.all(np.asarray(result["p"])[part == 3] < result["threshold"])
+
+
+def test_ex6_first_tie_and_slow_em() -> None:
+    from ex6_no_labels import forecast, new_shares
+
+    _, precision, _ = forecast(np.array([[.5, .5]]))
+    np.testing.assert_allclose(precision, [.5, np.nan])
+    p = np.array([[.5001, .4999]])
+    share, q = new_shares(p, np.array([.5, .5]))
+    for value, steps in ((share[0], 500), (q[0, 0], 501)):
+        assert value == pytest.approx(1 / (1 + (.4999 / .5001)**steps))
+
+
+def test_challenge_same_day() -> None:
+    from challenge08 import promise
+
+    def always_one(x: np.ndarray, y: np.ndarray, new: np.ndarray) -> np.ndarray:
+        assert len(y) > 0
+        return np.ones(len(new), int)
+
+    x, y = np.arange(20.).reshape(10, 2), np.ones(10, int)
+    users, days = np.arange(10), np.zeros(10, int)
+    assert promise(always_one, x, y, users, days, x, users, days) == 1
+
+
+def test_ex5_requires_enough_texts() -> None:
+    from ex5_broken_report import evaluate
+
+    ids = np.arange(4)
+    with pytest.raises(ValueError):
+        evaluate(ids[:, None], ids * 0, ids, np.array([1, 0, 0, 1]))

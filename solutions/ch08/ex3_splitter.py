@@ -9,7 +9,8 @@ import numpy as np
 
 def balanced_group_folds(y: np.ndarray, group: np.ndarray, folds: int) -> np.ndarray:
     names, member = np.unique(group, return_inverse=True)
-    classes = int(y.max()) + 1
+    labels, y = np.unique(y, return_inverse=True)
+    classes = len(labels)
     counts = np.bincount(member * classes + y, minlength=len(names) * classes).reshape(len(names), classes)
     share = counts / np.maximum(counts.sum(axis=0), 1)  # part of each class that a group holds
     filled, rows, place = np.zeros((folds, classes)), np.zeros(folds), np.zeros(len(names), dtype=int)

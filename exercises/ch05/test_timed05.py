@@ -17,6 +17,12 @@ def test_timed_top_words():
 def test_timed_running_median():
     from timed05 import RunningMedian
 
+    for v in (1e308, -1e308, 5e-324):
+        pair = RunningMedian()
+        pair.add(v)
+        pair.add(v)
+        assert pair.median() == v
+
     rng, m, seen = random.Random(0), RunningMedian(), []
     for _ in range(500):
         v = rng.randint(-50, 50) / 4

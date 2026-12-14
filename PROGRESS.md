@@ -46,6 +46,10 @@ Part 1 test: first try __ / 15 on ____, second try __ / 15 on ____
 | 40 | | | | __ / 3 | | |
 | 41 | | | | __ / 3 | | |
 
+Part 2 test (Section 5.17): first try __ / 9 on ____, second try __ / 9 on ____
+
+Part 3 readiness (Section 8.16): __ / 4 on ____. Retry and evidence ____
+
 ## Projects
 Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").
 

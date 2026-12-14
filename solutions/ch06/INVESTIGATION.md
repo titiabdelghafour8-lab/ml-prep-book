@@ -4,7 +4,7 @@
 steep part. So the team's story fits the calendar.
 
 **Why their test proves nothing.** At 36 rows, removing the 4 rows of site B lowers the error from 300 to 32. It looks like proof. But
-removing 4 *random* rows does the same: the median over 200 draws is 33. And at 40 rows, removing the 6 rows of site B makes the error
+removing 4 *random* rows does the same: the median over 200 draws is 34.5. And at 40 rows, removing the 6 rows of site B makes the error
 *worse*, 146 instead of 67. What matters is how many rows remain, not where they come from.
 
 **The control that separates the two causes.** Keep the number of rows and change the site.
@@ -13,10 +13,12 @@ removing 4 *random* rows does the same: the median over 200 draws is 33. And at 
 |---|---|---|---|---|---|
 | The first rows of site A | 9.6 | 32 | 475 | 9.3 | 7.5 |
 | The first rows of site B | 26 | 189 | 16,527 | 38 | 19 |
-| Random rows, median of 200 draws | 31 | 62 | 720 | 52 | 9.0 |
+| Random rows, median of 200 draws | 31.4 | 57.2 | 508.8 | 52.4 | 9.2 |
 
 Each site alone has the same peak at the same place. One draw is very noisy near the peak, so use medians over many orders, and do not compare
-the heights of the first two lines. In a fit on all 400 rows, the mean squared residual is 2.0 for site A and 2.4 for site B. Site B is innocent.
+the heights of the first two lines. In a fit on all 400 rows, the mean squared residual is 2.0 for site A and 2.4 for site B. These controls give little support to the claim that site B caused the peak.
+
+Run `python tools/replay_part2.py 6`. Train on seed 13 and evaluate on 5,000 rows from seed 99. With default_rng(0), keep 32 of the first 36 without replacement 200 times, then take the five prefixes of each of 200 permutations of all 400 rows. Compare medians within 0.1.
 
 **The cause.** This is the peak of Section 6.3, seen from the other side: the features are fixed, and N passes their number. More proof:
 - *Targets without noise.* Fit on all 400 rows, and use the predictions of that model as new targets. The peak is gone: the error is 0.2 at

@@ -38,7 +38,7 @@ Better statistics would not have found this. An interval describes the luck of t
 
 ## 8.2 What a test set promises
 
-Draw test rows in the same way as the rows of the real use, and let them play no part in any choice. Then the score is right on average, and the interval of Section 3.6 says how far off it may be. Both conditions matter. The second one wears out.
+Draw test rows in the same way as the rows of the real use, and let them play no part in any choice. For a fixed model the mean of per-row scores, such as accuracy, is then right on average. Use Section 3.6 for independent binary outcomes. Shared sources require grouped uncertainty. Ratios such as $F_1$ can be biased on small tests. Both conditions matter. The second one wears out.
 
 ### What a reuse costs
 
@@ -73,7 +73,7 @@ Does it happen in practice? Less than this suggests. A new test set for ImageNet
 
 ### Split the way you will use it
 
-A random split answers one question: how good is the model on new rows *from the same users, in the same weeks*? That is often not your question.
+A random row split estimates performance on rows from the sampled mix. Check which users and weeks actually overlap. If each user appears once, even a random split holds out whole users. That is often not your question.
 
 ![Gray: training. Red: test. Each split answers a different question.](figures/ch08-splits){width=96%}
 
@@ -150,11 +150,11 @@ for name, world in LEAKS.items():
 
 - **Target.** A column is filled in *after* the outcome: the calls to a customer, made because there was a problem. In real use it is still 0, and the model is at the level of a coin. *Ask for each column: what was its value at the moment of the decision?*
 - **Preparation.** Each city is replaced by its share of ones, counted on all rows. Cities have no effect here, but with few rows per city, the share contains a good part of the test label. *What learns from data belongs inside the fold* (Section 6.6). Counting on the training rows repairs the score, not the model. Each training row then finds its own label in the column, so the model trusts it too much. Without the column, the accuracy is 69%, as in the first line. Compute such shares from *other* training rows.
-- **Duplicates.** A row was collected twice, and one copy is on each side. The forest remembers the label, with its noise. *Remove copies before the split, near copies too.* Here no model can be right more than about 73% of the time, so a score above that is itself a proof.
+- **Duplicates.** A row was collected twice, and one copy is on each side. The forest remembers the label, with its noise. *Remove copies before the split, near copies too.* Here the best possible accuracy on independent fresh rows is about 73% in expectation. On 100 such rows even an honest rule with accuracy 0.725 has about a 42% chance of scoring at least 74. Treat a surprising score as a reason to investigate.
 - **Groups.** Ten questions per text. The model recognizes the text and recalls whether its questions were hard. On a new text this helps nobody. *Split by text.*
 - **Time.** The rule turns slowly. A random split puts next week's rows in the training set. *Test on the last weeks.* Here the honest score is a little too low, since the final model also trains on the most recent weeks.
 
-The other small gaps between the last two columns are noise: each honest test has about 100 rows.
+The short tests add sampling noise. Some fits also change. The grouped test trains on 300 rows and the final fit on 400. In preparation the fresh predictions use a city table built from all 400 rows, even though the weights use 300. To isolate test noise, freeze both the mapping and the weights.
 
 ### The same leaks in language models
 
@@ -206,7 +206,7 @@ Lower the threshold past one example at a time. Each positive raises the recall 
 
 $$\text{AUC} = \frac{1}{N_-}\sum_{\text{negatives } j} \frac{\text{number of positives above } j}{N_+} .$$
 
-This counts the pairs in the right order. In the example, the four negatives have 1, 2, 3 and 3 positives above them. So the area is $\frac{9}{12} = 0.75$, and in general
+This counts the pairs in the right order. In the example, the four negatives have 1, 2, 3 and 3 positives above them. So the area is $\frac{9}{12} = 0.75$, and with no ties
 
 $$\boxed{\text{AUC} = P(\text{score of a random positive} > \text{score of a random negative})}$$
 
@@ -240,7 +240,7 @@ The same rule applies to a benchmark. If a wrong answer costs no more than silen
 
 ### Imbalanced classes: do not resample by reflex
 
-With 3% positives, a common reflex is to copy the positives until both classes have the same size. Copying them $k$ times multiplies the odds by $k$ (Exercise 6.8 does this by dropping negatives). So a threshold of 0.5 on balanced data means odds of $1/k$ on the real data. That is the right decision only if a miss costs $k$ times as much as a false alarm. You let the row counts choose the costs.
+With 3% positives, a common reflex is to copy the positives until both classes have the same size. Copying them $k$ times multiplies the odds by $k$ (Exercise 6.8 does this by dropping negatives). So a threshold of 0.5 on balanced data means odds of $1/k$ on the real data. This cutoff matches the cost-based cutoff exactly when a miss costs $k$ times as much as a false alarm. Different cutoffs can still give identical decisions if no score falls between them. You let the row counts choose the costs.
 
 ```{.python .run}
 from logit import fit_logistic
@@ -300,7 +300,7 @@ For several classes, people often bin the *largest* probability, and compare it 
 
 $$0.8\,\sqrt{\frac{B\, p(1-p)}{N}} .$$
 
-With 500 rows, 10 bins and $p = 0.8$, this is 0.045. Simulate this floor for your own test before you call a model badly calibrated.
+Here $p(1-p)$ represents a typical variance in a populated bin. With 500 rows and ten equally populated bins, using 0.16 as that variance gives 0.045. A model always saying 0.8 fills only one bin. Its expected gap is about 0.014. More generally, for independent outcomes with a common probability $p_b$ inside each bin, add the approximate contributions $0.8\sqrt{n_b p_b(1-p_b)}/N$ over populated bins. Simulate your own test before calling the model badly calibrated.
 
 *Wide bins hide errors.* Half of a bin says 0.81 and is right 91% of the time. The other half says 0.89 and is right 79% of the time. Both averages are 0.85, and the bin reports no gap.
 
@@ -376,7 +376,7 @@ For each cause, compute the **ceiling**: what would the score be if this cause v
 
 A week of work on the last line cannot bring more than 1.5 points.
 
-Look also for questions that decide nothing. Three of the five types were at or near 40 right out of 40 for *both* models, so they cannot show which one is better. Replace them with harder ones. And read ten answers marked *right*: a scorer fails in both directions.
+Three of the five types were at or near 40 right out of 40 for both models. Keep the original mix for the main score. Dropping these types would turn a 6-point difference into 13 out of 80, or 16.25 points. Report a harder diagnostic set separately. And read ten answers marked *right*: a scorer fails in both directions.
 
 ### Many slices
 
@@ -410,7 +410,7 @@ for only_a, only_b in ((0, 12), (6, 18)):  # questions that only one model answe
     print(f"B - A, if they disagree on {only_a + only_b}: {low:+.1%} to {high:+.1%}")
 ```
 
-Zero is outside in both cases. If you save the result of each question, you do not need this detour.
+These intervals assume independent question pairs. Zero is outside both. The type counts tighten the minimum number of disagreements to 14 by summing the absolute differences within types. If you save the result of each question, you do not need this detour.
 
 RULE is written *before* the run, and says which result would change your mind. LOOKS counts the reuse. NOT SHOWN protects the reader from you.
 
@@ -418,7 +418,7 @@ The scores below are real. The lines marked * are invented to show the form. Cop
 
 ```text
 QUESTION     Which local model answers questions about price tables better?
-RULE *       Switch to B if it is better, and at least 3 points is likely.
+RULE *       Switch if the lower 95% paired bound exceeds +3 points.
 SYSTEMS      A = ministral-3:8b, B = qwen3.5:9b
 DATA         200 generated questions, 5 types of 40, at most 5 per product
 LOOKS *      1. No prompt and no model was chosen with these questions.
@@ -427,13 +427,13 @@ SCORER       Reads the final line, allows 0.1 for rounding. Version 1 marked
 CHECKED *    All 24 wrong answers, and 10 right ones per model.
 BASELINE *   Always the most common answer of each type: 24%
 RESULT       A 91.0% (86.2 to 94.2)    B 97.0% (93.6 to 98.6)
-             B - A = +6 points (+1.3 to +10.7 in the worst case)
+             B - A = +6 points (+1.3 to +10.7 with 24 discordant pairs)
 BY TYPE      A: lookup 40, change 40, compare 37, count 25, missing 40
              B: lookup 40, change 39, compare 39, count 36, missing 40
 MISTAKES     19 of 24 count too few cities. Fixing that in B gives +2 points.
 NOT SHOWN    Other languages, longer tables, real users. Questions about one
              product are not independent, so the intervals may be too narrow.
-DECISION *   B, for now. Next: 200 harder questions, before any new prompt.
+DECISION *   Keep A. Recheck on fresh products with a grouped interval.
 ```
 
 ## 8.9 Mistakes you will make
@@ -442,7 +442,7 @@ DECISION *   B, for now. Next: 200 harder questions, before any new prompt.
 |:----------------------------------------------|:--------------------------------------------------|
 | Excellent in the test, poor in real use | a leak, or another mix of rows. Split by group and by time |
 | The score of the final model is lower than in tuning | the best of many. Nest, or use fresh rows |
-| 99% accuracy on a rare class | the base rate. Show precision and recall |
+| 99% overall accuracy with a rare class | the base rate. Show precision and recall |
 | Everything is predicted "no" | threshold 0.5 with rare positives. Use the costs |
 | Probabilities far above the real rate | classes were balanced for training |
 | ECE grows when you add bins | too few rows per bin. Compute the floor of a perfect model |
@@ -455,7 +455,7 @@ DECISION *   B, for now. Next: 200 harder questions, before any new prompt.
 - **Keep a set that nobody opens** until a decision that costs money. Once used, it is validation data.
 - **Version the scorer too.** Two scores from two scorers cannot be compared.
 - **Labels arrive late.** Until they do, watch the inputs, the share of each answer, and the mean confidence (Exercise 8.6).
-- **Test the evaluation itself.** Shuffle the labels, and the score must collapse. Give it the true answers, and it must reach 100%.
+- **Test the evaluation itself.** Compare shuffled labels with the chance baseline for the metric. An always-negative rule still gets 99% accuracy at 1% prevalence. Feed in the truth and check the ideal score, such as zero log loss.
 
 ## 8.11 Exercises
 
@@ -470,13 +470,13 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 
 | | Exercise | Level |
 |:-----|:---------------------------------------------------------------------|:-----------------|
-| 8.1 | **On paper.** (a) Model A has a false positive rate of 0.1 and a recall of 0.6, model B has 0.3 and 0.8. One row in 10 is positive, and a miss costs 5 times a false alarm. Which is cheaper? At which cost ratio are they equal? Show that you can reach every point on the segment between them. (b) In English, the positives all score 0.9 and the negatives 0.6. In French, 0.4 and 0.1. All four groups have the same size. Compute the AUC in each language and over both. Which one do you report? (c) Your probabilities are calibrated. Show that the threshold with the best expected $F_1$ is half of that $F_1$. (Write $F_1$ as $2\,TP$ divided by the number of "yes" answers plus the number of positives, all as expected counts.) | core |
+| 8.1 | **On paper.** (a) Model A has a false positive rate of 0.1 and a recall of 0.6, model B has 0.3 and 0.8. One row in 10 is positive, and a miss costs 5 times a false alarm. Which is cheaper? At which cost ratio are they equal? Show that you can reach every point on the segment between them. (b) In English, the positives all score 0.9 and the negatives 0.6. In French, 0.4 and 0.1. All four groups have the same size. Compute the AUC in each language and over both. Which one do you report? (c) Your probabilities are calibrated. For the ratio of expected counts, show that half the best $F_1$ is one optimal cutoff. Contrast it with the expectation of the realized ratio on two independent rows with probabilities 1 and 0.45. (Write $F_1$ as $2\,TP$ divided by the number of "yes" answers plus the number of positives, all as expected counts.) | core |
 | 8.2 | Compute the AUC with weights and ties, and its interval when rows come in groups. | core |
 | 8.3 | Write a splitter that keeps groups whole *and* every class balanced. | core |
 | 8.4 | Find the cheapest rule with three answers: no, ask a person, yes. | core |
 | 8.5 | **Repair a broken evaluation.** It runs, its score looks good, and it has three leaks. | core |
 | 8.6 | Estimate accuracy, precision and recall on new data without labels, when the mix of classes has changed. | core |
-| 8.7 | Combine 300 human labels with thousands from a cheap judge, into one honest interval. | optional, hard |
+| 8.7 | Combine 300 human labels with thousands from a cheap judge, into one approximate 95% interval. | optional, hard |
 | 8.8 | **On paper.** (a) A right answer earns 1, "I don't know" earns 0, and a wrong answer earns $-w$. Which $w$ makes a model answer only when it is more than 75% sure? A judge reports a probability $p$ and is rewarded with $-\lvert y - p\rvert$. What will it learn to say? (b) Name the problem, and the control that would prove it: (1) a model of unpaid loans uses the number of reminder letters, (2) benchmark questions were reworded and published before the model was trained, (3) a prompt was improved 30 times on 200 questions, (4) a PCA was fitted on all rows before the split, (5) the prompt contains the most similar solved question from a store, and the store contains the test questions. (c) A router sends 100 easy and 900 hard questions to model A, which gets 95% and 60%. Model B receives 900 easy and 100 hard ones, and gets 90% and 50%. Compare the totals. Which model is better, and how would you show it? | core |
 
 ### Open investigation: the router that aged
@@ -495,7 +495,7 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 
 1. What exactly does a test set promise, and what does it not?
 2. A colleague shows you 94% on a new benchmark. Which five questions do you ask?
-3. Prove that the AUC is the probability that a positive is ranked above a negative.
+3. Derive AUC as the probability of a positive beating a negative plus half the tie probability.
 4. The AUC is 0.95 and the users complain about false alarms. How can both be true?
 5. Somebody wants to balance the classes before training. What do you answer, and when are they right?
 6. Give a model that is perfectly calibrated and useless. What do you report instead of the ECE?
@@ -554,3 +554,34 @@ Do these a few days after the section, timed and without AI. The study plan [Cra
 - File: `exercises/ch08/challenge08.py`
 - Pass mark: `pytest exercises/ch08 -k challenge` is green.
 - Say out loud: which difference between training and real use your test copies, and which one it would miss.
+
+## 8.15 From a score to a release
+
+::: {#milestone-m2 .milestone title="Milestone M2: ship Project A"}
+**Ready when** you can defend the comparison in A2, have completed Workshop 2 and have tested the A3 change on untouched questions. Only A1 is available so far. Until the remaining briefs are released, keep the evaluation data and raw answers, and leave M2 open.
+
+1. Freeze the question mix, decision rule, scorer and system versions. Keep hard diagnostic questions separate.
+2. Ask someone to run the container and the integration test from a clean checkout using the README. Fix any step that needed your help.
+3. Publish your own tool and a short post. Give the baseline, paired change, interval, sampling unit and a failure. Explain why you would ship the change or keep the baseline.
+
+**Keep** the release link, run log, review and response, and a record of AI help. A higher score after repeated tuning on the test set does not count. If the comparison fails, repeat Exercise 8.5. If setup fails, repeat Workshop 2.
+:::
+
+## 8.16 Before Part 3 {#before-part-3}
+
+Repeat the nine questions in Section 5.17 without notes. If you lost time, use this shorter route to prepare for the checks. Return to deferred core work. A short route does not complete a chapter.
+
+| Chapter | Review | Solve | Demonstrate |
+|:---|:---|:---|:---|
+| 6 | 6.2, 6.4, 6.6, 6.7 | 6.1, 6.6 | Tune without leaking a validation row. |
+| 7 | 7.2 to 7.4, 7.6, 7.9 | 7.2, 7.4 | Explain a tree split and repair a booster. |
+| 8 | 8.2 to 8.6, 8.8 | 8.1, 8.5 | Investigate the router and defend the split. |
+
+**Readiness check.** Take 30 minutes without AI or notes. A price file contains city, product, observation month, publication date and index value. You make forecasts on the last day of each month.
+
+1. Define one observation and a key. Explain how to treat two publications of the same observation. Show which value is available if the January figure arrives in March and is revised in May.
+2. Draw a split with an untouched final period. Keep whole forecast dates together. Show where imputers, scales and penalties are learned.
+3. Describe a last-available-value baseline, a ridge fit and a tree fit. Give one reason each could win. State a common horizon, unit of error and aggregation rule.
+4. Propose a test that would fail if a future revision changed an earlier forecast. Explain why row-wise resampling could understate uncertainty.
+
+Pass when you can defend all four choices. For 1 or 4 repeat the leakage checks of Sections 8.2 and 8.3. For 2 redo Exercise 6.6. For 3 compare Sections 6.4 and 7.4. Retry with a different release calendar. You need no SQL yet. Part 3 teaches how to enforce these choices. The unseen damaged-file test comes later, after Chapter 11 and Project D.

@@ -11,9 +11,12 @@ import numpy as np
 
 class OnlineRidge:
     def __init__(self, dim: int, lam: float) -> None:
+        self.lam = lam
         self.p, self.b = np.eye(dim) / lam, np.zeros(dim)
 
     def _update(self, x: np.ndarray, y: float, sign: float) -> None:
+        if x @ x > 1e6 * self.lam:
+            raise ValueError("scale rows before inverse updates")
         q = self.p @ x
         self.p -= sign * np.outer(q, q) / (1 + sign * (x @ q))
         self.b += sign * y * x

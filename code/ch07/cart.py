@@ -23,8 +23,8 @@ def best_split(
     i, j = np.unravel_index(score.argmax(), score.shape)
     gain = score[i, j] - (total @ total) / n
     low, high = ranked[i, j], ranked[i + 1, j]
-    middle = (low + high) / 2
-    threshold = middle if middle < high else low  # rounding can give high
+    middle = float(low) / 2 + float(high) / 2
+    threshold = middle if low <= middle < high else low  # rounding can give high
     return float(gain), int(j), float(threshold)
 # [/snip]
 

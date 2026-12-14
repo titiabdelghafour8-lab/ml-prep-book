@@ -17,7 +17,12 @@ def auc_of_ranks(rank: np.ndarray, levels: int, y: np.ndarray, weight: np.ndarra
 
 def weighted_auc(score: np.ndarray, y: np.ndarray, weight: np.ndarray) -> float:
     values, rank = np.unique(score, return_inverse=True)
-    return auc_of_ranks(rank, len(values), y, weight)
+    # Changing units within either class leaves its sampling probabilities unchanged.
+    scaled = np.asarray(weight, dtype=float).copy()
+    for label in (0, 1):
+        mask = y == label
+        scaled[mask] /= scaled[mask].max()
+    return auc_of_ranks(rank, len(values), y, scaled)
 
 
 def auc_interval(score: np.ndarray, y: np.ndarray, group: np.ndarray, rounds: int = 1000,

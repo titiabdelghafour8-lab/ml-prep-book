@@ -121,7 +121,7 @@ def read_chapter(source: Path) -> dict:
         chapter["answers"] = note(f"solutions/ch{nn}/ANSWERS.md", f"answers-{nn}", f"Answers {number}")
         chapter["grid"] = note(f"solutions/ch{nn}/INVESTIGATION.md", f"investigation-{nn}", f"Investigation {number}")
         chapter["code"], chapter["solved"] = vscode(folder), vscode(solved)
-    box = re.search(r"Milestone (M\d+): ([^<]+)<", page)
+    box = re.search(r"<strong>Milestone (M\d+): ([^<]+)</strong>", page)
     chapter["milestone"] = plain(box.group(2)) if box else ""
     return chapter
 
@@ -177,7 +177,13 @@ def chapter_html(c: dict) -> str:
                  + step(f"c{n}-ch", "challenge", f'<a class="go" href="{where}">Stream challenge</a>, three days later: '
                         f'{e(goal[0].lower() + goal[1:])} <button data-copy="pytest exercises/ch{nn} -k challenge">'
                         "Copy test command</button>"))
+        if n == 5:
+            steps += step("c5-part2", "Part 2 test",
+                          f'<a class="go" href="{c["url"]}#part-2-test">Part 2 test, 60 minutes</a> '
+                          '<a class="side" href="dist/notes/skip-test-2.html">Answers</a>')
         if c["milestone"]:
+            if n == 8:
+                where = c["url"] + "#milestone-m2"
             steps += step(f"c{n}-m", "milestone", f'<b class="mile">Milestone:</b> <a class="go" href="{where}">{e(c["milestone"])}</a>')
         if n in PROJECTS:
             folder, stage, goal = PROJECTS[n]
@@ -197,6 +203,7 @@ def main() -> None:
     chapters = [read_chapter(p) for p in sorted((ROOT / "book").glob("[0-9]*.md"))
                 if (DIST / f"{p.stem}.html").exists()]
     note("solutions/part1/SKIP_TEST.md", "skip-test", "Part 1 test: answers")
+    note("solutions/part2/SKIP_TEST.md", "skip-test-2", "Part 2 test answers")
     note("ERRATA.md", "errata", "Errata")
     note("OUTLINE.md", "outline", "Outline")
     for folder, stage, _ in PROJECTS.values():

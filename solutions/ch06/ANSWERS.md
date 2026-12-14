@@ -1,14 +1,14 @@
 # Answers for chapter 6
 
 ## Exercise 6.1
-(a) Write a for the squared singular value, c for the true coefficient, v for the noise variance and t for lambda. The error is
+(a) Write a for a positive squared singular value, c for the true coefficient, v for the noise variance and t for lambda. The error is
 E(t) = (t^2 c^2 + v a) / (a + t)^2. Its derivative has the sign of 2 t c^2 (a + t) - 2 (t^2 c^2 + v a) = 2 a (t c^2 - v).
 So E falls until t = v / c^2 and rises after it: the best strength is the noise variance divided by the squared coefficient. It does not
 depend on a, that is, on how well the data determine this direction. Check with Section 6.2: c = 1, v = 1, a = 1 gives t = 1 and a factor
 of 1/2. It is also what MAP gives for a prior of variance c^2 (Section 3.4).
-If c = 0, there is nothing to learn in this direction, and a larger t is always better.
+If c = 0 and v > 0, the risk decreases toward zero as t grows. If both are zero every strength has zero risk. A direction with a = 0 carries no information and the positive-penalty estimate is always zero.
 
-(b) Let x be the column, a = |x|^2, and s = w1 + w2. The predictions depend only on s.
+(b) For a zero column either positive penalty would force both weights to zero. Let x be the nonzero column, a = |x|^2, and s = w1 + w2. The predictions depend only on s.
 Ridge: for a given s, w1^2 + w2^2 is smallest when w1 = w2 = s/2, where it is s^2/2. So there is one solution, with two equal weights. The
 penalty on s is only half as strong: s = x.y / (a + lambda/2).
 Lasso: |w1| + |w2| = |s| for every split in which the weights do not have opposite signs, and it is larger otherwise. So s = S(x.y, lambda) / a,

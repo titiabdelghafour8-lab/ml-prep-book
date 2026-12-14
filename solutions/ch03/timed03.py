@@ -1,10 +1,12 @@
 """Solutions to the timed problems of chapter 3."""
 import random
+from math import nextafter
 from collections.abc import Iterable
 
 
 def pick(cumulative: list[float], u: float) -> int:
-    target = u * cumulative[-1]
+    total = cumulative[-1]
+    target = min(u * total, nextafter(total, 0.0))  # rounding must not hit total
     low, high = 0, len(cumulative) - 1
     while low < high:  # find the first position with cumulative > target
         middle = (low + high) // 2

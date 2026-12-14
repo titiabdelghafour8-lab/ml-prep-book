@@ -43,6 +43,10 @@ def test_timed_finish_time():
 def test_timed_convert():
     from timed04 import convert
 
+    large = [("a", "b", 1e200), ("b", "c", 1e200), ("c", "d", 1e-200)]
+    assert convert(large, 1, "a", "d") == pytest.approx(1e200)
+    assert convert(large, 1e200, "d", "a") == pytest.approx(1)
+
     rates = [("km", "m", 1000.0), ("m", "cm", 100.0), ("hour", "s", 3600.0), ("mile", "km", 1.609344)]
     assert convert(rates, 2, "km", "cm") == pytest.approx(200_000)
     assert convert(rates, 100, "cm", "mile") == pytest.approx(1 / 1609.344)

@@ -27,6 +27,8 @@ def newton_tree(
     depth: int, lam: float,
 ) -> Node:
     """Leaf value -G / (H + lam), for lam > 0. Split where the loss falls most."""
+    if lam <= 0:
+        raise ValueError("the histogram can contain empty children")
     g_all, h_all = g.sum(), h.sum()
     node = Node(np.array([-g_all / (h_all + lam)]))
     if depth == 0:
@@ -65,6 +67,8 @@ def boost(
     x: np.ndarray, derivatives: Derivatives, rounds: int = 300, rate: float = 0.1,
     depth: int = 3, lam: float = 1.0,
 ) -> Boosted:
+    if lam <= 0:
+        raise ValueError("histogram boosting requires a positive leaf penalty")
     g, h = derivatives(np.zeros(len(x)))
     model = Boosted(start=float(-g.sum() / h.sum()), rate=rate, trees=[])
     f = np.full(len(x), model.start)

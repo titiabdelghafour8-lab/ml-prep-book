@@ -60,5 +60,5 @@ if __name__ == "__main__":
         rows = (day[~old] - 60) // 7 == week
         print(f"online, week {week + 1}:                  {right[rows].mean():.0%}   ({rows.sum()} questions)")
     best = max(max((side == y[old]).mean(), (side != y[old]).mean())
-               for column in x[old].T for cut in np.quantile(column, np.linspace(0, 1, 21)) for side in [column > cut])
+               for column in x[old].T for cut in np.unique(column) for side in [column > cut])
     print(f"the best single column, with the best threshold, on its own training rows: {best:.0%}")

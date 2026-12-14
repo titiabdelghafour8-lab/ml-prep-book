@@ -36,7 +36,7 @@ def brier_parts(p: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
 
 # [snip:temperature]
 def fit_temperature(scores: np.ndarray, label: np.ndarray) -> float:
-    """scores: (N, K) before softmax, label: (N,). Lowest log loss, 0.05 < T < 148."""
+    """Logits (N, K), labels (N,). Minimize log loss for exp(-3) < T < exp(5)."""
     rows = np.arange(len(label))
 
     def log_loss(log_t: float) -> float:

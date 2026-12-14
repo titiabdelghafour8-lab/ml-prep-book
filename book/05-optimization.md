@@ -275,7 +275,7 @@ It is the maximum, not only a flat point: the second derivative in each $p_i$ is
 
 **The curvature changes as you train.** Cohen et al. trained networks with full-batch gradient descent and measured $\lambda_{\max}$ along the way. It tends to rise until it hovers just above $2/\eta$, the limit of Section 5.2. There the loss goes up and down from step to step but still falls over long periods [[6]](#ref6). So a slightly noisy curve at a high learning rate is normal.
 
-**What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It aims to replace the update $USV^\top$ by $UV^\top$, so that all directions get equal strength. A few matrix products do this only roughly: the strengths end up near 1, not at 1 [[7]](#ref7). Exercise 5.7 builds its key step.
+**What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It aims to replace the update $USV^\top$ by $UV^\top$, so that all directions get equal strength. A few matrix products do this only roughly: the nonzero strengths can move towards 1, while zero stays zero [[7]](#ref7). Exercise 5.7 builds its key step.
 
 ### Learn the curvature as you go
 
@@ -421,3 +421,25 @@ Before Part 2, check that you can do these four things without notes:
 If one of them fails, redo that chapter's stream challenge before moving on. Everything that follows is built on these four.
 
 After Chapter 5 and A1, start A2 when its brief is available. Compare the two systems on paired questions. Check internship deadlines now and update your list monthly. See the milestones in `OUTLINE.md`.
+
+## 5.17 Before Part 2 {#part-2-test}
+
+Take 60 minutes without a computer, notes or AI. Give one point per complete answer. Compare with `solutions/part2/SKIP_TEST.md` only after finishing. With 3/3 for a chapter, try its stream challenge under the printed rules. If you pass, skip its text and still do the investigation. With 2/3, review the missed sections and do the exercises. Otherwise study the full chapter. Repeat after Chapter 8.
+
+**Chapter 6**
+
+1. At one input the true mean is 3 and the noise variance is 1. Fits predict 2 or 6 with equal probability, independently of fresh noise. Find squared bias, variance and expected squared test error.
+2. Two orthogonal columns have squared lengths 1 and 9. Least squares gives weights 4 and 2. With no intercept, minimize half the residual sum of squares plus half the squared weight norm. Find both weights and explain the difference in shrinkage.
+3. A team standardizes all rows, picks the ten features most correlated with the label and reports the best score over twenty penalties on five folds. Design an honest estimate of the performance of the whole selection procedure.
+
+**Chapter 7**
+
+4. In increasing feature order the targets are 0, 2, 8, 10. Compute the reduction in squared error for a split in the middle. Starting from their mean, what does one squared-loss boosting step predict at rate 0.5 with that split and no penalty?
+5. Each of 25 trees has prediction variance 4 at the same point. Distinct trees have pairwise correlation 0.25. Find the ensemble variance and its limit. Why can adding trees fail to cure overfitting?
+6. The four points are all combinations of first coordinate −10 or 10 and second coordinate −1 or 1. The label is the sign of the second coordinate. Find the leading principal direction and explain the best accuracy using only its projection.
+
+**Chapter 8**
+
+7. A score is a calibrated probability. A miss costs 9 and a false alarm costs 1. Derive the cutoff. For a batch of 1,000 with 10 positives, what accuracy does the always-negative rule get, and what does it cost?
+8. Positive scores are 0.9 and 0.4. Negative scores are 0.4 and 0.1. Compute AUC by pairs. If every negative is repeated ten times, what happens to AUC and precision at a cutoff of 0.4 inclusive?
+9. Customers ask about the same products in several months. You will predict next month for products never seen in training. Design a test, name a leakage check and say what to resample for an interval if products are independent within a month.

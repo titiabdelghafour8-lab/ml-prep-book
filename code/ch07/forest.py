@@ -35,7 +35,7 @@ def fit_forest(
 
 # [snip:oob]
 def out_of_bag(forest: Forest, x: np.ndarray) -> np.ndarray:
-    """Predict each training row with the trees that never saw it. Shape (N, K)."""
+    """Shape (N, K). Average unseen-tree votes. Rows without votes get NaN."""
     total = np.zeros((len(x), len(forest.trees[0].value)))
     for tree, bag in zip(forest.trees, forest.bags):
         total[bag == 0] += predict(tree, x[bag == 0])

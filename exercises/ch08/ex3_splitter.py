@@ -9,8 +9,9 @@ def balanced_group_folds(y: np.ndarray, group: np.ndarray, folds: int) -> np.nda
 
     All rows of a group go to the same fold. Within that rule, every fold should hold nearly N_k / folds rows of each class k,
     also for a rare class. (With few groups, a fold may stay empty.) The groups have very different sizes, and most groups
-    contain mostly one class. The best assignment is too expensive to find, so look for a good one: O(G (folds x K + log G))
-    for G groups.
+    contain mostly one class. The best assignment is too expensive to find, so look for a good one: allow O(N log N) to encode the rows,
+    then O(G log G + G F (K + log F)) for G groups, F folds and K observed classes. For F singleton groups
+    of the same class, assign one to each fold.
 
     The same input must always give the same folds. Do not change the inputs.
 

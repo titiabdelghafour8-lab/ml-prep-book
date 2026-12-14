@@ -5,7 +5,7 @@ Read one hint, then try again for at least ten minutes.
 ## 8.1 On paper
 1. (a) Write the cost per example as: share of positives x missed x cost, plus share of negatives x false alarms x cost. To reach a point between the two models, what can you do with a coin?
 2. (b) There are four kinds of pairs of a positive and a negative. Count them separately.
-3. (c) You have already said yes to some examples. Say yes to one more, with probability p. What happens to the top and to the bottom of 2 TP / (yes + positives)?
+3. (c) You have already said yes to some examples. Say yes to one more, with probability p. Use expected counts throughout. What happens to the top and to the bottom of 2 TP / (yes + positives)?
 
 ## 8.2 AUC with groups
 1. Replace each score by its position in the list of distinct scores. Then count the positive and the negative weight at each position.
@@ -25,7 +25,7 @@ Read one hint, then try again for at least ten minutes.
 ## 8.5 Broken report
 1. Change the labels of some test rows only, and run it again. Which outputs move? Which ones are allowed to?
 2. Count the texts that appear in more than one part.
-3. Two arguments of `best_threshold` come from one part, and one from another. Which of them decide the winner?
+3. Two arguments of `best_threshold` come from one part, and one from another. Which labels decide the winner, even for a tie? What limit rejects every row?
 
 ## 8.6 No labels
 1. Write Bayes' rule for P(class | x) under the old shares and under the new ones, and divide. Which unknown disappears?

@@ -1,5 +1,5 @@
 """The derivation of Section 7.8 does not change. For a labeled row, the class is not hidden, so its r is fixed and the bound is
-the exact ln p(x, label). The sum still never falls, as long as the floor is negligible.
+the exact ln p(x, label). Exact EM cannot lower this sum. Adding a positive floor changes the M step and can lower it.
 
 ln N(x; m, C) = -(D ln(2 pi) + ln det C + (x - m)^T C^-1 (x - m)) / 2. With C = L L^T (Cholesky), the last term is |L^-1 (x - m)|^2
 and ln det C is twice the sum of ln L_jj. No determinant and no inverse is ever computed, so nothing overflows."""

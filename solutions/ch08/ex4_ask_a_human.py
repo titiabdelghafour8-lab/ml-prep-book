@@ -13,6 +13,10 @@ def cheapest_band(p: np.ndarray, y: np.ndarray, false_alarm: float, miss: float,
     rows, ones = np.bincount(rank), np.bincount(rank, y)
     below = np.append(0, rows.cumsum())  # position i: rows with a smaller score than values[i]
     ones_below = np.append(0, ones.cumsum())
+    scale = max(false_alarm, miss)
+    false_alarm, miss = false_alarm / scale, miss / scale
+    # A human costing more than either possible error is never needed.
+    ask = min(ask, scale) / scale
     no = miss * ones_below
     zeros_below = below - ones_below
     yes = false_alarm * (zeros_below[-1] - zeros_below)
@@ -20,7 +24,11 @@ def cheapest_band(p: np.ndarray, y: np.ndarray, false_alarm: float, miss: float,
     best_left = np.minimum.accumulate(left)
     j = int((best_left + right).argmin())
     i = int(left[: j + 1].argmin())
-    if np.isclose(no[j] + yes[j], best_left[j] + right[j], rtol=1e-12):
-        i = j  # asking does not help: no band
+    cost = no[i] + yes[j] + ask * (below[j] - below[i])
+    single = int((no + yes).argmin())
+    direct = no[single] + yes[single]
+    if direct <= cost or np.isclose(direct, cost, rtol=1e-14, atol=0):
+        i = j = single
+        cost = direct
     limits = np.append(values, np.inf)
-    return float(limits[i]), float(limits[j]), float((left[i] + right[j]) / len(p))
+    return float(limits[i]), float(limits[j]), float(cost / len(p) * scale)

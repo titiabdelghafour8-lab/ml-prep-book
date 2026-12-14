@@ -9,7 +9,7 @@ from collections.abc import Iterable
 def pick(cumulative: list[float], u: float) -> int:
     """10 minutes. Choose category i with probability weight_i / total.
 
-    cumulative[i] is the sum of weights 0 to i, and 0 <= u < 1 is a uniform random number. A category of weight 0
+    cumulative[i] is the sum of weights 0 to i, and 0 <= u < 1 is a uniform random number. The total is finite and positive. Keep the draw below it even after rounding. A category of weight 0
     is never chosen. Write the binary search yourself. Cost: O(log N).
     """
     raise NotImplementedError

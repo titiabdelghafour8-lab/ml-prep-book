@@ -7,7 +7,7 @@ y_i by m - y_i changes the prediction by h (m - y_i):  m = pred_i + h (m - y_i).
 
 The intercept adds 1/N to h. The rest is the sum over directions of u_i^2 s^2 / (s^2 + lam), with x centered.
 
-When one row decides a direction almost alone, h is close to 1 and 1 - h loses its digits. Then refit without that row."""
+When one row decides a direction almost alone, h is close to 1 and 1 - h loses its digits. The task excludes this case. Outside this exercise refit the unstable row."""
 from collections.abc import Sequence
 
 import numpy as np
@@ -19,4 +19,6 @@ def leave_one_out(x: np.ndarray, y: np.ndarray, strengths: Sequence[float]) -> n
     centered = y - y.mean()
     residual = centered - (keep * (u.T @ centered)) @ u.T  # (L, N)
     h = 1 / len(x) + keep @ (u**2).T
+    if np.any(1 - h <= np.finfo(float).eps):
+        raise ArithmeticError("leverage too close to one for the residual formula")
     return residual / (1 - h)

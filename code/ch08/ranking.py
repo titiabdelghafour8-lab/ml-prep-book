@@ -26,9 +26,9 @@ def counts_by_threshold(
     score: np.ndarray, y: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """tp[i], fp[i]: the counts when the i highest DISTINCT scores are positive."""
-    order = np.argsort(-score, kind="stable")
+    order = np.argsort(score, kind="stable")[::-1]
     last = np.flatnonzero(np.append(np.diff(score[order]) != 0, True))  # ends of ties
-    tp = y[order].cumsum()[last]
+    tp = y[order].cumsum(dtype=np.intp)[last]
     return np.append(0, tp), np.append(0, last + 1 - tp)
 
 
@@ -55,7 +55,7 @@ def cheapest_threshold(
     p: np.ndarray, y: np.ndarray, false_alarm: float, miss: float
 ) -> tuple[float, float]:
     """Say yes when p >= threshold. Return a cheapest threshold and its cost per row."""
-    order = np.argsort(-p, kind="stable")
+    order = np.argsort(p, kind="stable")[::-1]
     tp, fp = counts_by_threshold(p, y)
     cost = fp * false_alarm + (tp[-1] - tp) * miss
     i = int(cost.argmin())

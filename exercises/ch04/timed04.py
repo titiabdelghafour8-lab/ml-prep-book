@@ -26,6 +26,7 @@ def convert(rates: list[tuple[str, str, float]], amount: float, source: str, tar
     """25 minutes. ("km", "m", 1000.0) means that 1 km is 1000 m, and it also works backwards.
 
     Convert the amount by combining rates. Return None if a unit is unknown or no path connects them. The rates are
-    consistent: every path gives the same answer. Cost: O(number of rates).
+    consistent and positive. The final amount fits in a float, but intermediate products can overflow.
+    Use math.frexp and math.ldexp to separate powers of two if needed. Cost: O(number of rates).
     """
     raise NotImplementedError

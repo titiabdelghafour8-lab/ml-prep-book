@@ -46,7 +46,7 @@ def gaussian_errors(n: int, d: int, rounds: int = 2000, seed: int = 0) -> tuple[
 
 def many_views(
     n: int, features: list[int], strengths: list[float], hidden: int = 5, sigma: float = 0.5,
-    rounds: int = 300, seed: int = 0,
+    rounds: int = 300, seed: int = 0, useful: int | None = None,
 ) -> np.ndarray:
     """Each feature is a random mixture of a few hidden numbers, plus its own noise of variance 1. The target
     is another mixture of the same hidden numbers. Return the errors on new data, shape
@@ -56,6 +56,8 @@ def many_views(
     for r in range(rounds):
         mix, direction = rng.normal(size=(hidden, widest)), rng.normal(size=hidden)
         direction /= np.linalg.norm(direction)
+        if useful is not None:
+            mix[:, useful:] = 0  # pure noise after the useful features
 
         def draw(rows: int) -> tuple[np.ndarray, np.ndarray]:
             z = rng.normal(size=(rows, hidden))

@@ -52,6 +52,6 @@ K - 1 components has the smallest error of all. So the cost of k-means is at lea
 6. **k-means.** The nearest center cannot be worse than the old one, and the mean is the best center of a group. So the cost never rises, and there are
    finitely many assignments. It stops, but often in a local minimum: four corners of a long rectangle, with both centers on one short side.
 7. **EM.** ln p(x) = bound + KL(r || true probabilities of the groups). The E step makes the KL 0, so the bound touches. The M step raises the bound. The
-   likelihood is never below the bound, so it is at least what it was.
+   likelihood is never below the bound, so it is at least what it was. Adding a floor to the fitted variance can instead reduce the bound.
 8. **PCA.** By Pythagoras, the squared length of a centered point is the kept part plus the error. The total does not depend on the direction, so
    keeping more is the same as losing less.

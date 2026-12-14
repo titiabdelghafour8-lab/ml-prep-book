@@ -153,21 +153,24 @@ Averaging does *not* change the bias: it is the bias of one tree. The random fea
 
 ### A free test set
 
-A bootstrap sample misses row $i$ with probability $(1 - \frac1N)^N \approx e^{-1} = 37\%$. So about a third of the trees never saw that row. Their average is an honest prediction for it. This is the **out-of-bag** error:
+A bootstrap sample misses row $i$ with probability $(1 - \frac1N)^N \approx e^{-1} = 37\%$. So about a third of the trees never saw that row. For independent rows, use only those trees to predict it. The average loss on covered rows is the **out-of-bag** error. With few trees a row may have no votes. Report coverage and leave the error undefined if no row is covered.
 
 {{snip code/ch07/forest.py#oob}}
 
 ```{.python .run}
 from forest import fit_forest, out_of_bag
 
-print("features   out-of-bag   new data")
+print("features   coverage   out-of-bag   new data")
 for tries in (10, 6, 3):
     forest = fit_forest(x, y[:, None], trees=100, tries=tries)
-    print(f"{tries:5} {mse(out_of_bag(forest, x)[:, 0], y):14.2f}"
-          f" {mse(forest(x_new)[:, 0], y_new):10.2f}")
+    oob = out_of_bag(forest, x)[:, 0]
+    seen = np.isfinite(oob)
+    error = mse(oob[seen], y[seen]) if seen.any() else np.nan
+    fresh = mse(forest(x_new)[:, 0], y_new)
+    print(f"{tries:5} {seen.mean():12.1%} {error:12.2f} {fresh:10.2f}")
 ```
 
-One tree had an error of 11.7. Each row uses only a third of the trees, so with few trees the estimate is too pessimistic. More trees do not make the squared error of a forest worse on average: the bias stays, and the variance falls to its floor. The next method is different.
+One tree had an error of 11.7. Each covered row uses a subset of the trees, so the estimate can be pessimistic for a small forest. More trees do not make the squared error of a forest worse on average: the bias stays, and the variance falls to its floor. The next method is different.
 
 ## 7.4 Gradient boosting
 
@@ -203,7 +206,7 @@ Boosting builds hundreds of small trees, and sorting each time is slow. So cut e
 
 {{snip code/ch07/boost.py#tree}}
 
-The rest is a loop, where `derivatives` returns $g$ and $h$. All predictions start at one constant: a single Newton step from 0. For the squared error that is the mean, so it is the best constant. For the log loss it is only a first approximation, and Exercise 7.3 asks you for the exact one.
+The histogram code requires a positive penalty because some candidate children are empty. The hand calculation at zero was for nonempty leaves. The rest is a loop, where `derivatives` returns $g$ and $h$. All predictions start at one constant: a single Newton step from 0. For the squared error that is the mean, so it is the best constant. For the log loss it is only a first approximation, and Exercise 7.3 asks you for the exact one.
 
 {{snip code/ch07/boost.py#boost}}
 
@@ -217,7 +220,16 @@ model = boost(x, squares(y), rounds=500, rate=0.1, depth=3)
 print(f"boosting: new data {mse(model(x_new), y_new):.2f}")
 ```
 
-The forest was at 5, and the linear model at 7.2. A forest starts with a low bias and removes variance. Boosting starts with a large bias and removes it step by step. On tables of 200 rows, its bias$^2$ fell from about 22 after 1 tree to 1.6 after 100, while its variance rose from 0.2 to 1.4.
+The forest was at 5, and the linear model at 7.2. A forest starts with a low bias and removes variance. Boosting starts with a large bias and removes it step by step. Reuse the 40 training tables and 300 probe points of Section 7.2, in the same run. Compare the squared bias and variance across fits, averaging over probe points.
+
+```{.python .run}
+for count in (1, 100):
+    pred = np.array([boost(a, squares(b), rounds=count)(probe) for a, b in tables])
+    bias2 = mse(pred.mean(axis=0), truth)
+    print(f"trees {count}, bias^2 {bias2:.2f}, variance {pred.var(axis=0).mean():.2f}")
+```
+
+The squared bias falls from 20.82 to 1.62 while variance rises from 0.17 to 1.29.
 
 ### Learning rate, number of trees, depth
 
@@ -384,7 +396,7 @@ for name, points in (("groups", blobs), ("no groups", even)):
     print(f"{name:9}", *(f"{c:5.2f}" for c in cost))
 ```
 
-The first steps look alike, and only the sharp stop after 9 comes from the groups. k-means returns $K$ groups even when there are none. So choose $K$ by the use: the error of the final task, or a budget of memory. If you want to claim that the groups *exist*, show that they come back on another sample, and that structureless data of the same shape does not give the same curve.
+The first steps look alike, and only the sharp stop after 9 comes from the groups. k-means returns $K$ centers even in structureless data. Some can be empty when centers coincide. So choose $K$ by the use: the error of the final task, or a budget of memory. If you want to claim that the groups *exist*, show that they come back on another sample, and that structureless data of the same shape does not give the same curve.
 
 ## 7.8 Mixtures and EM
 
@@ -417,7 +429,7 @@ KL is never negative (Section 3.5). So the left side, added up over $i$, is a *l
 
 For $\mu_k$, the derivative is $\sum_i r_{ik}(x_i - \mu_k)/\sigma_k^2 = 0$, which gives the weighted mean. For $v = \sigma_k^2$, it is $\sum_i r_{ik}\big(-\frac{1}{2v} + \frac{(x_i - \mu_k)^2}{2v^2}\big) = 0$, the weighted variance. The shares must add up to 1, so use a Lagrange multiplier (Section 5.9): $n_k / \pi_k$ is the same number for every $k$, and that number is $\sum_k n_k = N$.
 
-The bound goes up, and the log-likelihood is at least as large as the bound. So **the log-likelihood never falls**. If it falls in your code by more than rounding, there is a bug.
+The bound goes up, and the log-likelihood is at least as large as the bound. So **the log-likelihood never falls**. This assumes exact EM. A fall beyond rounding calls for checking the objective and the updates. Adding a covariance floor in Exercise 7.7 changes the M step.
 
 {{snip code/ch07/clusters.py#em}}
 
@@ -572,7 +584,7 @@ Answer each in under two minutes, without notes. Model answers are in `solutions
 4. A colleague says that a neural network can never beat boosted trees on a table. Answer with evidence and its limits.
 5. Your model ranks `customer_id` first. What do you run before you say anything?
 6. Show that k-means always stops. Does it find the best groups?
-7. Why does EM never lower the likelihood? Use the bound.
+7. Why does exact EM never lower the likelihood? Use the bound. What changes with a variance floor?
 8. Show that the direction of largest variance is also the one of smallest reconstruction error.
 
 ## 7.14 Practice and further reading

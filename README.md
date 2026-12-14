@@ -1,7 +1,7 @@
 # ML Preparation: Top Labs
 
 A self-contained, project-driven book for becoming a strong ML and software engineer.
-Status: **outline v0.7, eight parts. Chapters 0–8 written and independently reviewed. Technical follow-up is open. Chapters 9–41, both workshops and projects beyond A1 are planned.** **Open `index.html`**: it links everything and tracks your progress. After a fresh clone, create it with
+Status: **outline v0.7, eight parts. Chapters 0–8 written and independently reviewed. Part 2 includes an entry test in §5.17 and readiness checks in §8.16. M2 awaits Workshop 2 and A3. Chapters 9–41, both workshops and projects beyond A1 are planned.** **Open `index.html`**: it links everything and tracks your progress. After a fresh clone, create it with
 `python tools/build.py all`.
 See `STATUS.md` for availability and `OUTLINE.md`, `PROGRESS.md` (your log), `ERRATA.md` and `CHAPTER_GUIDE.md`.
 
@@ -20,6 +20,7 @@ python -m pytest tools/test_curriculum.py  # curriculum, workload and stage chec
 pytest code                           # the code shown in the book
 pytest exercises/ch04                 # your answers (they fail until you solve them)
 pytest exercises/ch04 --solutions     # the reference solutions
+python tools/replay_part2.py 8         # instructor replay after solving the investigation
 python tools/investigate.py 5           # start the open investigation of chapter 5
 python tools/build.py book/04-autograd.md
 ```

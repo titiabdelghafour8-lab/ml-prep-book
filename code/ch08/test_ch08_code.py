@@ -154,3 +154,17 @@ def test_leaks(name):
     assert leak > use + 0.05
     if name != "target":  # there, the honest model is a different one
         assert honest == pytest.approx(use, abs=0.12)  # four small tests of 100 rows
+
+
+
+def test_score_and_label_dtypes() -> None:
+    scores, y = np.arange(2, dtype=np.uint8), np.arange(2.)
+    assert roc(scores, y)[2] == average_precision(scores, y) == 1
+    assert cheapest_threshold(scores, y, 1, 1) == (1, 0)
+    assert cheapest_threshold(np.array([.1, .9]), y, 1, 1) == (.9, 0)
+
+
+def test_temperature_search_bounds() -> None:
+    scores = np.array([[0., 1.], [0., 1.]])
+    for label, log_t in [(0, 5), (1, -3)]:
+        assert np.log(fit_temperature(scores, np.full(2, label))) == pytest.approx(log_t, abs=1e-4)

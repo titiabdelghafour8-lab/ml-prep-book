@@ -10,7 +10,11 @@ In the code, the variance is computed as Var(h - w j)/n + w^2 Var(j)/M, which is
 estimated terms one by one is worse: each has its own error, they nearly cancel when r is large, and in our test that interval
 was right only 91% of the time.
 
-The weight comes from the same data, so the estimate is only unbiased when n is large. This is the idea behind
+The weight comes from the same data, so exact unbiasedness is no longer guaranteed. Under regularity conditions the
+weight converges to the best fixed weight. For a constant judge w=0 and the sample mean stays unbiased.
+The interval uses a normal approximation. With a constant judge and 100 Bernoulli(.001) human scores, all are zero
+with probability .999**100, about .905. The resulting interval [0,0] misses the mean. Flag a zero width and
+check the sampling model before reporting coverage. This is the idea behind
 prediction-powered inference."""
 import numpy as np
 

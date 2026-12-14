@@ -35,7 +35,7 @@ Read one hint, then try again for at least ten minutes.
 ## 7.7 Few labels
 1. First write the E step for one class: the log of a Gaussian density with a covariance matrix. Section 2.5 tells you when a matrix has a "square root". For this one, use np.linalg.cholesky: C = L L^T with L triangular. Then ln det C is twice the sum of the logs of the diagonal of L.
 2. Never compute a density. Add the logarithms, then use logsumexp over the classes.
-3. If the likelihood falls, check the order: new means first, then the covariance around the new means.
+3. A positive floor can reduce likelihood. For an unexpected drop, check the order: new means first, then the covariance around the new means.
 
 ## 7.8 On paper
 1. (a) Section 6.7 gives g and h. For the true minimum, which p makes the sum of p - y zero when all 10 examples share one score?

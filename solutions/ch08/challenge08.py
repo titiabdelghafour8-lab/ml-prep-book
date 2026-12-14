@@ -16,18 +16,24 @@ def promise(model: Model, x: np.ndarray, y: np.ndarray, user: np.ndarray, day: n
             x_new: np.ndarray, user_new: np.ndarray, day_new: np.ndarray) -> float:
     rng, folds = np.random.default_rng(0), 5
     new_users = np.isin(user_new, user).mean() < 0.5
-    later = day_new.min() >= day.max()
+    later = day_new.min() > day.max()
     if new_users:
         names, member = np.unique(user, return_inverse=True)
         fold = (rng.permutation(len(names)) % folds)[member]
     else:
         fold = rng.permutation(len(y)) % folds
-    start = day.max() - np.ptp(day_new) if later else day.min()
+    start = int(day.max()) - int(np.ptp(day_new)) if later else day.min()
+    if later and start <= day.min():
+        raise ValueError("too little history for this horizon")
     right = []
     for k in range(folds):
         if later and not new_users:
             train, test = day < start, (day >= start) & (fold == k)
         else:
             train, test = (fold != k) & ((day < start) | (not later)), (fold == k) & (day >= start)
+        if not test.any():
+            continue
+        if not train.any():
+            raise ValueError("no independent training rows for this split")
         right.append(model(x[train], y[train], x[test]) == y[test])
     return float(np.concatenate(right).mean())

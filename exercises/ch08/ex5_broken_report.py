@@ -19,7 +19,9 @@ def evaluate(x: np.ndarray, topic: np.ndarray, text: np.ndarray, y: np.ndarray, 
     """Can a small model tell which answers of a language model are right? Several questions are about the same text.
 
     x: (N, D), topic: (N,) integers from 0, text: (N,) any integers, y: (N,) with values 0 and 1. The report must hold for NEW
-    texts.
+    texts. Require at least five distinct texts. Raise ValueError for fewer. Assign whole texts independently
+    of x and y. Assume both classes occur in training. Use the validation scores and +inf as candidates.
+    Break ties deterministically without consulting test rows.
 
     Train on parts 0 to 2, choose the threshold on part 3, and report on part 4. Return the part of each row, the probability
     of each row, the threshold and the accuracy on part 4. The scaling, the topic shares and the weights come from the
@@ -33,6 +35,6 @@ def evaluate(x: np.ndarray, topic: np.ndarray, text: np.ndarray, y: np.ndarray, 
     z = (z - mean) / np.where(std > 0, std, 1.0)
     w, b = fit_logistic(z[train], y[train], lam=1.0)
     p = expit(z @ w + b)
-    threshold = best_threshold(p[test], y[test], np.unique(p[validation]))
+    threshold = best_threshold(p[test], y[test], np.append(np.unique(p[validation]), np.inf))
     return {"part": part, "p": p, "threshold": threshold,
             "accuracy": float(((p[test] >= threshold) == y[test]).mean())}

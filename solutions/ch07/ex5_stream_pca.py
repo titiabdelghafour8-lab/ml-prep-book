@@ -1,5 +1,5 @@
 """PCA needs the matrix S of sums of squares and products around the mean, or any matrix A with A^T A = S: the SVD of A then
-gives directions and variances. So replace all the rows seen so far by the k rows diag(s) V^T, which have the same S.
+gives directions and variances. So replace all the rows seen so far by the k rows diag(s) V^T, which preserve S only if its rank is at most k. Repeated truncation can lose most of the variance of a later direction.
 
 How do two groups combine? A group of n rows with mean a, measured around another point m, has S + n (a - m)(a - m)^T
 (the cross terms vanish, as in Section 6.2). For groups of n and b rows, m = (n a + b c) / (n + b), so a - m = b (a - c) / (n + b) and

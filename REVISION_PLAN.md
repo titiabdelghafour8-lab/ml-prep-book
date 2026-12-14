@@ -45,6 +45,23 @@ One before Project A stage 3 (configuration, logs, code review, Docker, CI).
 Project D ends with a 90-minute test without AI: repair a damaged monthly file (duplicate key, late observation, unseen category),
 rerun without duplicates, defend the decision. Then the student runs the system for at least three months.
 
+## Inference additions, approved by the user on 2026-12-14
+Chosen after comparing the plan with a public roadmap for inference engineers. No new chapter, nothing removed. Rough guess: 10 to 15 extra hours of study.
+The test for each topic: does it teach an idea that lasts, or only the name of a tool?
+
+| Where | Add | Label |
+|---|---|---|
+| Chapter 21, Inference | prefill and decode, paged attention, prefix caching, time to first token and tokens per second | E |
+| Chapter 21, Inference | the idea behind AWQ, GPTQ and EAGLE, briefly, without a full implementation | S section |
+| Chapter 32, Concurrency and profiling | the roofline model: is memory or compute the limit? | E |
+| Chapter 34, GPU performance | FlashAttention in depth, profiling with Nsight | S |
+| Chapter 35, Distributed training | parallelism for serving, and prefill and decode on separate machines (ideas only, one GPU cannot show it) | S section |
+| Chapter 37, Serving and cloud | one page on Kubernetes and Ray: what they do, and when you need them | E |
+| Project C | compare the student's server with one real engine (vLLM or llama.cpp) on the same GPU and workload, and explain the gap | E |
+
+Left out: CUTLASS, Dynamo, and a tour of every engine. Installing an engine needs the user's approval first. Check that vLLM runs on this
+Windows laptop before the brief of Project C names it. `OUTLINE.md` does not have these additions yet: add them when the revision resumes.
+
 ## Price data for Project D: suitable, with conditions
 Quick test on 2026-12-14, file `I_I4166_data.xlsx`: 2,744 series, January 2017 to August 2026, 116 months, no missing month or value.
 70% of monthly changes are exactly zero. Mean absolute error in index points, 266 food series, rolling origins:
