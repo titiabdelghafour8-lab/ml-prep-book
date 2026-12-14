@@ -21,7 +21,7 @@ def fits():
         ax.plot(grid, powers(grid, degree) @ w, color=BLUE, lw=1.6)
         ax.plot(t, y, "o", color=INK, ms=3.5)
         ax.set_title(f"degree {degree}", fontsize=9.5)
-        ax.set(xticks=[0, 1], yticks=[-1, 0, 1], ylim=(-2.4, 2.4))
+        ax.set(xticks=[0, 1], yticks=[-4, -2, 0, 2], ylim=(-4.7, 2.4))
     fig.tight_layout(w_pad=1)
     save(fig, "ch06-fits")
 

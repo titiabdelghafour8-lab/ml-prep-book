@@ -1,6 +1,7 @@
 import ast
 import inspect
 import time
+import tracemalloc
 
 import numpy as np
 import pytest
@@ -59,9 +60,11 @@ def test_ex2_missing_is_a_clue():
     x = np.array([[1.0], [np.nan], [2.0], [np.nan], [3.0]])
     gain, j, threshold, missing_left = best_split_missing(x, np.array([0.0, 5.0, 0.0, 5.0, 0.0]))
     assert gain == pytest.approx(30.0) and (j, threshold, bool(missing_left)) == (0, np.inf, False)
-    for x in (np.full((5, 1), np.nan), np.ones((5, 1))):
-        assert best_split_missing(x, np.arange(5.0))[:2] == (0.0, -1)
-    assert best_split_missing(np.arange(5.0)[:, None], np.arange(5.0), min_leaf=3)[:2] == (0.0, -1)
+    none, x = (0.0, -1, 0.0, False), np.arange(5.0)[:, None]
+    for empty in (np.full((5, 1), np.nan), np.ones((5, 1))):
+        assert best_split_missing(empty, np.arange(5.0)) == none
+    assert best_split_missing(x, np.arange(5.0), min_leaf=3) == none
+    assert best_split_missing(x, np.full(5, 3.0)) == none  # nothing to gain
 
 
 def test_ex2_is_fast():
@@ -139,6 +142,16 @@ def test_ex3_start_and_first_step():
     np.testing.assert_allclose(boost_logistic(codes, y, codes[:50], rounds=1, rate=0.3), start + 0.3 * step)
 
 
+def test_ex3_passes_on_its_settings():
+    from ex3_leafwise import boost_logistic
+
+    codes, y = np.array([[0], [1]]), np.array([0.0, 1.0])  # p = 1/2, so g = (1/2, -1/2) and h = 1/4
+    out = boost_logistic(codes, y, codes, rounds=1, rate=1.0, max_leaves=2, lam=2.0)
+    np.testing.assert_allclose(out, [-2 / 9, 2 / 9])
+    out = boost_logistic(codes, y, codes, rounds=1, rate=1.0, max_leaves=1, lam=2.0)
+    np.testing.assert_allclose(out, [0, 0], atol=1e-12)
+
+
 def test_ex3_is_fast():
     from ex3_leafwise import leafwise_tree
 
@@ -178,6 +191,8 @@ def test_ex4_keeps_only_the_useful_trees():
     model = Booster(patience=10).fit(x, y, x_valid, y_valid)
     assert len(model.stumps) == np.argmin(model.errors) < 400
     assert ((model.predict(x_valid) - y_valid) ** 2).mean() == pytest.approx(min(model.errors))
+    flat = Booster(patience=2).fit(x, np.ones(120), x, np.ones(120))  # no tree can help
+    assert len(flat.errors) == 3 and flat.stumps == []
 
 
 # ---------------------------------------------------------------- 7.5
@@ -236,11 +251,13 @@ def test_ex5_small_memory():
     from ex5_stream_pca import StreamPCA
 
     rng, model, start = np.random.default_rng(0), StreamPCA(5), time.perf_counter()
+    tracemalloc.start()
     for _ in range(10):
         model.update(rng.normal(size=(20, 20_000)))
+    rows = tracemalloc.get_traced_memory()[0] / (8 * 20_000)
+    tracemalloc.stop()
     assert np.shape(model.directions) == (5, 20_000) and time.perf_counter() - start < 5.0
-    held = [v for v in vars(model).values() if isinstance(v, np.ndarray)]
-    assert sum(v.size for v in held) < 10 * 20_000, "keep k directions, not the rows"
+    assert rows < 80, f"the model keeps the memory of {rows:.0f} rows. The stream had 200"
 
 
 # ---------------------------------------------------------------- 7.6
@@ -268,6 +285,15 @@ def test_ex6_codes_and_distances(vectors):
         want = np.sort(((close - q) ** 2).sum(axis=1))[:top]
         got = index.search(q, codes, top)
         np.testing.assert_allclose(((close[got] - q) ** 2).sum(axis=1), want)
+
+
+def test_ex6_codes_above_127():
+    from ex6_vector_search import PieceIndex
+
+    x = np.arange(200.0)[:, None]
+    index = PieceIndex(x, parts=1, k=200)  # each value is its own codebook entry
+    codes = index.encode(x)
+    assert [int(index.search(q, codes, 1)[0]) for q in x] == list(range(200))
 
 
 def test_ex6_finds_the_neighbours(vectors):
@@ -327,12 +353,13 @@ def test_ex7_unlabeled_rows_help():
     assert len(history) == 100 and (np.diff(history) > -1e-3).all(), "the likelihood must never fall"
 
 
-def test_ex7_one_step_by_hand():
+@pytest.mark.parametrize("floor", [0.0, 0.5])
+def test_ex7_one_step_by_hand(floor):
     from ex7_few_labels import fit_few_labels
 
     x, labels = np.array([[0.0], [2.0], [3.0]]), np.array([0, 1, -1])
-    share, mean, cov, r, history = fit_few_labels(x, labels, 2, steps=1, floor=0.0)
-    var = 14 / 9  # of 0, 2 and 3, around 5/3
+    share, mean, cov, r, history = fit_few_labels(x, labels, 2, steps=1, floor=floor)
+    var = 14 / 9 + floor  # of 0, 2 and 3, around 5/3
     density = np.exp(-(np.array([9.0, 1.0])) / (2 * var)) / np.sqrt(2 * np.pi * var)  # of x = 3 in each class
     a, b = density / density.sum()
     np.testing.assert_allclose(share, [(1 + a) / 3, (1 + b) / 3])
@@ -340,10 +367,14 @@ def test_ex7_one_step_by_hand():
     want = 2 * np.log(0.5 / np.sqrt(2 * np.pi * var)) + np.log(0.5 * density.sum())
     assert history == pytest.approx([want])
     m, v = mean[:, 0], cov[:, 0, 0]
-    np.testing.assert_allclose(v, [(m[0] ** 2 + a * (3 - m[0]) ** 2) / (1 + a),
-                                   ((2 - m[1]) ** 2 + b * (3 - m[1]) ** 2) / (1 + b)])  # around the new means
+    spreads = np.array([(m[0] ** 2 + a * (3 - m[0]) ** 2) / (1 + a), ((2 - m[1]) ** 2 + b * (3 - m[1]) ** 2) / (1 + b)])
+    np.testing.assert_allclose(v, spreads + floor)  # around the new means
     joint = share / np.sqrt(v) * np.exp(-((3 - m) ** 2) / (2 * v))
     np.testing.assert_allclose(r, [[1, 0], [0, 1], joint / joint.sum()])  # r belongs to the returned parameters
+    known = share / np.sqrt(v) * np.exp(-((np.array([0.0, 2.0]) - m) ** 2) / (2 * v))
+    after = np.log(known).sum() + np.log(joint.sum()) - 1.5 * np.log(2 * np.pi)
+    two_steps = fit_few_labels(x, labels, 2, steps=2, floor=floor)[4]
+    np.testing.assert_allclose(two_steps, [want, after])
 
 
 def test_ex7_many_dimensions():

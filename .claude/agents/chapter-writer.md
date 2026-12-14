@@ -38,6 +38,12 @@ Module names must be new: every chapter folder is on `sys.path`. Look at what ex
 ## Verify, and do not report before all of it is true
 1. `python -m pytest code/chNN -q` passes. `python -m pytest exercises/chNN --solutions -q` passes. `python -m pytest exercises/chNN -q` fails every test.
 2. For every exercise you tried at least two plausible wrong answers (in a scratch copy) and the tests caught them. In the repair exercise, each bug alone is caught.
+   Try these wrong answers every time, because the tests of Chapters 1 to 7 accepted them: numbers cut to integers, the first option
+   always chosen (give the options in another order too), an argument ignored (test a value that is not the default, for every argument),
+   a result computed right but returned in the wrong shape or with the wrong "nothing found" value, an object that is emptied and used
+   again, and a history that is off by one. Include 0, negative numbers, repeated items, and a single row, column or word.
+   For "never", "always", "every" and "the best" in the text, look for a small counterexample first. Try tied, constant, empty and very
+   large inputs on the chapter's own functions.
 3. Every number in the text was printed by code that you ran, or derived by hand and then checked by code. Every printed output agrees with the sentence beside it.
 4. Every derivation was redone from the beginning after writing it.
 5. Every source and every TensorTonic problem you link was opened. Their `sitemap.xml` lists the problem pages. If a page will not open after two tries, leave it out and say so. Quote nothing longer than a few words.

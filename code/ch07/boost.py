@@ -26,7 +26,7 @@ def newton_tree(
     codes: np.ndarray, edges: list[np.ndarray], g: np.ndarray, h: np.ndarray,
     depth: int, lam: float,
 ) -> Node:
-    """Leaf value -G / (H + lam). Split where the loss falls most."""
+    """Leaf value -G / (H + lam), for lam > 0. Split where the loss falls most."""
     g_all, h_all = g.sum(), h.sum()
     node = Node(np.array([-g_all / (h_all + lam)]))
     if depth == 0:

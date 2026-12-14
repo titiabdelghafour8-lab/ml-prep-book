@@ -9,7 +9,7 @@ def test_timed_closest_pair():
 
     rng = random.Random(0)
     for _ in range(300):
-        v, t = sorted(rng.randint(-20, 20) for _ in range(rng.randint(2, 9))), rng.randint(-45, 45)
+        v, t = sorted(rng.randint(-20, 20) / 4 for _ in range(rng.randint(2, 9))), rng.randint(-45, 45) / 4
         i, j = closest_pair(v, t)
         assert 0 <= i < j < len(v)
         best = min(abs(v[a] + v[b] - t) for a in range(len(v)) for b in range(a + 1, len(v)))
@@ -23,7 +23,7 @@ def test_timed_sliding_max():
 
     rng = random.Random(0)
     for _ in range(300):
-        v = [rng.randint(0, 9) for _ in range(rng.randint(1, 12))]
+        v = [rng.randint(-9, 4) / 2 for _ in range(rng.randint(1, 12))]
         k = rng.randint(1, len(v))
         assert sliding_max(v, k) == [max(v[i : i + k]) for i in range(len(v) - k + 1)]
     for v in (list(range(20_000)), list(range(20_000, 0, -1))):
@@ -35,6 +35,7 @@ def test_timed_shortest_span():
 
     assert shortest_span(list("xaybab"), list("aab")) == (1, 5)
     assert shortest_span(list("abc"), ["z"]) is None and shortest_span([], ["a"]) is None
+    assert shortest_span(["x", "the", "cat"], ["cat", "the"]) == (1, 3)  # tokens are words, not letters
     rng = random.Random(0)
     for _ in range(400):
         t = [rng.choice("abcd") for _ in range(rng.randint(0, 11))]

@@ -4,8 +4,8 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
-| 1 | 0 to 5 | yes | math yes, newest sections (5.9 BFGS, timed coding) not yet | yes |
-| 2 | 6 to 8 | 6 and 7 done and checked, 8 is next | after chapter 8 | |
+| 1 | 0 to 5 | yes | yes, all of it | yes |
+| 2 | 6 to 8 | 6 and 7 done and checked, 8 is next | 6 and 7 yes (GPT-6.3 Astra, 2026-12-14), 8 not yet | |
 | 3 | 9 to 13 | | | |
 | 4 | 14 to 21 | | | |
 | 5 | 22 to 26 | | | |
@@ -16,7 +16,8 @@ Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries
 
 ## Next steps
 1. Chapter 8, with the brief below. One writer, then a full read and the tests. Its investigation must differ from the one of Chapter 7, where a serial number stands in for the plant.
-2. Independent review of Part 2. Include Section 5.9 (BFGS) and the Part 1 timed problems, which nobody else has checked.
+2. Independent review of Chapter 8. (Chapters 6 and 7, Section 5.9 and all timed problems were reviewed by GPT-6.3 Astra. Each finding was
+   reproduced, then fixed. Left out on purpose: results that overflow near 1e308, and weights near 5e-324.)
 3. Close Part 2: `solutions/part2/SKIP_TEST.md`, catch-up table, checks before Part 3, milestone M2 box after Chapter 8.
 4. Project A: the brief of stage 1 is complete, with the results of our own trial. Write the briefs of stages 2 and 3. The trial says that `lookup`, `change` and `missing` are too easy for models of 8 billion parameters, so stage 2 should ask for harder questions.
 5. Parts 3 to 7. The environment for PyTorch is ready: `.venv/Scripts/python.exe` (torch 2.14.1, CUDA 13.0, RTX 4070 with 8 GB).

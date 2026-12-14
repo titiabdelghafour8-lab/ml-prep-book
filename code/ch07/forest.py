@@ -39,13 +39,14 @@ def out_of_bag(forest: Forest, x: np.ndarray) -> np.ndarray:
     total = np.zeros((len(x), len(forest.trees[0].value)))
     for tree, bag in zip(forest.trees, forest.bags):
         total[bag == 0] += predict(tree, x[bag == 0])
-    return total / (forest.bags == 0).sum(axis=0)[:, None]  # enough trees: never 0
+    votes = (forest.bags == 0).sum(axis=0)[:, None]  # rarely 0 with 50 trees
+    return np.divide(total, votes, out=np.full_like(total, np.nan), where=votes > 0)
 # [/snip]
 
 
 # [snip:impurity]
 def split_importance(trees: list[Node], features: int) -> np.ndarray:
-    """Total gain of the splits on each feature, as shares that add up to 1."""
+    """Total gain of the splits on each feature, as shares that add up to 1 (all 0 without any split)."""
     total = np.zeros(features)
     stack = list(trees)
     while stack:
@@ -53,7 +54,7 @@ def split_importance(trees: list[Node], features: int) -> np.ndarray:
         if node.left is not None:
             total[node.feature] += node.gain
             stack += [node.left, node.right]
-    return total / total.sum()
+    return total / total.sum() if total.any() else total
 # [/snip]
 
 

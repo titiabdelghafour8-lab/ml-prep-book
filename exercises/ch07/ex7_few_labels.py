@@ -16,6 +16,9 @@ def fit_few_labels(x: np.ndarray, labels: np.ndarray, classes: int, steps: int =
     floor, and equal shares. history[t] is the log-likelihood just before M step t: the sum of ln p(x_i) over unlabeled rows
     and of ln p(x_i, label_i) over labeled rows. r is the E step that belongs to the returned parameters.
 
+    With several dimensions, the density of a Gaussian with mean m and covariance C is
+        exp(-(x - m)^T C^-1 (x - m) / 2) / sqrt((2 pi)^D det C).   For D = 1 this is the N(x; m, C) of Section 7.8.
+
     D can be 100, where a density is easily 1e-200: work with logarithms. Do not call scipy.stats.
     """
     raise NotImplementedError

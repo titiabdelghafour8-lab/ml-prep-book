@@ -7,7 +7,7 @@ def test_timed_same_words():
     from timed01 import same_words
 
     assert same_words(["the cat sat", "a dog", "sat the cat", "the cat", "dog a", "the the cat"]) == [[0, 2], [1, 4], [3], [5]]
-    assert same_words([]) == []
+    assert same_words([]) == [] and same_words(["a  b", "b a"]) == [[0, 1]]  # two spaces
 
 
 def test_timed_longest_streak():

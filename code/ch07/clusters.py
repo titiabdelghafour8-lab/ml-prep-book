@@ -14,7 +14,7 @@ def kmeans(
     x: np.ndarray, centers: np.ndarray, steps: int = 100
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Improve the given centers. Return (centers, labels, cost)."""
-    labels = None
+    labels, centers = None, centers.astype(float)
     for _ in range(steps):
         new = squared_distances(x, centers).argmin(axis=1)  # each point picks one
         if labels is not None and (new == labels).all():
@@ -34,7 +34,8 @@ def spread_start(x: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
     centers = x[rng.integers(len(x), size=1)]
     while len(centers) < k:
         nearest = squared_distances(x, centers).min(axis=1)
-        row = rng.choice(len(x), p=nearest / nearest.sum())
+        total = nearest.sum()  # 0: every point is on a center, so take any row
+        row = rng.choice(len(x), p=nearest / total if total > 0 else None)
         centers = np.vstack([centers, x[row]])
     return centers
 # [/snip]

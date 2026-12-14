@@ -7,7 +7,7 @@ Stop when the time is up, even if it does not work. Then read one hint, finish i
 def same_words(texts: list[str]) -> list[list[int]]:
     """10 minutes. Group the texts that contain the same words, in any order, with the same counts.
 
-    Words are separated by spaces. Return lists of positions: each list in increasing order, and the lists in
+    Words are separated by one or more spaces. Return lists of positions: each list in increasing order, and the lists in
     order of their first text. Cost: close to the total length of the texts.
     """
     raise NotImplementedError

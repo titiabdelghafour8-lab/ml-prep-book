@@ -238,7 +238,7 @@ $$f\big((1 - \theta)a + \theta b\big) \leq (1 - \theta) f(a) + \theta f(b) \qqua
 
 Try $f(w) = w^2$ between $-1$ and $3$. In the middle, $f(1) = 1$, and the segment is at $\frac{1 + 9}{2} = 5$. Fine. Now try $f(w) = w^4 - 2w^2$ between $-1$ and $1$. In the middle, $f(0) = 0$, but the segment is at $-1$. Not convex: there are two valleys with a hill between them.
 
-**In a convex problem, every local minimum is a global one.** Suppose $a$ is a local minimum and some $b$ is strictly lower. Walk from $a$ towards $b$. For every $\theta > 0$, however small, the definition gives a value of at most $(1 - \theta) f(a) + \theta f(b) < f(a)$. So there are lower points as close to $a$ as you like, and $a$ was not a local minimum after all.
+**In a convex problem, every local minimum is a global one.** Suppose $a$ is a local minimum and some $b$ is strictly lower. Walk from $a$ towards $b$. For every $\theta$ with $0 < \theta \leq 1$, however small, the definition gives a value of at most $(1 - \theta) f(a) + \theta f(b) < f(a)$. So there are lower points as close to $a$ as you like, and $a$ was not a local minimum after all.
 
 **How to recognize one.** A function with continuous second derivatives is convex exactly when its Hessian is positive semidefinite everywhere (Section 2.5). Sums of convex functions are convex, and so is $f(Aw + b)$ when $f$ is. Two examples cover much of classical ML:
 
@@ -267,7 +267,7 @@ The derivative of $-p_i \ln p_i$ is $-\ln p_i - 1$, so the condition is $z_i - T
 
 $$p_i = \frac{e^{z_i / T}}{\sum_k e^{z_k / T}} .$$
 
-This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability goes to the best score. As it grows, the choice becomes uniform. You will meet it when sampling from language models (Chapter 18). Exercise 5.8 changes one term and finds what RLHF is aiming for (Chapter 24).
+It is the maximum, not only a flat point: the second derivative in each $p_i$ is $-T/p_i < 0$. And no $p_i$ is 0 there, because the entropy rises infinitely fast when $p_i$ leaves 0. This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability goes to the best score (shared equally in a tie). As it grows, the choice becomes uniform. You will meet it when sampling from language models (Chapter 18). Exercise 5.8 changes one term and finds what RLHF is aiming for (Chapter 24).
 
 ### How neural networks differ
 
@@ -275,7 +275,7 @@ This is softmax with **temperature** $T$. As $T$ falls to 0, all the probability
 
 **The curvature changes as you train.** Cohen et al. trained networks with full-batch gradient descent and measured $\lambda_{\max}$ along the way. It tends to rise until it hovers just above $2/\eta$, the limit of Section 5.2. There the loss goes up and down from step to step but still falls over long periods [[6]](#ref6). So a slightly noisy curve at a high learning rate is normal.
 
-**What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It replaces the update $USV^\top$ by $UV^\top$, so that all directions get equal strength [[7]](#ref7). Exercise 5.7 builds its key step.
+**What about second-order methods?** On a bowl, multiplying the gradient by $H^{-1}$ removes the condition number completely. You will do it in Exercise 5.5, on a convex problem where it converges in a few steps. Elsewhere it needs safeguards: near a saddle, plain Newton steps walk *towards* it. And $H$ has $D^2$ entries. For a million weights, that is $10^{12}$ numbers. Adam is sometimes described as a cheap substitute that rescales each coordinate separately. **Muon** goes further and treats each weight matrix as a whole. It aims to replace the update $USV^\top$ by $UV^\top$, so that all directions get equal strength. A few matrix products do this only roughly: the strengths end up near 1, not at 1 [[7]](#ref7). Exercise 5.7 builds its key step.
 
 ### Learn the curvature as you go
 

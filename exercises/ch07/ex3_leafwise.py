@@ -14,7 +14,7 @@ def leafwise_tree(codes: np.ndarray, g: np.ndarray, h: np.ndarray, codes_new: np
     Grow one tree on (codes, g, h). A split sends codes[:, j] <= b to the left. The value of a leaf is -G / (H + lam), and the
     gain of a split is the formula of Section 7.4. Split the leaf with the largest gain, until there are max_leaves
     leaves or no split has a gain above 1e-12. Return the value of the leaf of each row of codes, (N,), and of codes_new, (M,).
-    Do not search the same leaf twice.
+    Do not search the same leaf twice. lam is above 0.
     """
     raise NotImplementedError
 

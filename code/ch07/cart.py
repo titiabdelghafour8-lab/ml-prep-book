@@ -11,6 +11,7 @@ def best_split(
     x: np.ndarray, y: np.ndarray, min_leaf: int = 1
 ) -> tuple[float, int, float]:
     """x: (N, D), y: (N, K), N >= 2. Return (gain, feature, threshold)."""
+    y = y - y.mean(axis=0)  # same gains, and no digits are lost when y is far from 0
     n, total = len(x), y.sum(axis=0)
     order = np.argsort(x, axis=0)  # (N, D): each column gets its own order
     ranked = np.take_along_axis(x, order, axis=0)
@@ -21,7 +22,10 @@ def best_split(
     score = np.where(allowed, score, -np.inf)
     i, j = np.unravel_index(score.argmax(), score.shape)
     gain = score[i, j] - (total @ total) / n
-    return float(gain), int(j), float((ranked[i, j] + ranked[i + 1, j]) / 2)
+    low, high = ranked[i, j], ranked[i + 1, j]
+    middle = (low + high) / 2
+    threshold = middle if middle < high else low  # rounding can give high
+    return float(gain), int(j), float(threshold)
 # [/snip]
 
 

@@ -30,7 +30,7 @@ def lasso(
     x: np.ndarray, y: np.ndarray, lam: float, sweeps: int = 1000, tol: float = 1e-7
 ) -> np.ndarray:
     """Minimize |y - x w|^2 / 2 + lam * sum |w_j|, one coordinate at a time."""
-    w, residual = np.zeros(x.shape[1]), y.copy()
+    w, residual = np.zeros(x.shape[1]), y.astype(float)
     size = (x**2).sum(axis=0)  # a_j
     for _ in range(sweeps):
         largest = 0.0

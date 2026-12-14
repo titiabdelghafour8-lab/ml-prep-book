@@ -122,7 +122,7 @@ for d in (5, 25, 40, 45):
     print(f"{d:2} {train:9.2f} {1 - d / 50:8.2f} {new:10.2f} {1 + d / (49 - d):8.2f}")
 ```
 
-With two examples per weight, the training error is half of the noise and the real error is twice the noise. And the model was *correct*: there is no bias in this table, only variance.
+With two examples per weight, the training error is half of the noise and the real error is about twice the noise. And the model was *correct*: there is no bias in this table, only variance.
 
 ### When $D$ reaches $N$, and beyond
 
@@ -179,7 +179,7 @@ It still has 12 weights. With $\lambda = 0.01$ it is almost as good as the cubic
 
 ## 6.5 Lasso: make some weights zero
 
-Ridge shrinks every weight and removes none. If only a few of your 10,000 features matter, use another penalty:
+Ridge shrinks every singular direction, but it almost never makes a weight exactly 0. If only a few of your 10,000 features matter, use another penalty:
 
 $$\tfrac12\|y - Xw\|^2 + \lambda \sum_j |w_j| .$$
 
@@ -205,7 +205,7 @@ The three cases are one function, the **soft threshold** $S(z, \lambda)$: move $
 
 {{snip code/ch06/shrinkage.py#soft}}
 
-Why does ridge never do this? The slope of $\frac\lambda2 w^2$ is $\lambda w$. It fades near 0, so the penalty stops pushing. The slope of $\lambda|w|$ keeps its full size until the end.
+Why does ridge not do this? The slope of $\frac\lambda2 w^2$ is $\lambda w$. It fades near 0, so the penalty stops pushing. The slope of $\lambda|w|$ keeps its full size until the end.
 
 ### Many weights
 
@@ -347,7 +347,7 @@ for lam in (0.0, 0.1):
 
 Ten times the steps add about 2.3, which is $\ln 10$. Here is why. When $w$ is large, only the two nearest points count, and each contributes $1 - p \approx e^{-w}$. So $w$ grows by about $2e^{-w}$ per step. The solution of $\frac{dw}{dt} = 2e^{-w}$ is $w \approx \ln(2t)$, and $\ln(200{,}000) = 12.21$.
 
-The same argument works in any dimension. If some $w$ and $b$ separate the classes, $2w$ and $2b$ have a lower loss. Two things stop this: a penalty, as in the second line, or stopping early. Without them, the *direction* of $w$ still settles, though very slowly. It approaches the boundary with the largest distance to the nearest points [[4]](#ref4).
+The same argument works in any dimension. If some $w$ and $b$ separate the classes, $2w$ and $2b$ have a lower loss. Two things stop this: a penalty, as in the second line, or stopping early. Without them, the *direction* of $w$ still settles, though very slowly. In a model without an intercept, it approaches the boundary with the largest distance to the nearest points [[4]](#ref4). (An intercept trained in the same way counts as one more weight, so the limit is then a slightly different boundary.)
 
 ### Several classes
 
@@ -383,7 +383,7 @@ for rows in (500, 4000):
         print(f"{rows:6}    {name:9} {train:8.1%} {new:10.1%}")
 ```
 
-With 500 examples, the probe reaches 100% on labels that mean nothing. It has to. With $D \geq N$ and independent rows, $Xw = s$ has a solution for *any* scores $s$, so any labels can be separated. Training accuracy says nothing here. Report the accuracy on new data, choose $\lambda$ by cross-validation, and run shuffled labels as a control. Hewitt and Liang show how to design stricter controls for probes [[6]](#ref6).
+With 500 examples, the probe reaches 100% on labels that mean nothing. With $D \geq N$ and independent rows, $Xw = s$ has a solution for *any* scores $s$, so any labels can be separated, and our small penalty did not prevent it. Training accuracy says nothing here. Report the accuracy on new data, choose $\lambda$ by cross-validation, and run shuffled labels as a control. Hewitt and Liang show how to design stricter controls for probes [[6]](#ref6).
 
 ## 6.9 Mistakes you will make
 
@@ -417,7 +417,7 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 
 | | Exercise | Level |
 |:-----|:---------------------------------------------------------------------|:-----------------|
-| 6.1 | **On paper.** (a) Find the $\lambda$ that minimizes the error along one direction in Section 6.4. Which quantity does it not depend on? (b) Your table contains the same column twice. Describe *all* solutions of ridge, and all solutions of lasso. (c) With $D = 40$ Gaussian features and $N = 100$, a correct model has a training error of 1.5. Estimate the noise, then the error on new data. Predict both errors for $N = 200$. | core |
+| 6.1 | **On paper.** (a) Find the $\lambda$ that minimizes the error along one direction in Section 6.4. Which quantity does it not depend on? (b) Your table consists of the same column twice. Describe *all* solutions of ridge, and all solutions of lasso. (c) With $D = 40$ Gaussian features and $N = 100$, a correct model has a training error of 1.5. Estimate the noise, then the error on new data. Predict both errors for $N = 200$. | core |
 | 6.2 | Cross-validate with $N$ folds, for many strengths, from a single decomposition. | core |
 | 6.3 | Write a ridge model that learns one example at a time, and can forget one, without solving again. | core |
 | 6.4 | Write the elastic net for a whole list of strengths, each started from the previous solution. | core |

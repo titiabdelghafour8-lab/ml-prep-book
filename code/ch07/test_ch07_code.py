@@ -149,3 +149,16 @@ def test_same_results_as_scikit_learn():
     assert kmeans(x, start)[2] == pytest.approx(KMeans(5, init=start, n_init=1, tol=0).fit(x).inertia_)
     ours, reference = PCA.fit(x, 3), Reference(3).fit(x)
     np.testing.assert_allclose(np.abs(ours.directions), np.abs(reference.components_))
+
+
+def test_awkward_inputs():
+    x = np.array([[0.0], [1.0]])
+    for offset, step in ((1e8, 1.0), (1e6, 0.01)):  # large targets, small differences
+        assert best_split(x, np.array([[offset], [offset + step]]))[0] == pytest.approx(step**2 / 2, rel=1e-4)
+    near = np.array([[1.0000000000000002], [1.0000000000000004]])  # their middle rounds to the larger one
+    np.testing.assert_array_equal(predict(grow(near, x), near), x)
+    forest = fit_forest(x, np.ones((2, 1)), trees=1)
+    np.testing.assert_array_equal(np.isnan(out_of_bag(forest, x))[:, 0], forest.bags[0] > 0)
+    np.testing.assert_array_equal(split_importance(forest.trees, 1), [0.0])
+    assert kmeans(np.array([[0], [1]]), np.array([[0]]))[2] == 0.5  # whole numbers in, a fractional center out
+    assert len(spread_start(np.ones((3, 1)), 2, np.random.default_rng(0))) == 2

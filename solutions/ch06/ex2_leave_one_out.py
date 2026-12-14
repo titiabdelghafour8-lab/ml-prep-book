@@ -5,7 +5,9 @@ row i is still the best one, because row i now adds no error to it. So its predi
 y_i by m - y_i changes the prediction by h (m - y_i):  m = pred_i + h (m - y_i).  Subtract both sides from y_i:
 (y_i - m)(1 - h) = y_i - pred_i, and the held-out error is the ordinary residual divided by 1 - h.
 
-The intercept adds 1/N to h. The rest is the sum over directions of u_i^2 s^2 / (s^2 + lam), with x centered."""
+The intercept adds 1/N to h. The rest is the sum over directions of u_i^2 s^2 / (s^2 + lam), with x centered.
+
+When one row decides a direction almost alone, h is close to 1 and 1 - h loses its digits. Then refit without that row."""
 from collections.abc import Sequence
 
 import numpy as np

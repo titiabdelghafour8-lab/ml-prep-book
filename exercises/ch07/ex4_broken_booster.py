@@ -9,7 +9,7 @@ class Booster:
     """Squared error, trees with a single split, a random part of the rows for each tree, and early stopping.
 
     errors[t] is the squared error of the model with its first t trees on the validation rows, for t = 0, 1, 2, ...
-    Training stops when the last `patience` trees brought no new best. The fitted model then keeps only the trees up to the best one.
+    The share must leave at least 2 rows. Training stops when the last `patience` trees brought no new best. The fitted model then keeps only the trees up to the best one.
     """
 
     rate: float = 0.1

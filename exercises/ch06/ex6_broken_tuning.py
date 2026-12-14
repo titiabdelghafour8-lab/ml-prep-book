@@ -4,7 +4,7 @@ import numpy as np
 
 def tune_and_fit(x: np.ndarray, y: np.ndarray, fold: np.ndarray, strengths: list[float],
                  ) -> tuple[np.ndarray, np.ndarray, float]:
-    """x: (N, D), y: (N,), fold: (N,) says in which fold each row is held out. No column of x is constant.
+    """x: (N, D), y: (N,), fold: (N,) says in which fold each row is held out. No column of x is constant, even in the rows left when a fold is held out.
 
     Return the cross-validated squared error of each strength (the mean over all N held-out rows), then w and b so that
     the final model predicts x @ w + b, for x in its original units. The final model uses the best strength. Each model

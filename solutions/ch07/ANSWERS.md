@@ -41,8 +41,8 @@ K - 1 components has the smallest error of all. So the cost of k-means is at lea
    features lower rho, but they also make each tree weaker, so s^2 and the bias go up. Averaging never changes the bias.
 3. **Boosting.** The predictions are the variables. For the squared error, minus the gradient is the residual. The tree turns a step for the
    training rows into a function that also moves new rows. With second derivatives, the loss in a leaf is G w + (H + lambda) w^2 / 2, so
-   w = -G / (H + lambda), and the gain is half of the change in G^2 / (H + lambda). For the squared error: the mean residual, and half of the drop in squared
-   error.
+   w = -G / (H + lambda), and the gain is half of the change in G^2 / (H + lambda). For the squared error and lambda = 0: the mean residual, and half of the drop in
+   squared error.
 4. **Trees and networks.** Not true any more. On tables of about 10,000 rows, the 2022 study supported it. Later studies found small differences on many
    tables, and in a 2026 benchmark pretrained networks were as good or better up to 100,000 rows. There, trees and ordinary networks stayed ahead on
    larger tables and grouped rows. Averages over benchmarks do not decide your table: validate both, and count the cost of a prediction.

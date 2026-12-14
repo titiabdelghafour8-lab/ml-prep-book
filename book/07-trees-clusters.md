@@ -146,7 +146,7 @@ Does the formula hold? We trained forests on 60 tables of 200 rows, estimated $\
 
 | Features per split | $\sigma^2$ | $\rho$ | Floor $\rho\sigma^2$ | Bias$^2$ |
 |:-----------------------|:----------|:----------|:---------------|:----------|
-| all 10 | 10.8 | 0.11 | 1.2 | 3.6 |
+| all 10 | 10.8 | 0.11 | 1.2 | 3.5 |
 | 3 random ones | 15.3 | 0.04 | 0.6 | 5.2 |
 
 Averaging does *not* change the bias: it is the bias of one tree. The random features did their job, since $\rho$ fell to less than a half. And yet this forest is worse, because its bias rose by more than its variance fell. Half of our features are noise, so a split that sees three of them often sees nothing useful. Tune the number of features per split.
@@ -167,7 +167,7 @@ for tries in (10, 6, 3):
           f" {mse(forest(x_new)[:, 0], y_new):10.2f}")
 ```
 
-One tree had an error of 11.9. Each row uses only a third of the trees, so with few trees the estimate is too pessimistic. More trees do not make a forest overfit: it approaches its limit. The next method is different.
+One tree had an error of 11.7. Each row uses only a third of the trees, so with few trees the estimate is too pessimistic. More trees do not make the squared error of a forest worse on average: the bias stays, and the variance falls to its floor. The next method is different.
 
 ## 7.4 Gradient boosting
 
@@ -187,7 +187,7 @@ Let $g_i$ and $h_i$ be the first and second derivative of the loss of example $i
 
 $$\sum_{i \in \text{leaf}} \big(g_i w + \tfrac12 h_i w^2\big) + \tfrac\lambda2 w^2 = G w + \tfrac12 (H + \lambda)\, w^2, \qquad G = \sum g_i, \quad H = \sum h_i .$$
 
-The last term on the left is a ridge penalty on the leaf value (Section 6.4). This is a parabola in $w$. Its minimum, and the value there, are
+The last term on the left is a ridge penalty on the leaf value (Section 6.4). This is a parabola in $w$, and it opens upwards when $H + \lambda > 0$. For a convex loss and $\lambda > 0$ this is always so. Its minimum, and the value there, are
 
 $$\boxed{w = -\frac{G}{H + \lambda}}, \qquad \text{change of the loss} = -\frac12\,\frac{G^2}{H + \lambda} .$$
 
@@ -243,14 +243,14 @@ So "trees always win on tables" is no longer true. Boosted trees remain a strong
 
 ### Why are trees good at tables?
 
-The 2022 study names three reasons: trees ignore useless features, they handle jumps, and they treat each column as a separate thing with its own meaning. You can test the third one. Rotate the ten features, so that each new column is a mixture of all the old ones. No information is lost.
+The 2022 study names three reasons: trees ignore useless features, they handle jumps, and they treat each column as a separate thing with its own meaning. You can test the third one. Rotate the ten features (a mirror image is fine too), so that each new column is a mixture of all the old ones. No information is lost.
 
 ```{.python .run}
 rows = []
 for seed in range(5):
     r = np.random.default_rng(seed)
     (a, b), (a_new, b_new) = friedman(500, r), friedman(4000, r)
-    turn = np.linalg.qr(r.normal(size=(10, 10)))[0]  # a random rotation
+    turn = np.linalg.qr(r.normal(size=(10, 10)))[0]  # random orthogonal axes
     for c, c_new in ((a, a_new), (a @ turn, a_new @ turn)):
         w = np.linalg.lstsq(with_ones(c), b)[0]
         rows.append([mse(with_ones(c_new) @ w, b_new),
@@ -314,7 +314,7 @@ for count in (1, 4):
           f"  b: {other:.2f}")
 ```
 
-The strongest feature has fallen below the weakest. When one copy is shuffled, the others still carry the information. So a low score means "this model can do without it *while the others are there*". Removing all the low ones at once can destroy the model. Shuffling also creates rows that cannot exist, where the copies disagree, and the model has never learned what to do there [[8]](#ref8).
+The strongest feature has fallen below the weakest. When one copy is shuffled, the others still carry the information. So a low score means "this model can do without it *while the others are there*". Removing all the low ones at once can destroy the model. Shuffling also creates rows that almost never occur, where the copies disagree, and the model has never learned what to do there [[8]](#ref8).
 
 Three habits help. Add a column of random numbers, as a ruler: what ranks near it has shown nothing. Shuffle correlated features *together*, as one group. And for the question "do I need this column?", remove it, train again, and compare on new data over several seeds.
 
@@ -373,7 +373,7 @@ The cost uses plain distances, so k-means expects round groups of similar width,
 
 ### How many groups?
 
-The best $J$ always falls when $K$ grows, so it cannot choose. People look for the "elbow", where it stops falling quickly. Compare our nine groups with 810 points spread evenly over the same square, where there is nothing to find:
+The best $J$ never rises when $K$ grows, so it cannot choose. People look for the "elbow", where it stops falling quickly. Compare our nine groups with 810 points spread evenly over the same square, where there is nothing to find:
 
 ```{.python .run}
 even = r.uniform(blobs.min(axis=0), blobs.max(axis=0), size=(810, 2))
@@ -417,7 +417,7 @@ KL is never negative (Section 3.5). So the left side, added up over $i$, is a *l
 
 For $\mu_k$, the derivative is $\sum_i r_{ik}(x_i - \mu_k)/\sigma_k^2 = 0$, which gives the weighted mean. For $v = \sigma_k^2$, it is $\sum_i r_{ik}\big(-\frac{1}{2v} + \frac{(x_i - \mu_k)^2}{2v^2}\big) = 0$, the weighted variance. The shares must add up to 1, so use a Lagrange multiplier (Section 5.9): $n_k / \pi_k$ is the same number for every $k$, and that number is $\sum_k n_k = N$.
 
-The bound goes up, and the log-likelihood is at least as large as the bound. So **the log-likelihood never falls**. If it does in your code, there is a bug.
+The bound goes up, and the log-likelihood is at least as large as the bound. So **the log-likelihood never falls**. If it falls in your code by more than rounding, there is a bug.
 
 {{snip code/ch07/clusters.py#em}}
 
@@ -436,9 +436,9 @@ print("log-likelihood:", *(f"{history[t]:.0f}" for t in (0, 1, 10, 50, 199)))
 
 The truth was $(0, 4)$, $(1.5, 0.6)$ and $(0.7, 0.3)$, and the code never saw a label.
 
-**k-means is a limit case.** Give all groups the same share and the same fixed variance $s$, and let $s$ go to 0. The nearest center wins every point, so $r_{ik}$ becomes 0 or 1, and the M step computes plain means.
+**k-means is a limit case.** Give all groups the same share and the same fixed variance $s$, and let $s$ go to 0. The nearest center wins every point (apart from exact ties), so $r_{ik}$ becomes 0 or 1, and the M step computes plain means.
 
-**It can fail in two ways.** Like k-means, EM finds a local maximum, so use several starts. And the likelihood has no upper limit. On the values $1, 2, 3, 4, 10$, with one group starting at 10, that group keeps only this point. After one step its variance is already below 0.0001, and after three steps the code returns `nan`. The fix is to add a small constant to each variance, or to use a prior (Section 3.4).
+**It can fail in two ways.** Like k-means, EM can stop far from the best solution, so use several starts. And never start two groups with the same values: they would stay equal forever. Also, the likelihood has no upper limit. On the values $1, 2, 3, 4, 10$, with one group starting at 10, that group keeps only this point. After one step its variance is already below 0.0001, and after three steps the code returns `nan`. The fix is to add a small constant to each variance, or to use a prior (Section 3.4).
 
 ## 7.9 PCA: the directions that matter
 
@@ -464,9 +464,9 @@ With the SVD $X = USV^\top$ we have $C = V \frac{S^2}{N} V^\top$. So the directi
 
 ### Reading the result
 
-**Center first.** Without it, the first direction mostly points from the origin to the mean, and says where the data is, not how it varies.
+**Center first.** Without it, and with a mean far from 0, the first direction mostly points from the origin to the mean. It says where the data is, not how it varies.
 
-**Scaling changes the answer.** From metres to millimetres, the variance of a column grows by a million, and it becomes the first direction. Standardize when the units differ. When all columns share one unit, the raw values may be the better choice.
+**Scaling changes the answer.** From metres to millimetres, the variance of a column grows by a million, and it usually becomes the first direction. Standardize when the units differ. When all columns share one unit, the raw values may be the better choice.
 
 **Pure noise has a spectrum too.** To see which eigenvalues mean something, shuffle each column separately, which destroys every relation between columns, and compare:
 
@@ -482,9 +482,14 @@ PCA never sees your labels, and a large variance does not mean a large importanc
 from components import PCA
 
 r = np.random.default_rng(0)
-label = r.integers(0, 2, size=1000)
-z = r.normal(size=(1000, 10)) * np.linspace(5, 1, 10)
-z[:, 9] = 0.5 * r.normal(size=1000) + 3 * label
+
+def quiet_column(rows):
+    label = r.integers(0, 2, size=rows)
+    z = r.normal(size=(rows, 10)) * np.linspace(5, 1, 10)
+    z[:, 9] = 0.5 * r.normal(size=rows) + 3 * label
+    return z, label
+
+(z, label), (z_new, label_new) = quiet_column(1000), quiet_column(5000)
 pca = PCA.fit(z, k=10)
 score = pca.encode(z)
 for j in (0, 1, 8):
@@ -492,9 +497,13 @@ for j in (0, 1, 8):
     part = pca.variances[j] / pca.variances.sum()
     print(f"component {j + 1}: {part:.0%} of the variance,"
           f" separates the classes with {max(right, 1 - right):.0%} accuracy")
+for k in (8, 9):  # a linear classifier on the first k components
+    w = np.linalg.lstsq(with_ones(score[:, :k]), 2 * label - 1)[0]
+    guess = with_ones(pca.encode(z_new)[:, :k]) @ w > 0
+    print(f"first {k} components: {(guess == label_new).mean():.1%} of new rows right")
 ```
 
-Keep the first eight components, and the answer is gone. So treat the number of components as a setting, and choose it by the error of the final task.
+Keep the first eight components, and the answer is almost gone. So treat the number of components as a setting, and choose it by the error of the final task.
 
 ### Whitening
 
@@ -518,7 +527,7 @@ Divide each coordinate by its standard deviation: $z = \Lambda^{-1/2} V^\top (x 
 ## 7.11 In production
 
 - **Use a library.** XGBoost, LightGBM [[9]](#ref9) and CatBoost do what our code does, plus missing values, categories and parallel training.
-- **Trees need no scaling, and they never complain.** A column with new units, or a new category, quietly goes to some leaf. Check the range of each input.
+- **Trees need no scaling, and they rarely complain.** A column with new units quietly goes to some leaf. A category that training never saw may do the same, or raise an error, depending on the library. Check the range and the categories of each input.
 - **k-means is everywhere in vector search.** A large index groups its vectors with k-means, so that a query visits only the nearest groups, and compresses them with small codebooks (Exercise 7.6) [[10]](#ref10). There, our `squared_distances` would not fit in memory. Exercise 4.3 avoids its $N \times K \times D$ array.
 
 ## 7.12 Exercises

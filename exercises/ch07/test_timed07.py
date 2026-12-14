@@ -9,6 +9,7 @@ def test_timed_first_error():
     assert first_error("Answer {question} with (a [short] text).") is None and first_error("") is None
     assert first_error("f(x]") == 3 and first_error(")(") == 0 and first_error("(]") == 1
     assert first_error("([{}]") == 0 and first_error("()[(") == 2
+    assert first_error(" )") == 1
     assert first_error("(a{b)c}") == 4  # the most recent open bracket is {
     rng = random.Random(0)
     for _ in range(2000):
@@ -53,6 +54,7 @@ def test_timed_fewest_batches():
     check([4, 6], 7, None)
     check([3], 0, 0)
     check([], 5, None)
+    check([], 0, 0)
     rng = random.Random(0)
     for _ in range(300):
         sizes, total = rng.sample(range(1, 12), rng.randint(1, 4)), rng.randint(0, 30)
@@ -69,7 +71,7 @@ def test_timed_overtaken():
     assert overtaken([5, 2, 6, 1]) == [2, 1, 1, 0] and overtaken([]) == [] and overtaken([3, 3, 3]) == [0, 0, 0]
     rng = random.Random(0)
     for _ in range(300):
-        finish = [rng.randint(0, 9) for _ in range(rng.randint(1, 12))]
+        finish = [rng.randint(0, 9) / 2 for _ in range(rng.randint(1, 12))]
         before = list(finish)
         assert overtaken(finish) == [sum(b < a for b in before[i + 1 :]) for i, a in enumerate(before)]
         assert finish == before, "do not change the input"

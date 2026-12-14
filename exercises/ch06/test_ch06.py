@@ -27,7 +27,7 @@ def test_ex2_leave_one_out(n, d):
     rng = np.random.default_rng(0)
     x = rng.normal(size=(n, d)) * np.linspace(0.5, 3, d) + 5
     y = x[:, 0] - 2 * x[:, 1] + 50 + rng.normal(size=n)
-    strengths = [0.3, 5.0, 200.0]
+    strengths = [5.0, 0.3, 200.0]  # in any order
     want = [[refit_without(x, y, i, lam) for i in range(n)] for lam in strengths]
     np.testing.assert_allclose(leave_one_out(x, y, strengths), want, rtol=1e-6)
 
@@ -65,6 +65,9 @@ def test_ex3_add_and_remove():
     two = [OnlineRidge(6, lam), OnlineRidge(6, lam)]  # models must not share their state
     two[0].add(x[0], y[0])
     np.testing.assert_allclose(two[1].weights(), np.zeros(6))
+    two[0].remove(x[0], y[0])  # empty again, and still usable
+    two[0].add(x[1], y[1])
+    np.testing.assert_allclose(two[0].weights(), direct([1]), atol=1e-9)
 
 
 def test_ex3_never_solves_again():
@@ -109,6 +112,18 @@ def test_ex4_every_solution_is_optimal(ratio):
         assert (np.abs(pull[~on]) <= s * ratio + 1e-5).all()
 
 
+def test_ex4_counts_sweeps_and_obeys_tol():
+    from ex4_elastic_net import elastic_net_path
+
+    # two separate columns: the first strength gives zeros at once, the second needs one sweep and one more to see that it is done
+    path, sweeps = elastic_net_path(np.eye(2), np.array([2.0, 1.0]), np.array([3.0, 0.5]), 1.0)
+    np.testing.assert_allclose(path, [[0, 0], [1.5, 0.5]])
+    assert list(sweeps) == [1, 2]
+    x, y, top = elastic_problem()
+    loose, tight = (elastic_net_path(x, y, np.array([0.01 * top]), 1.0, tol=tol)[1][0] for tol in (0.1, 1e-8))
+    assert loose < tight
+
+
 def test_ex4_warm_starts_save_work():
     from ex4_elastic_net import elastic_net_path
 
@@ -137,6 +152,13 @@ def test_ex5_gradient_is_zero():
     wrong = softmax(x @ w + b) - np.eye(4)[labels]
     np.testing.assert_allclose(x.T @ wrong + 2.0 * w, 0, atol=1e-3)
     np.testing.assert_allclose(wrong.sum(axis=0), 0, atol=1e-3)
+
+
+def test_ex5_one_feature():
+    from ex5_softmax import fit_softmax
+
+    w, b = fit_softmax(np.array([[0.0], [1.0], [2.0]]), np.array([0, 1, 0]), 2, lam=1.0)
+    assert np.shape(w) == (1, 2) and np.shape(b) == (2,)
 
 
 def test_ex5_huge_scores_do_not_overflow():
@@ -179,6 +201,8 @@ def test_ex6_final_model_uses_every_row():
     z = (x - x.mean(axis=0)) / x.std(axis=0)
     assert residual.sum() == pytest.approx(0, abs=1e-8)
     np.testing.assert_allclose(z.T @ residual, 0.5 * w * x.std(axis=0), atol=1e-8)
+    _, w2, b2 = tune_and_fit(x, y, fold, [500.0, 0.5])  # the best strength is now the last one
+    np.testing.assert_allclose([*w2, b2], [*w, b])
 
 
 def test_ex6_held_out_rows_stay_unseen():

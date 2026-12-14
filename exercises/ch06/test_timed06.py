@@ -69,7 +69,7 @@ def test_timed_longest_improvement():
 
     def check(losses, length):
         got = longest_improvement(losses)
-        assert len(got) == length, (losses, got)
+        assert len(got) == length and all(0 <= i < len(losses) for i in got), (losses, got)
         assert all(i < j and losses[i] > losses[j] for i, j in zip(got, got[1:])), (losses, got)
 
     check([], 0)
@@ -77,7 +77,7 @@ def test_timed_longest_improvement():
     check([9, 3, 7, 5, 8, 4], 4)
     rng = random.Random(0)
     for _ in range(300):
-        losses = [rng.randint(0, 8) for _ in range(rng.randint(1, 12))]
+        losses = [rng.randint(0, 8) / 2 for _ in range(rng.randint(1, 12))]
         best = [1] * len(losses)
         for i in range(len(losses)):
             for j in range(i):

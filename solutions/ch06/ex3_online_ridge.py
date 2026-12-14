@@ -4,7 +4,8 @@
 
 Check by multiplying with A + x x^T, writing q = P x and c = x^T q: the extra terms are x q^T - x q^T (1 + c) / (1 + c) = 0.
 Removing a row is the same with -x x^T. The rounding errors add up over many removals, so a long-running service rebuilds P
-from time to time."""
+from time to time. The update also subtracts two nearly equal numbers when |x|^2 is much larger than lam: with lam = 1 and x = 10^9,
+P becomes 0 and so does w. So scale the features first. (Libraries update a Cholesky factor instead, which is safer.)"""
 import numpy as np
 
 

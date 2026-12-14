@@ -23,6 +23,8 @@ def test_timed_finish_time():
     assert finish_time(hours, needs) == 12 and finish_time({}, {}) == 0 and finish_time({"a": 3, "b": 5}, {}) == 5
     with pytest.raises(ValueError):
         finish_time({"a": 1, "b": 1, "c": 1}, {"a": ["b"], "b": ["a"]})
+    with pytest.raises(ValueError):
+        finish_time({"a": 1, "b": 1}, {"a": ["a"]})
     rng = random.Random(0)
     for _ in range(100):
         h = {str(i): rng.randint(1, 9) for i in range(8)}
@@ -44,7 +46,8 @@ def test_timed_convert():
     rates = [("km", "m", 1000.0), ("m", "cm", 100.0), ("hour", "s", 3600.0), ("mile", "km", 1.609344)]
     assert convert(rates, 2, "km", "cm") == pytest.approx(200_000)
     assert convert(rates, 100, "cm", "mile") == pytest.approx(1 / 1609.344)
-    assert convert(rates, 5, "m", "m") == pytest.approx(5)
+    assert convert(rates, 5, "m", "m") == pytest.approx(5) and convert(rates, 0.5, "km", "m") == pytest.approx(500)
+    assert convert(rates, 0, "km", "m") == 0  # 0 is an answer, None is not
     assert convert(rates, 1, "km", "s") is None and convert(rates, 1, "kg", "kg") is None
     assert convert(rates + [("mile", "m", 1609.344)], 1, "mile", "cm") == pytest.approx(160_934.4)  # two paths
     chain = [(str(i), str(i + 1), 2.0 if i % 2 else 0.5) for i in range(20_000)]
