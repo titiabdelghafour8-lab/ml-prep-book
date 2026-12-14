@@ -5,7 +5,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
 | 1 | 0 to 5 | yes | yes, all of it | yes |
-| 2 | 6 to 8 | 6 and 7 done and checked, 8 is next | 6 and 7 yes (GPT-6.3 Astra, 2026-12-14), 8 not yet | |
+| 2 | 6 to 8 | yes | 6 and 7 yes (GPT-6.3 Astra, 2026-12-14), 8 not yet | |
 | 3 | 9 to 13 | | | |
 | 4 | 14 to 21 | | | |
 | 5 | 22 to 26 | | | |
@@ -15,7 +15,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 Allowed by the user on 2026-12-13: PyTorch with GPU support, the usual libraries, small open models (up to about 3 GB each) and small text datasets, about 10 GB in total, in `.venv` and `data/` inside this folder. Nothing else is installed without asking. The private repository on GitHub (`ml-prep-book`) gets every finished, tested chapter. Keep it private.
 
 ## Next steps
-1. Chapter 8, with the brief below. One writer, then a full read and the tests. Its investigation must differ from the one of Chapter 7, where a serial number stands in for the plant.
+1. `REVISION_BRIEF.md` (a large revision of the book and the curriculum) waits for the user's go. Do it before Part 3, because it may change the outline.
 2. Independent review of Chapter 8. (Chapters 6 and 7, Section 5.9 and all timed problems were reviewed by GPT-6.3 Astra. Each finding was
    reproduced, then fixed. Left out on purpose: results that overflow near 1e308, and weights near 5e-324.)
 3. Close Part 2: `solutions/part2/SKIP_TEST.md`, catch-up table, checks before Part 3, milestone M2 box after Chapter 8.
