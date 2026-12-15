@@ -404,13 +404,13 @@ from intervals import paired_difference, wilson_interval
 for name, right in (("A", 182), ("B", 194)):
     low, high = wilson_interval(right, 200)
     print(f"model {name}: {right / 200:.1%}, interval {low:.1%} to {high:.1%}")
-for only_a, only_b in ((0, 12), (6, 18)):  # questions that only one model answers
+for only_a, only_b in ((1, 13), (6, 18)):  # questions that only one model answers
     d = np.repeat([-1, 1, 0], [only_a, only_b, 200 - only_a - only_b])
     _, low, high = paired_difference(d, np.zeros(200))
     print(f"B - A, if they disagree on {only_a + only_b}: {low:+.1%} to {high:+.1%}")
 ```
 
-These intervals assume independent question pairs. Zero is outside both. The type counts tighten the minimum number of disagreements to 14 by summing the absolute differences within types. If you save the result of each question, you do not need this detour.
+The first line uses 14, not 12: within each type, the two models must disagree at least as often as their scores differ, and 0 + 1 + 2 + 11 + 0 = 14. These intervals assume independent question pairs. Zero is outside both. If you save the result of each question, you do not need this detour.
 
 RULE is written *before* the run, and says which result would change your mind. LOOKS counts the reuse. NOT SHOWN protects the reader from you.
 
@@ -427,7 +427,7 @@ SCORER       Reads the final line, allows 0.1 for rounding. Version 1 marked
 CHECKED *    All 24 wrong answers, and 10 right ones per model.
 BASELINE *   Always the most common answer of each type: 24%
 RESULT       A 91.0% (86.2 to 94.2)    B 97.0% (93.6 to 98.6)
-             B - A = +6 points (+1.3 to +10.7 with 24 discordant pairs)
+             B - A = +6 points (+1.3 to +10.7 in the worst case, 24 disagreements)
 BY TYPE      A: lookup 40, change 40, compare 37, count 25, missing 40
              B: lookup 40, change 39, compare 39, count 36, missing 40
 MISTAKES     19 of 24 count too few cities. Fixing that in B gives +2 points.

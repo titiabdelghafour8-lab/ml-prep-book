@@ -1,6 +1,6 @@
 # Investigation 8. What a strong report contains
 
-**The puzzle.** Run `python tools/investigate.py 8`. Random rows and whole users both give 86%. After launch a frozen router scores 78%, 73%, 60% and 61%. Always sending to the larger model would agree with 56% of the labels. Even the best single-column threshold on the training rows gets only 1,646 of 2,470 (66.6%).
+**The puzzle.** Run `python tools/investigate.py 8`. Random rows and whole users both give 86%. After launch a frozen router scores 78%, 73%, 60% and 61%. After launch, always sending to the larger model would agree with 56% of the labels. Even the best single-column threshold on the training rows gets only 1,646 of 2,470 (66.6%).
 
 **Can the router recognize a question?** For each training row find the nearest other embedding. Over 99% are within 0.5. About 92% of these nearest neighbours have a different user and 84% agree on the label. Compare that with about half for unrelated pairs. Holding out users still lets the forest see very similar questions.
 

@@ -19,9 +19,8 @@ def evaluate(x: np.ndarray, topic: np.ndarray, text: np.ndarray, y: np.ndarray, 
     """Can a small model tell which answers of a language model are right? Several questions are about the same text.
 
     x: (N, D), topic: (N,) integers from 0, text: (N,) any integers, y: (N,) with values 0 and 1. The report must hold for NEW
-    texts. Require at least five distinct texts. Raise ValueError for fewer. Assign whole texts independently
-    of x and y. Assume both classes occur in training. Use the validation scores and +inf as candidates.
-    Break ties deterministically without consulting test rows.
+    texts. Require at least five distinct texts. Raise ValueError for fewer. Assume both classes occur in
+    training. Use the validation scores and +inf as candidates, and break ties deterministically.
 
     Train on parts 0 to 2, choose the threshold on part 3, and report on part 4. Return the part of each row, the probability
     of each row, the threshold and the accuracy on part 4. The scaling, the topic shares and the weights come from the

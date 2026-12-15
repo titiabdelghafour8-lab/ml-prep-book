@@ -45,7 +45,7 @@ hardest of the hard ones, the slices are not comparable either.
 3. **AUC.** Lower the threshold past one example at a time. A positive moves the curve up, a negative moves it right. Each step to the right adds a column, as tall
    as the share of positives already passed. The area is the average of that share over the negatives: the chance a random positive is above a random negative when scores differ. A tied block draws a diagonal. Its trapezoid adds half the tied positive share, so count ties as half wins.
 4. **Rare positives.** ROC divides by the number of real positives and real negatives, so the share of positives cancels. Precision mixes the two classes. At 1%, a
-   false alarm rate of 10% gives about ten false alarms for each positive. Whether that is worthwhile depends on capacity and costs. With 100 positives all caught and 990 false alarms, unit alarm cost and miss cost 20, the filter costs 990 versus 2,000 for rejecting all.
+   false alarm rate of 10% gives about ten false alarms for each positive. Whether that is worthwhile depends on capacity and costs. With 100 positives all caught and 990 false alarms, unit alarm cost and miss cost 20, the filter costs 990 versus 2,000 for flagging nothing.
 5. **Balancing.** It multiplies the odds by the factor of the resampling. The ranking barely moves, the probabilities are now wrong, and the threshold moved to a place that
    counts of rows chose, not costs. Keep the data, calibrate, and compute the threshold from the costs. Reasons to sample: too many negatives to train on (then
    correct the odds), or a system whose threshold is fixed at 0.5.

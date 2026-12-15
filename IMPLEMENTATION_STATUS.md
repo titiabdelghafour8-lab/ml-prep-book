@@ -37,3 +37,18 @@ System Python, bytecode and pytest cache writes disabled, one OpenBLAS and OpenM
 ## Next action
 
 Begin step 3 with Workshop 1 after Chapter 4. Trial packaging, terminal diagnosis, Git workflow and a peer-reviewed change before publishing. Trial A2, then Workshop 2 and A3. Do not register stages until their briefs, hints and tested checkers exist. Preserve the original question mix and report harder diagnostic questions separately. Keep the M2 milestone pending. Step 4 starts with Part 3 and Project D. No engine installation without permission. A separate final review remains due at the end of the revision.
+
+## Review of steps 1 and 2 by Claude, 2026-12-15
+
+A separate reviewer read `git diff 6d2d221 d3800b2`, recomputed the changed numbers and ran wrong variants. Most fixes held. Confirmed and fixed:
+
+- Timed 2.2: the scaling for values near 1e308 rounds subnormal floats, so `closest_pair([1.5e-323, 3e-323, 5e-323, 5.4e-323, 5e307], 8e-323)` returned (0, 3) instead of (1, 2). The prompt now excludes subnormal values.
+- Section 8.8: "24 discordant pairs" was presented as known; it is the worst case. The code block now prints the smallest case the type counts allow (14: +2.4 to +9.6) instead of 12, which they rule out.
+- Exercise 8.5: the docstring named two of the three leaks. Removed; the hints and tests still cover them.
+- `test_ex7_positive_floor_can_lower_likelihood` now asserts the drop directly.
+- Wording: "stream challenge" in SKIP_TEST.md, "after launch" for the 56% in the Chapter 8 investigation, "flagging nothing" in 8.8 answers.
+
+Kept on purpose: Exercise 8.6 asks for exactly `steps` EM updates (stated in the prompt). Open, minor: Section 6.6 does not state the ridge penalties of its two experiments; Section 8.16 repeats the skip-test questions; challenge08 now treats data that starts on the last training day as not later (suspected over-promise, no failing case built).
+Not reviewed: Chapters 0 to 4 beyond renumbered references, the build templates, projects/a/STAGE1.md, and whether every finding of the first review is addressed.
+Checks: 326 passed with --solutions; 209 blank exercise tests fail as intended; Chapter 8 rebuilt.
+

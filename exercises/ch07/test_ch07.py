@@ -440,3 +440,4 @@ def test_ex7_positive_floor_can_lower_likelihood() -> None:
     x, labels = np.array([-2., 3., -1., 1.])[:, None], np.array([0, 1, -1, -1])
     history = fit_few_labels(x, labels, 2, steps=8, floor=.001)[4]
     np.testing.assert_allclose(history[6:8], [-7.0518271612, -7.0518273676], rtol=0, atol=1e-8)
+    assert history[7] < history[6], "with a positive floor, the likelihood can fall"

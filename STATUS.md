@@ -5,7 +5,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | Part | Chapters | Written | Independent review | Closed |
 |---|---|---|---|---|
 | 1 | 0 to 5 | yes | reviewed and regression checked | yes |
-| 2 | 6 to 8 | yes | all three reviewed and corrected | yes, M2 release pending |
+| 2 | 6 to 8 | yes | all three reviewed and corrected; the corrections reviewed by Claude, 2026-12-15 | yes, M2 release pending |
 | 3 | 9 to 11 | planned | pending | no |
 | 4 | 12 to 16 | planned | pending | no |
 | 5 | 17 to 25 | planned | pending | no |
