@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from tools.build_index import PROJECTS, read_outline
+from tools.build_index import PROJECTS, WORKSHOPS, read_outline
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,10 +48,10 @@ def test_budget_and_week_examples() -> None:
     hours = [int(h) for h in re.findall(r"^\| [^|]+ \| (\d+) \|", budget, re.M)]
     essential = sum(n > 0 and t.startswith("E ") for p in read_outline()
                     for n, t in p["chapters"])
-    assert hours == [essential * 15, 5 + 8 + 8, 24, 7 + 13 + 10 + 15,
+    assert hours == [essential * 15, 5 + 12 + 19, 24, 7 + 13 + 12 + 18,
                      35 + 3 * 2, 45 + 50, 16 + 8 + 40 + 20,
                      20 + 20 + 12 + 15 + 8, 7 + 3, 60]
-    assert sum(hours[:3]) + 7 == 607 and sum(hours[3:7]) + 3 == 268
+    assert sum(hours[:3]) + 7 == 622 and sum(hours[3:7]) + 3 == 273
     assert f"Total estimate {sum(hours):,} hours" in budget
     assert f"{sum(hours) + 25 + 4 * 15 + 5:,} hours" in budget
     examples = read("book/00-start-here.md").split("### Plan one week")[1].split("## 0.3")[0]
@@ -69,6 +69,13 @@ def test_only_released_stages_have_links() -> None:
         project = ROOT / "projects" / folder
         for filename in (f"STAGE{stage}.md", f"HINTS{stage}.md", "check.py", "test_check.py"):
             assert (project / filename).is_file()
+        if f"(TRIAL{stage}.md)" in read(f"projects/{folder}/STAGE{stage}.md"):
+            assert (project / f"TRIAL{stage}.md").is_file()
+    assert set(WORKSHOPS) <= written
+    for folder, _ in WORKSHOPS.values():
+        ws = ROOT / "workshops" / folder
+        for filename in ("WORKSHOP.md", "HINTS.md", "init_workshop.py", "probe.py", "check.py", "test_check.py"):
+            assert (ws / filename).is_file()
 
 
 
@@ -93,3 +100,11 @@ def test_milestone_titles_in_built_index() -> None:
     for n, label in [(4, "publish your first repo"), (8, "ship Project A")]:
         match = re.search(fr'id="c{n}-m".*?<a [^>]+>(.*?)</a>', page, re.S)
         assert match and match[1] == label
+
+    for n, (folder, _) in WORKSHOPS.items():
+        assert page.index(f'id="c{n}-w"') < page.index(f'id="c{n}-m"')
+        for suffix in ("", "-hints"):
+            link = f"dist/notes/workshop-{folder}{suffix}.html"
+            assert f'href="{link}"' in page and (ROOT / link).is_file()
+        brief = read(f"workshops/{folder}/WORKSHOP.md")
+        assert len(re.findall(r"^## [1-6]\.", brief, re.M)) == 6

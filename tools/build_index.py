@@ -17,8 +17,13 @@ DIST, NOTES = ROOT / "dist", ROOT / "dist" / "notes"
 NOT_TERMS = set("""all every local not once one right row columns properties relative paired increasing
 steps done when keep as evidence from the left always log you are ready if symmetric shape cosine""".split())
 
-# Project stages that start after a chapter: chapter -> (folder, stage, short title)
-PROJECTS = {3: ("a", 1, "Build your own test for a language model")}
+# Project stages and workshops that start after a chapter:
+# chapter -> (folder, stage, short title) for projects; (folder, short title) for workshops
+PROJECTS = {3: ("a", 1, "Build your own test for a language model"),
+            5: ("a", 2, "Compare two models on the same questions"),
+            8: ("a", 3, "Fix one mistake, measure it once, ship it")}
+WORKSHOPS = {4: ("w1", "Terminal, Git, debugger and packaging (draft)"),
+             8: ("w2", "Configuration, logs, API, Docker and CI (preview after A2)")}
 
 # What a reader may type -> part of the title that answers it
 ALIASES = {"mle": "maximum likelihood", "ab test": "is model a better", "a/b test": "is model a better",
@@ -181,16 +186,24 @@ def chapter_html(c: dict) -> str:
             steps += step("c5-part2", "Part 2 test",
                           f'<a class="go" href="{c["url"]}#part-2-test">Part 2 test, 60 minutes</a> '
                           '<a class="side" href="dist/notes/skip-test-2.html">Answers</a>')
-        if c["milestone"]:
-            if n == 8:
-                where = c["url"] + "#milestone-m2"
-            steps += step(f"c{n}-m", "milestone", f'<b class="mile">Milestone:</b> <a class="go" href="{where}">{e(c["milestone"])}</a>')
+        if n in WORKSHOPS:
+            folder, goal = WORKSHOPS[n]
+            name = f"dist/notes/workshop-{folder}"
+            steps += step(f"c{n}-w", "workshop", f'<b class="mile">Workshop {folder[1:]}:</b> '
+                          f'<a class="go" href="{name}.html">{e(goal)}</a><div class="tools"><a href="{name}-hints.html">Hints</a>'
+                          f'<button data-copy="python workshops/{folder}/init_workshop.py $repo">Copy init command</button>'
+                          f'<button data-copy="python workshops/{folder}/check.py $repo">Copy check command</button></div>')
         if n in PROJECTS:
             folder, stage, goal = PROJECTS[n]
             name = f"dist/notes/project-{folder}{stage}"
             steps += step(f"c{n}-p", "project", f'<b class="mile">Project {folder.upper()}, stage {stage}:</b> '
                           f'<a class="go" href="{name}.html">{e(goal)}</a><div class="tools"><a href="{name}-hints.html">Hints</a>'
-                          f'<button data-copy="python projects/{folder}/check.py ">Copy check command</button></div>')
+                          f'<button data-copy="python projects/{folder}/check.py {f"--stage {stage} " if stage > 1 else ""}">'
+                          'Copy check command</button></div>')
+        if c["milestone"]:  # after the project stage, which the milestone needs (A3 before M2)
+            if n == 8:
+                where = c["url"] + "#milestone-m2"
+            steps += step(f"c{n}-m", "milestone", f'<b class="mile">Milestone:</b> <a class="go" href="{where}">{e(c["milestone"])}</a>')
         steps += (f'<li class="after"><details><summary>Answers, for after you have tried</summary>'
                   f'<a href="{c["answers"]}">Written answers</a> <a href="{c["grid"]}">Investigation report</a> '
                   f'<a href="{c["solved"]}">Solution code in VS Code</a></details></li>')
@@ -208,8 +221,17 @@ def main() -> None:
     note("OUTLINE.md", "outline", "Outline")
     for folder, stage, _ in PROJECTS.values():
         label = f"Project {folder.upper()}, stage {stage}"
-        note(f"projects/{folder}/STAGE{stage}.md", f"project-{folder}{stage}", label)
+        brief = note(f"projects/{folder}/STAGE{stage}.md", f"project-{folder}{stage}", label)
         note(f"projects/{folder}/HINTS{stage}.md", f"project-{folder}{stage}-hints", f"{label}: hints", hints=True)
+        if (ROOT / "projects" / folder / f"TRIAL{stage}.md").is_file():  # our trial, linked from the brief's end
+            note(f"projects/{folder}/TRIAL{stage}.md", f"project-{folder}{stage}-trial", f"{label}: our trial")
+            page = ROOT / brief
+            page.write_text(page.read_text(encoding="utf-8").replace(
+                f'href="TRIAL{stage}.md"', f'href="project-{folder}{stage}-trial.html"'), encoding="utf-8")
+    for folder, _ in WORKSHOPS.values():
+        label = f"Workshop {folder[1:]}"
+        note(f"workshops/{folder}/WORKSHOP.md", f"workshop-{folder}", label)
+        note(f"workshops/{folder}/HINTS.md", f"workshop-{folder}-hints", f"{label}: hints", hints=True)
     e, written = html.escape, {c["n"] for c in chapters}
 
     search = []  # kind, text shown, address, extra words to match, detail
@@ -223,7 +245,14 @@ def main() -> None:
         if c["n"] in PROJECTS:
             folder, stage, goal = PROJECTS[c["n"]]
             search.append(["Project", f"Project {folder.upper()}, stage {stage}: {goal}", f"dist/notes/project-{folder}{stage}.html",
-                           "evaluation evals benchmark ollama local model questions project", f"After {tag}"])
+                           "evaluation evals benchmark ollama local model questions project",
+                           f"After {tag}" + (" and Workshop 2" if c["n"] in WORKSHOPS else "")])
+        if c["n"] in WORKSHOPS:
+            folder, goal = WORKSHOPS[c["n"]]
+            search.append(["Workshop", f"Workshop {folder[1:]}: {goal}", f"dist/notes/workshop-{folder}.html",
+                           "workshop git pdb packaging terminal bisect" if folder == "w1" else
+                           "workshop docker ci api logging http configuration",
+                           f"After {tag}" + (" and A2" if folder == "w2" else "")])
         search += [["Symptom", plain(s), link, plain(cause), plain(cause)] for s, cause, link in c["symptoms"]]
         search += [["Exercise", f'{x["id"]} {plain(x["html"])}', f"#chapter-{c['n']}", "", tag] for x in c["exercises"]]
         search += [["Coding", t, f"#chapter-{c['n']}", "timed coding interview", f"{m} minutes, {tag}"] for t, m in c["timed"]]

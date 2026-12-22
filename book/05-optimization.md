@@ -420,7 +420,15 @@ Before Part 2, check that you can do these four things without notes:
 
 If one of them fails, redo that chapter's stream challenge before moving on. Everything that follows is built on these four.
 
-After Chapter 5 and A1, start A2 when its brief is available. Compare the two systems on paired questions. Check internship deadlines now and update your list monthly. See the milestones in `OUTLINE.md`.
+::: {.milestone title="Project A, stage 2: is the difference real?"}
+**You are ready if** the checker accepts your stage 1, you still have its 200 raw answers, and you have done Exercise 3.5.
+
+A second model answers the same questions. You pair the answers, decide whether the difference is real, read the questions on which the two disagree, and estimate how many questions a smaller difference would need. You also build harder questions, kept apart, and seal a set of questions for stage 3 that nobody may open.
+
+**Start here:** `projects/a/STAGE2.md`, linked under Chapter 5 in `index.html`. Reserve 12 project hours, plus a few hours of the laptop running models while you do something else.
+:::
+
+Check internship deadlines now and update your list monthly. See the milestones in `OUTLINE.md`.
 
 ## 5.17 Before Part 2 {#part-2-test}
 

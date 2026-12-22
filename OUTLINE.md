@@ -4,7 +4,7 @@ Can you take unfamiliar records, define the decision, find a leak, defend a base
 
 **E** means essential. **S** means specialization. Do E in order. Choose one depth extension after Part 5. You can skip any S chapter without losing a prerequisite. Within chapters do the core exercises first. Optional problems add depth. Plan for one RTX 4070 Laptop GPU with 8 GB of memory. Shrink the model or task before cutting controls.
 
-Chapters 0 through 8 and Project A stage 1 exist. Everything later, both workshops and the other project stages are specifications until released. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
+Chapters 0 through 8, A1, A2 and A3 exist. Both workshops are under independent review. Later chapters and the other project stages are specifications. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
 
 ## How to work
 
@@ -30,9 +30,9 @@ Follow Chapter 0. Predict numbers, derive results, implement the core yourself, 
 **Project A: evaluate a model on questions about prices.**
 
 - A1 after 3. Write a loader, generate 200 questions with computed answers and score a local model. Report an interval and explain 20 mistakes. Use projects/a/STAGE1.md. Treat the AI-built Morocco by the Numbers assistant as a black box. Never copy its loader, questions or checks.
-- A2 after A1 and 5. Compare two systems on identical questions, estimate paired uncertainty and inspect disagreements. Keep the original mix separate from harder questions. Estimate the sample size needed to resolve a useful difference.
+- A2 after A1 and 5. Compare two systems on identical questions, estimate paired uncertainty and inspect disagreements. Keep the original mix separate from harder questions. Estimate the sample size needed to resolve a useful difference. Seal held-out questions for A3 by SHA-256 and resume one interrupted run. Use projects/a/STAGE2.md.
 - **Workshop 2 (E)** after 8 and A2. Add configuration, logs, an API, a loader-to-scorer integration test, Docker and CI. Review a change, reproduce a failure locally and in CI, and have a peer follow the setup.
-- A3 after Workshop 2. Fix a frequent error. Evaluate once on untouched questions. Report the effect and uncertainty even if the fix fails. Ship at M2.
+- A3 after Workshop 2. Fix a frequent error on development questions with counted looks. Commit the plan, then evaluate once on the sealed questions. Report the paired effect and uncertainty even if the fix fails. Ship at M2. Use projects/a/STAGE3.md.
 
 ## Part 3. Real data
 
@@ -141,9 +141,9 @@ These are unmeasured planning allowances. Allocate each hour once. A project rep
 | Activity | Hours | Basis |
 |---|---:|---|
 | Chapter study | 555 | 37 essential numbered chapters after 0 at 15 each including exercises, investigation, timed work and recall |
-| Setup and workshops | 21 | Chapter 0 and entry test 5, workshops 8 each |
+| Setup and workshops | 36 | Chapter 0 and entry test 5, Workshop 1 12, Workshop 2 19 (including 1 to install Docker), peer handoff and delayed recall |
 | Checks and retries | 24 | Part tests, data gate, Gates 1–3 and retries |
-| M1 and A | 45 | Package 7, A1 13, A2 10, A3 15 |
+| M1 and A | 50 | Package 7, A1 13, A2 12, A3 18 |
 | D | 41 | Audit 5, features and splits 8, models 8, packaging 6, drills 5, report 3, three monthly runs at 2 each |
 | B and C | 95 | B 45 including reproduction, C 50 including deployment and maintenance |
 | Flagship | 84 | Environment 16, pilot 8, experiments 40, analysis and publication 20 |
@@ -151,6 +151,6 @@ These are unmeasured planning allowances. Allocate each hour once. A project rep
 | Inference additions | 10 | Extra essential study 7 and Project C comparison 3 |
 | Reserve | 60 | Debugging overruns, interruptions and delays |
 
-**Total estimate 1,010 hours** including 607 study and checks, 268 building, 75 outside and 60 reserve. At 15 available hours this is about 68 active weeks before specialization. It says nothing about your graduation date. Compare remaining hours with real capacity and flag a shortfall early.
+**Total estimate 1,030 hours** including 622 study and checks, 273 building, 75 outside and 60 reserve. At 15 available hours this is 69 active weeks rounded up before specialization. It says nothing about your graduation date. Compare remaining hours with real capacity and flag a shortfall early.
 
-Choose a depth track after Part 5. Budget another 25 hours for reading, three harder exercises and one extension in evaluation, RL, interpretability or inference. Add 15 per S chapter taken (20, 25, 30, 34). Allow another 5 hours for all inference specialization additions. One extension with all four S chapters and those additions gives 1,100 hours. Price extra hardware, Lean or multi-machine work separately after a pilot. No exercise here replaces real cluster experience, mentors or external review.
+Choose a depth track after Part 5. Budget another 25 hours for reading, three harder exercises and one extension in evaluation, RL, interpretability or inference. Add 15 per S chapter taken (20, 25, 30, 34). Allow another 5 hours for all inference specialization additions. One extension with all four S chapters and those additions gives 1,120 hours. Price extra hardware, Lean or multi-machine work separately after a pilot. No exercise here replaces real cluster experience, mentors or external review.

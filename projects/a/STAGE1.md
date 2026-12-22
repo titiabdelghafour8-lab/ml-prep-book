@@ -191,4 +191,4 @@ The repository, the number with its interval, one wrong answer in *your own* tes
 
 ## Next
 
-Stage 2 comes after Chapter 5: a second system answers the same questions, and you decide whether the difference is real. Keep every raw answer, because you will need them. Do not improve the prompt yet. That is stage 3, and it needs questions that you have not looked at.
+Stage 2 (`projects/a/STAGE2.md`) comes after Chapter 5: a second system answers the same questions, and you decide whether the difference is real. Keep every raw answer and its `done_reason`, because you will need them. Do not improve the prompt yet. That is stage 3, and it needs questions that you have not looked at.

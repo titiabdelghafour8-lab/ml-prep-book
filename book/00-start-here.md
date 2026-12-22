@@ -78,6 +78,8 @@ git switch -c my-answers
 If `pytest` is not found, write `python -m pytest` instead.
 :::
 
+The two commands are not identical: `python -m pytest` also puts the current folder on Python's search path `sys.path`, so it can import a package from that folder that plain `pytest` cannot find. Workshop 1 (step 1) depends on this difference.
+
 ## 0.5 Which chapters can you skip?
 
 Take this test before you start: 90 minutes, pen and paper, no computer and no notes. There are three questions per chapter. Answers are in `solutions/part1/SKIP_TEST.md`.

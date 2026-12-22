@@ -454,7 +454,7 @@ Do these a few days after the section, timed and without AI. The study plan [Bui
 Explain each line as you write it. If you run out of time, note where you stopped, reread that section, and try again in three days.
 
 ::: {.milestone title="Milestone M1: publish your first repo"}
-**You are ready if** you have finished Workshop 1, passed the stream challenge and can answer questions 1 to 4 above. If the workshop is still in preparation, keep your engine and return to M1 when it is ready.
+**You are ready if** you have finished Workshop 1 including the peer handoff and delayed check (`workshops/w1/WORKSHOP.md`, linked under Chapter 4 in `index.html`), passed the stream challenge and can answer questions 1 to 4 above.
 
 **Steps**
 

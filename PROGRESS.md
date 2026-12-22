@@ -56,8 +56,8 @@ Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").
 | Stage | Started | Finished | Hours | Result, with its interval | Rewritten from an empty file on |
 |---|---|---|---|---|---|
 | A1: your own test for a model | | | | | |
-| A2 paired comparison | | | | | |
-| A3 release | | | | | |
+| A2 paired comparison (`projects/a/STAGE2.md`; result is B − A with its paired interval; sealed SHA-256 noted) | | | | | |
+| A3 release (`projects/a/STAGE3.md`; result is fix − baseline on the sealed set with its paired interval; looks counted; plan commit and M2 post linked) | | | | | |
 | D monthly forecast | | | | | |
 | B GPT reproduction | | | | | |
 | Flagship SQL | | | | | |
@@ -80,7 +80,7 @@ Copy a row for each activity. Use Chapter 0 categories, record each hour once an
 
 ## Milestones and gates
 
-Use OUTLINE.md for unlocks and pass conditions. Record who reviewed the work, what changed and the next attempt for any missed condition.
+Use OUTLINE.md for unlocks and pass conditions. For each workshop log hours, hints, a failed run, peer response and the one-week unaided retry. Keep Workshop 2 open until A2, hosted CI and Docker evidence are complete. Record who reviewed the work, what changed and the next attempt for any missed condition.
 
 | Checkpoint | Date | Evidence or result | Feedback and response | Retry |
 |---|---|---|---|---|

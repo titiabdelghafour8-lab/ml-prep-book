@@ -558,7 +558,7 @@ Do these a few days after the section, timed and without AI. The study plan [Cra
 ## 8.15 From a score to a release
 
 ::: {#milestone-m2 .milestone title="Milestone M2: ship Project A"}
-**Ready when** you can defend the comparison in A2, have completed Workshop 2 and have tested the A3 change on untouched questions. Only A1 is available so far. Until the remaining briefs are released, keep the evaluation data and raw answers, and leave M2 open.
+**Ready when** you can defend the comparison in A2, have completed Workshop 2 (`workshops/w2/WORKSHOP.md`, linked under Chapter 8 in `index.html`) and have tested the A3 change on untouched questions. A1, A2 and A3 are available (`projects/a/STAGE3.md`). The A3 checker reads your files only: the container run by a peer and the post are checked by people, so M2 stays open until both are done.
 
 1. Freeze the question mix, decision rule, scorer and system versions. Keep hard diagnostic questions separate.
 2. Ask someone to run the container and the integration test from a clean checkout using the README. Fix any step that needed your help.
