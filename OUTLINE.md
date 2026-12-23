@@ -4,7 +4,7 @@ Can you take unfamiliar records, define the decision, find a leak, defend a base
 
 **E** means essential. **S** means specialization. Do E in order. Choose one depth extension after Part 5. You can skip any S chapter without losing a prerequisite. Within chapters do the core exercises first. Optional problems add depth. Plan for one RTX 4070 Laptop GPU with 8 GB of memory. Shrink the model or task before cutting controls.
 
-Chapters 0 through 8, A1, A2 and A3 exist. Both workshops are under independent review. Later chapters and the other project stages are specifications. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
+Chapters 0 through 11, both workshops, Project A and Project D exist. Later chapters and the other project stages are specifications. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
 
 ## How to work
 
@@ -40,7 +40,7 @@ Follow Chapter 0. Predict numbers, derive results, implement the core yourself, 
 10. E Reliable pipelines: after 9, use pandas, Parquet and DuckDB to validate units, duplicates, gaps and schema changes, version snapshots, interrupt an incremental import and verify an identical rerun
 11. E Applied ML and forecasting: after 6–10, compare a scikit-learn pipeline with hand ridge, reconcile scaling, intercepts and penalties, then fit a boosting library and test rolling cutoffs with delayed features
 
-**Project D: run a monthly price forecast.** After 11, reuse your A1 loader. Name the user, release date, horizon, allowable inputs and cost of error. Audit publication lag, revisions, missing series and redistribution rights before choosing data. Test a three-month horizon against actual release dates. Label a latest-only history a retrospective backtest. Archive every new vintage. Trial a second, messier source and inject known faults.
+**Project D: run a monthly price forecast.** Stage 1 (projects/d/STAGE1.md) after 10, stages 2 and 3 after 11. Reuse your A1 loader. Name the user, release date, horizon, allowable inputs and cost of error. Audit publication lag, revisions, missing series and redistribution rights before choosing data. Test a three-month horizon against actual release dates. Label a latest-only history a retrospective backtest. Archive every new vintage. Trial a second, messier source and inject known faults.
 
 Keep whole dates together. Tune on earlier origins, seal the last period and perturb future records to test every earlier feature. Compare last available value, regularized linear regression and boosted trees by MAE in index points. State weighting, city and category errors and uncertainty across dates allowing for overlapping windows. Keeping the baseline earns full credit with evidence.
 
@@ -144,7 +144,7 @@ These are unmeasured planning allowances. Allocate each hour once. A project rep
 | Setup and workshops | 36 | Chapter 0 and entry test 5, Workshop 1 12, Workshop 2 19 (including 1 to install Docker), peer handoff and delayed recall |
 | Checks and retries | 24 | Part tests, data gate, Gates 1–3 and retries |
 | M1 and A | 50 | Package 7, A1 13, A2 12, A3 18 |
-| D | 41 | Audit 5, features and splits 8, models 8, packaging 6, drills 5, report 3, three monthly runs at 2 each |
+| D | 41 | Stage 1 14, stage 2 14, stage 3 10, three monthly runs at 1 each. The data gate is under checks |
 | B and C | 95 | B 45 including reproduction, C 50 including deployment and maintenance |
 | Flagship | 84 | Environment 16, pilot 8, experiments 40, analysis and publication 20 |
 | Outside work | 75 | Papers 20, open source 20, external feedback and writing 12, applications 15, mocks including Gate 4 and follow-up 8 |

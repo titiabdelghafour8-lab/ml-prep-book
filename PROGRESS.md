@@ -49,6 +49,7 @@ Part 1 test: first try __ / 15 on ____, second try __ / 15 on ____
 Part 2 test (Section 5.17): first try __ / 9 on ____, second try __ / 9 on ____
 
 Part 3 readiness (Section 8.16): __ / 4 on ____. Retry and evidence ____
+Part 3 test (Section 11.17): __ / 9 before, __ / 9 after, on ____. Retry and evidence ____
 
 ## Projects
 Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").
@@ -59,6 +60,9 @@ Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").
 | A2 paired comparison (`projects/a/STAGE2.md`; result is B − A with its paired interval; sealed SHA-256 noted) | | | | | |
 | A3 release (`projects/a/STAGE3.md`; result is fix − baseline on the sealed set with its paired interval; looks counted; plan commit and M2 post linked) | | | | | |
 | D monthly forecast | | | | | |
+| D1 table and import (`projects/d/STAGE1.md`; result is the balance of the import, the lag and its evidence) | | | | | |
+| D2 backtest (`projects/d/STAGE2.md`; result is the gain over the last value on the sealed months with its block interval, and the decision) | | | | | |
+| D3 monthly run (`projects/d/STAGE3.md`; clean checkout, one refusal, one restore; then three months of records) | | | | | |
 | B GPT reproduction | | | | | |
 | Flagship SQL | | | | | |
 | C server | | | | | |

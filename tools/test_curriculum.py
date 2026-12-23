@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from tools.build_index import PROJECTS, WORKSHOPS, read_outline
+from tools.build_index import PROJECTS, STAGES, WORKSHOPS, read_outline
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,7 +49,7 @@ def test_budget_and_week_examples() -> None:
     essential = sum(n > 0 and t.startswith("E ") for p in read_outline()
                     for n, t in p["chapters"])
     assert hours == [essential * 15, 5 + 12 + 19, 24, 7 + 13 + 12 + 18,
-                     35 + 3 * 2, 45 + 50, 16 + 8 + 40 + 20,
+                     14 + 14 + 10 + 3 * 1, 45 + 50, 16 + 8 + 40 + 20,
                      20 + 20 + 12 + 15 + 8, 7 + 3, 60]
     assert sum(hours[:3]) + 7 == 622 and sum(hours[3:7]) + 3 == 273
     assert f"Total estimate {sum(hours):,} hours" in budget
@@ -65,7 +65,7 @@ def test_budget_and_week_examples() -> None:
 def test_only_released_stages_have_links() -> None:
     written = {int(p.name[:2]) for p in (ROOT / "book").glob("[0-9][0-9]-*.md")}
     assert set(PROJECTS) <= written
-    for folder, stage, _ in PROJECTS.values():
+    for folder, stage, _ in STAGES:
         project = ROOT / "projects" / folder
         for filename in (f"STAGE{stage}.md", f"HINTS{stage}.md", "check.py", "test_check.py"):
             assert (project / filename).is_file()

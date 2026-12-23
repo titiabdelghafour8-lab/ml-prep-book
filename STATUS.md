@@ -6,7 +6,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 |---|---|---|---|---|
 | 1 | 0 to 5 | yes | reviewed and regression checked | yes |
 | 2 | 6 to 8 | yes | all three reviewed and corrected; the corrections reviewed by Claude, 2026-12-15 | yes, M2 release pending |
-| 3 | 9 to 11 | planned | pending | no |
+| 3 | 9 to 11 | yes, with Project D and the data gate | all reviewed by a second reader and corrected; corrections rechecked by Astra, 2026-12-23 | yes |
 | 4 | 12 to 16 | planned | pending | no |
 | 5 | 17 to 25 | planned | pending | no |
 | 6 | 26 to 30 | planned | pending | no |
@@ -22,7 +22,7 @@ The user approved REVISION_PLAN.md and started the implementation. Follow REVISI
 1. Step 1 completed. Curriculum, workload and written references migrated and tested. Preserve chapter IDs 0–8, existing progress and the browser storage key.
 2. Step 2 completed. Part 2 closes with the entry and exit test in §5.17, solutions/part2/SKIP_TEST.md and §§8.15–8.16. M2 is a student release milestone. A1, A2 and A3 now exist; M2 itself stays open until a learner's peer run and post are done. The inference addendum is reflected in OUTLINE.md. No engine has been installed.
 3. Step 3 completed on 2026-12-22. Workshops 1 and 2 were reviewed independently and fixed; W2's Docker path was run. A2 (trialled 2026-12-19) and A3 (trialled 2026-12-20 to 22: one model, two prompt versions, 600 sealed questions, decision keep) have briefs, hints, our trials and tested checkers, and are registered in the index; A3 was reviewed independently and fixed. Hosted CI, a human peer and learner times remain unverified.
-4. Write Part 3, trial Project D and the data gate, then continue Parts 4–8. Before writing D check release lags, rights, data vintages and a messier source. Never publish the trial solution. The local PyTorch environment is .venv/Scripts/python.exe for the 8 GB GPU.
+4. Step 4: Part 3 is written, Project D is trialled privately and its briefs, checker and data gate are written (2026-12-23). Astra reviewed Chapters 10 and 11, Project D and the gate on 2026-12-23, and all 11 findings are fixed. Astra rechecked the fixes and named two last edge cases, fixed the same day. Part 3 is closed. Next: Part 4 (Chapters 12 to 16), when the user asks. Before writing D check release lags, rights, data vintages and a messier source. Never publish the trial solution. The local PyTorch environment is .venv/Scripts/python.exe for the 8 GB GPU.
 
 ## Part 2 briefs
 
@@ -69,3 +69,42 @@ Part 2 uses numpy, scipy and matplotlib. scikit-learn may appear only to check o
 **Investigation idea:** a model is excellent offline and poor online. The cause is a group or time leak that is not visible in any single column.
 **Exercise ideas:** AUC in O(N log N) with ties, and its interval by bootstrap over groups; a grouped, stratified splitter; the best threshold under costs with an abstain option; a broken evaluation script with three leaks; estimating accuracy on new data from confidence.
 **Closes Part 2:** milestone M2, and the checks before Part 3.
+
+## Part 3 briefs (kept as a record; the chapters are written)
+
+**The thread of the part.** Every program in it runs without an error, and some of them are wrong. Each chapter teaches how a wrong answer looks from the outside, and the check that exposes it. One synthetic price world serves all three chapters (`code/ch09/pricebook.py`, seeded, no real data): series (city, product), one observation per series and month, publication dates, revisions, late rows, missing months. The shape resembles the reader's own Project A file, and nothing in it helps to solve Project D. Months are integers, `12 * year + month - 1`, so that a difference is a number of months.
+
+**Rights and installs.** Chapter 9 uses only the standard library (`sqlite3`, 3.49 here) and numpy. Chapter 10 needs `duckdb` and `pyarrow`, Chapter 11 a boosting library: put them in `.venv`, and say in the chapter how the reader installs them.
+
+### Chapter 9. SQL and databases (`09-sql`)
+**Question of the chapter:** how do you ask a question of a million records, and how do you know that each fact was counted once, and that it was known at the time?
+**Builds on:** groups and hashing by hand (Chapter 1), counting and expectations (3.2), leaks (8.3), the readiness check of 8.16. The reader wrote no SQL in this book yet. Teach it from zero, but fast, and go as deep as an interview at a top lab.
+**Must contain**
+- The problem: one small question, a few queries that all run, different answers. The reader sees which are wrong only at the end of the chapter.
+- What one row means (the *grain*), keys, foreign keys, constraints, why a fact is stored once. SQLite traps, shown: foreign keys are off by default, a text primary key accepts several NULLs, types are loose without `STRICT`.
+- SELECT to HAVING in the order in which it is evaluated. NULL and three-valued logic, shown failing: `<>`, `NOT IN` with a NULL, `count(*)` against `count(x)`, `avg`.
+- Joins from first principles: a filtered product. Derive the size $\sum_v n_A(v)\,n_B(v)$ with a small example first, then what a duplicate key does to a SUM (fan-out), and two one-to-many joins from one parent. Write a nested-loop and a hash join in Python (the core from scratch, as everywhere in this book), count the comparisons, then compare with SQLite. Left, semi and anti joins. A condition in `WHERE` that turns a left join into an inner one. The checks: rows before and after, and uniqueness of the key.
+- CTEs to name steps. A recursive CTE that builds the calendar of months.
+- Window functions: partition, order, frame. How they differ from GROUP BY. Ties and the default frame (`RANGE`), shown giving a wrong running total. `row_number` for the latest version. **`lag` returns the previous row, not the previous month**: show the wrong change across a missing month, then two repairs (join on month - 1, or the calendar), and when each is right.
+- What was known on a date: as-of queries over revisions. Build a small training table with lags, each known at its origin. Test it by changing the future: no earlier feature may move. Measure what the leak is worth in this world. This is the "time" leak of 8.3 in the form in which it reaches real projects.
+- Why a query is slow: pages and B-trees, the height derived, `EXPLAIN QUERY PLAN` read line by line, composite index order (leftmost prefix), covering index, a function around a column, what an index costs on writes, when a scan is the right plan. Measure work with the progress handler (virtual machine steps: repeatable), not with a clock, and say what steps do not measure (disk reads).
+- Writing safely: a transaction interrupted half-way with and without `with db:`, upsert, parameters against injection, a read-only connection for SQL that a model wrote. Mention that isolation between writers comes in Chapter 33.
+- A mistakes table, and "in production": rows against columns (Chapter 10), other dialects (say what differs in PostgreSQL only after opening its documentation), migrations, least privilege.
+**Investigation:** *prices always start to fall last month.* A dashboard reads the latest rows of each month. Every month it shows a drop in the newest months, and a month later the drop is gone. The hidden cause: rows arrive late, and the ones with a rise arrive later, so the missing rows are not random. The reader must rebuild what the dashboard showed on past dates, separate a real fall, fewer rows at random, a change in the mix of series, and arrival that depends on the value, and propose a remedy with its cost. A matched-series comparison must not be enough to repair it. Do not tell them that dates of publication matter.
+**Exercise ideas (change them if a better one appears):** on paper, join sizes, NULL truth tables, tree heights and a plan to read; five queries against random databases with a Python oracle; the longest run without a gap in each series (gaps and islands); a point-in-time training table, tested by changing the future; a broken monthly report with three independent bugs (fan-out, a left join undone, a lag across a gap); choose at most two indexes so that four given queries stop scanning; on paper, read three stories and name the grain, the bug and the check; hard: given a schema and two queries, find a small database on which they disagree (the idea behind checking generated SQL on several databases, needed by the flagship).
+**Stream challenge:** one new schema, such as events of users in an application. Sessions with a time limit, features known at the end of each session, and a label from after it, in one query. Exact duplicates are in the data. The tests change the future and use random databases.
+**Sources to open:** the SQLite documentation (NULL handling, window functions, query planner, foreign keys, STRICT tables, limits), PostgreSQL where named, *Use The Index, Luke*, the paper on distilled test suites for text-to-SQL (Zhong et al., 2020). TensorTonic has SQL problems (joins, self join, NULL handling, conditional aggregation, row number, lag and lead, running totals, subqueries, lag features).
+**Belongs elsewhere:** dataframes, Parquet, DuckDB, validation of files, snapshots, incremental imports (10), models, rolling backtests (11), replication and isolation (33), the text-to-SQL environment (flagship).
+
+### Chapter 10. Reliable pipelines (`10-pipelines`)
+**Question:** a new file arrives every month. How do you know that the table is still right, and that running the import twice, or half of it, changes nothing?
+**Builds on:** Chapter 9 (keys, grain, transactions, as-of), Workshop 2 (configuration, logs), fingerprints (Project A).
+**Must contain:** pandas for someone who knows NumPy and SQL (index alignment, `merge` with `validate=`, long and wide, missing values and types, the pandas 3 rules on copies, checked on the installed version); column storage derived from what a query reads, Parquet (row groups, statistics, dictionary encoding) measured against CSV; DuckDB on files. Checks on a file: schema, types, units, duplicates, ranges, gaps, volume, and quarantine with a reason for every excluded row. A schema change and a silent change of unit. Snapshots by content hash and a manifest, raw data never edited. An import that is atomic and idempotent, killed at each step and run again: prove equal output by hash. Backfill of a late row. Lineage from a number back to its file.
+**Belongs elsewhere:** models (11), drift monitoring and schedulers in production (36), queues and retries (33).
+
+### Chapter 11. Applied ML and forecasting (`11-forecasting`)
+**Question:** your model beats the last value by 5%. Is that true, would it have been true last year, and is it worth running?
+**Builds on:** ridge and cross-validation (6), boosting (7.4), evaluation (8), as-of tables (9.7), snapshots (10).
+**Must contain:** scikit-learn `Pipeline` and `ColumnTransformer`, what each step learns and where; the reader's ridge of Chapter 6 against `Ridge`, reconciled to rounding (scaling, intercept, the penalty with and without N); unseen categories; a boosting library against the booster of Chapter 7, its defaults, missing values, early stopping without a leak. Forecasting: horizon and release delay, direct and recursive, seasonal baselines, level against change as a target, rolling origins, MAE and what it rewards when most changes are zero, uncertainty over dates when windows overlap (blocks of origins). When keeping the baseline is the right decision, and how to write it. Saving a model with its preprocessing, and loading it safely.
+**Belongs elsewhere:** Project D's own data and results (never shown), networks (12 on), online experiments (36).
+**Closes Part 3:** skip test and catch-up table, the data gate, the link to Project D.

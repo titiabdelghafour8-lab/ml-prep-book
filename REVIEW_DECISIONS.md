@@ -234,3 +234,38 @@ Report kept outside the repository (session scratch, `a3_review.md`). Accepted a
 - Brief: invented headline sentence no longer mirrors the trial; Rule 4 separates looks from checks; Step 1 says where the disagreement rate comes from; stage-2 version names kept; raw file names and fields given; `sealed` block wording; format fixes may add a parser; laptop 5 to 6 hours; question 3 no longer refers to a next stage; the fix example no longer gives away the trial's fix.
 - Trial: ceiling 1.5 points (the plan's 2 counted a wrong cell); "at least 4 of 12"; the server updated during the harder development run; the sealed disagreement rate (5.5% against 3.5% planned) added as a lesson.
 Not changed: a resumed run named in `interrupted_runs` is not checked against a log (no log format is prescribed); N instead of N−1 at N = 600 is not detectable and needs no fix; hint 5.2 and question 2 stay, as general cases of slice against total.
+
+## Chapter 9 review by an independent reviewer, 2026-12-22 (84/100)
+
+Every finding was reproduced before the fix. Report kept outside the repository (session scratch, `rev09_report.md`).
+- **Wrong, fixed.** Section 9.7 "change the future" only added versions 99 months later, so a query that reads one month too far passed with 0 series moved although it lowers the error by 31%. The section now shows this leak pass the first test, then removes the future (`DELETE ... published > :now`), which catches all three. ANSWERS 9.7 and question 6 changed. The tests of exercise 9.4 caught an origin + 1 leak already.
+- **Wrong, fixed.** The challenge's step limit rejected a correct query and the starter stated no cost: now 5,000 rows.
+- **Wrong, fixed.** PostgreSQL accepts a column outside `GROUP BY` when the group is the table's primary key.
+- **Medium, fixed.** The reference of 9.8 read `0.5` as 0 and 5 and ignored constants of the schema. Two regressions added; 8 seeds find all 15 differences.
+- **Confusing, fixed.** Parameters, correlated inner queries, `UNION ALL`, `SELECT DISTINCT` for copies, joins on `<=` (hint).
+- **Minor, fixed.** Aggregates and NULL, what `with bank:` rolls back, skip-scan after `ANALYZE`, lowercase `create index`. The clock cannot separate O(sqrt N) from O(log N) in `RangeSums`: the text asks for the cost out loud.
+
+## Part 3 review by Astra, 2026-12-23 (Chapter 10 80/100, Chapter 11 82/100, Project D and gate 76/100, provisional)
+
+All 11 findings were reproduced (finding 1 by reading the code first, then by a test) and accepted. Each one has a regression test, except the two that only concern text.
+
+| Finding | Decision and change |
+|---|---|
+| 1. A forecast for no planned city passed D3 | Fixed. The run needs a row for every place and code of the plan that has a value by then. STAGE3 says so. Four tests with fresh hashes: a city, a good, one series, only the country |
+| 2. Unit changes invented and missed | Fixed, and the task was ambiguous: "wrong by any factor" allows two explanations of one series. Now a wrong value is wrong by a factor of 4 or more, which makes the answer unique. New solution from neighbouring steps. Both examples and their mirror images are tests, and random steps go up to a factor of 1.98. Hints rewritten |
+| 3. Unsigned integers wrap in 11.4 | Fixed, with tests for `uint8` and `int8` |
+| 4. An empty training column broke the export in 11.6 | Fixed: names, fills and weights follow the columns that the imputer kept. Tested for the first and a middle column, with an unseen kind |
+| 5. The gate accepted changed input files | Fixed: header and rows of all four files are compared. Three tests |
+| 6. One part with a key twice was never compacted | Fixed in the solution, the brief and the tests, with kills at every step and a third call without changes |
+| 7. The answer key took the median for constant | Fixed in question 5, its answer (with the counterexample), Section 10.5 and the answers of Chapter 10. The alarm has a threshold now |
+| 8. Week 0 with unsigned origins in 11.2 | Fixed, also for empty input |
+| 9. Reversed or mixed ends of an interval | Fixed: low may not be above high, and both ends must fit the same method |
+| 10. A `#` in a path opened another database | Fixed with `as_uri()` in Section 9.9. The test checks the file that was opened and the refusal to write |
+| 11. The limit of 10.2 was impossible for short lists | Fixed: 20 bytes on top of each limit |
+| Unsure: baseline without error in 11.4 | Clarified: on every date the baseline has some error |
+
+The old solutions were run against the new tests: all are caught. Not covered by this review, in its own words: every derivation, every exercise solved blind, every figure, every source, a learner's time.
+
+**Recheck by Astra, 2026-12-23.** Two minor cases were left, both reproduced and fixed with tests:
+- 10.3 overflowed for values such as 1e-300 and 1e300: the solution now subtracts logarithms and never divides.
+- 11.4 lost integers above 2**53, so a gain of 50% was reported as 100%: integer errors are computed exactly, also for a mix of signed and unsigned types.

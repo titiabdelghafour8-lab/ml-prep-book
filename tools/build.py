@@ -6,6 +6,7 @@
 Chapter files can use:
   {{snip code/ch04/value.py#value}}   insert a marked region of a tested source file
   ```{.python .run}                   run the block, then show what it printed
+  ```{.sql .run}                      run one SQL statement on `db` with the chapter's `show(db, sql)`
 """
 import contextlib
 import io
@@ -29,13 +30,16 @@ def snippet(match: re.Match) -> str:
 
 def run_blocks(text: str, namespace: dict) -> str:
     def run(match: re.Match) -> str:
-        code, out = match.group(1), io.StringIO()
+        language, code, out = match.group(1), match.group(2), io.StringIO()
         with contextlib.redirect_stdout(out):
-            exec(compile(code, "<chapter>", "exec"), namespace)
-        shown = f"```python\n{code}```\n"
+            if language == "sql":
+                namespace["show"](namespace["db"], code)
+            else:
+                exec(compile(code, "<chapter>", "exec"), namespace)
+        shown = f"```{language}\n{code}```\n"
         return shown + (f"\n```{{.output}}\n{out.getvalue()}```\n" if out.getvalue() else "")
 
-    return re.sub(r"```\{\.python \.run\}\n(.*?)```\n", run, text, flags=re.S)
+    return re.sub(r"```\{\.(python|sql) \.run\}\n(.*?)```\n", run, text, flags=re.S)
 
 
 def navigation(src: Path) -> str:
@@ -56,7 +60,7 @@ def main(source: str) -> None:
     text = re.sub(r"\{\{snip (\S+)#(\w+)\}\}", snippet, text)
     text = run_blocks(text, {"__name__": "chapter"})
 
-    for line in re.findall(r"```(?:python|\{\.output\})\n(.*?)```", text, flags=re.S):
+    for line in re.findall(r"```(?:python|sql|\{\.output\})\n(.*?)```", text, flags=re.S):
         for row in line.splitlines():
             if len(row) > 88:
                 print(f"warning: long code line ({len(row)}): {textwrap.shorten(row, 60)}")

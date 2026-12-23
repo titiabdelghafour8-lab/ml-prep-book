@@ -18,10 +18,15 @@ NOT_TERMS = set("""all every local not once one right row columns properties rel
 steps done when keep as evidence from the left always log you are ready if symmetric shape cosine""".split())
 
 # Project stages and workshops that start after a chapter:
-# chapter -> (folder, stage, short title) for projects; (folder, short title) for workshops
-PROJECTS = {3: ("a", 1, "Build your own test for a language model"),
-            5: ("a", 2, "Compare two models on the same questions"),
-            8: ("a", 3, "Fix one mistake, measure it once, ship it")}
+# chapter -> list of (folder, stage, short title) for projects; (folder, short title) for workshops
+PROJECTS = {3: [("a", 1, "Build your own test for a language model")],
+            5: [("a", 2, "Compare two models on the same questions")],
+            8: [("a", 3, "Fix one mistake, measure it once, ship it")],
+            10: [("d", 1, "A price table that you can trust")],
+            11: [("d", 2, "Does a model beat the last value?"), ("d", 3, "Run the forecast every month")]}
+STAGES = [stage for stages in PROJECTS.values() for stage in stages]
+TOPICS = {"a": "evaluation evals benchmark ollama local model questions project",
+          "d": "price forecast forecasting time series pipeline import backtest operations project"}
 WORKSHOPS = {4: ("w1", "Terminal, Git, debugger and packaging (draft)"),
              8: ("w2", "Configuration, logs, API, Docker and CI (preview after A2)")}
 
@@ -186,6 +191,10 @@ def chapter_html(c: dict) -> str:
             steps += step("c5-part2", "Part 2 test",
                           f'<a class="go" href="{c["url"]}#part-2-test">Part 2 test, 60 minutes</a> '
                           '<a class="side" href="dist/notes/skip-test-2.html">Answers</a>')
+        if n == 11:
+            steps += step("c11-part3", "Part 3 test",
+                          f'<a class="go" href="{c["url"]}#part-3-test">Part 3 test, 60 minutes</a> '
+                          '<a class="side" href="dist/notes/skip-test-3.html">Answers</a>')
         if n in WORKSHOPS:
             folder, goal = WORKSHOPS[n]
             name = f"dist/notes/workshop-{folder}"
@@ -193,13 +202,15 @@ def chapter_html(c: dict) -> str:
                           f'<a class="go" href="{name}.html">{e(goal)}</a><div class="tools"><a href="{name}-hints.html">Hints</a>'
                           f'<button data-copy="python workshops/{folder}/init_workshop.py $repo">Copy init command</button>'
                           f'<button data-copy="python workshops/{folder}/check.py $repo">Copy check command</button></div>')
-        if n in PROJECTS:
-            folder, stage, goal = PROJECTS[n]
+        for i, (folder, stage, goal) in enumerate(PROJECTS.get(n, [])):
             name = f"dist/notes/project-{folder}{stage}"
-            steps += step(f"c{n}-p", "project", f'<b class="mile">Project {folder.upper()}, stage {stage}:</b> '
+            steps += step(f"c{n}-p" + (str(i + 1) if i else ""), "project", f'<b class="mile">Project {folder.upper()}, stage {stage}:</b> '
                           f'<a class="go" href="{name}.html">{e(goal)}</a><div class="tools"><a href="{name}-hints.html">Hints</a>'
-                          f'<button data-copy="python projects/{folder}/check.py {f"--stage {stage} " if stage > 1 else ""}">'
+                          f'<button data-copy="python projects/{folder}/check.py {f"--stage {stage} " if stage > 1 or folder != "a" else ""}">'
                           'Copy check command</button></div>')
+        if n == 11:  # the brief of the gate is for the reviewer, so there is no link
+            steps += step("c11-g", "milestone", '<b class="mile">Data gate:</b> 90 minutes with a reviewer, who reads '
+                          "<code>projects/d/GATE.md</code> and chooses the file. Do not open it yourself")
         if c["milestone"]:  # after the project stage, which the milestone needs (A3 before M2)
             if n == 8:
                 where = c["url"] + "#milestone-m2"
@@ -217,9 +228,10 @@ def main() -> None:
                 if (DIST / f"{p.stem}.html").exists()]
     note("solutions/part1/SKIP_TEST.md", "skip-test", "Part 1 test: answers")
     note("solutions/part2/SKIP_TEST.md", "skip-test-2", "Part 2 test answers")
+    note("solutions/part3/SKIP_TEST.md", "skip-test-3", "Part 3 test answers")
     note("ERRATA.md", "errata", "Errata")
     note("OUTLINE.md", "outline", "Outline")
-    for folder, stage, _ in PROJECTS.values():
+    for folder, stage, _ in STAGES:
         label = f"Project {folder.upper()}, stage {stage}"
         brief = note(f"projects/{folder}/STAGE{stage}.md", f"project-{folder}{stage}", label)
         note(f"projects/{folder}/HINTS{stage}.md", f"project-{folder}{stage}-hints", f"{label}: hints", hints=True)
@@ -242,10 +254,9 @@ def main() -> None:
         hidden = ("Exercises", "On TensorTonic", "Timed coding", "To go deeper")
         search += [["Term", name, link, "", tag] for name, link in c["terms"].values()]
         search += [["Section", t, link, "", tag] for t, link in c["sections"] if not t.endswith(skip)]
-        if c["n"] in PROJECTS:
-            folder, stage, goal = PROJECTS[c["n"]]
+        for folder, stage, goal in PROJECTS.get(c["n"], []):
             search.append(["Project", f"Project {folder.upper()}, stage {stage}: {goal}", f"dist/notes/project-{folder}{stage}.html",
-                           "evaluation evals benchmark ollama local model questions project",
+                           TOPICS[folder],
                            f"After {tag}" + (" and Workshop 2" if c["n"] in WORKSHOPS else "")])
         if c["n"] in WORKSHOPS:
             folder, goal = WORKSHOPS[c["n"]]
