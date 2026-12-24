@@ -2,6 +2,9 @@
 
 So the slope only rises: look for its zero by halving. If it never crosses zero, the best w is at an end.
 The slope is a quotient of chances, so 1e-300 does no harm. A product of the chances of a whole text would become 0.
+
+Where the two models agree to the last digits, the sign of the slope is lost in rounding, and more halving cannot bring it back. Then w can
+be far from the best place, but the loss is not: it is flat there.
 """
 import numpy as np
 

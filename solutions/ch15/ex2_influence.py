@@ -10,13 +10,14 @@ def influence(model: nn.Module, x: Tensor, other: Tensor, tolerance: float = 1e-
     Entry (i, j) is True if any score of example i changes by more than `tolerance` when row j of x is replaced by row j of `other`.
     The model stays in the mode it has. Dropout draws the same numbers each time, so it is never an influence.
     Afterwards nothing has changed: not the model with its running averages, not x, not the random numbers of the program (CPU).
+    A model may change its input in place, as nn.ReLU(inplace=True) does.
     """
     buffers = [b.clone() for b in model.buffers()]
     state = torch.get_rng_state()
 
     def scores(batch: Tensor) -> Tensor:
         torch.set_rng_state(state)
-        out = model(batch).flatten(1).clone()
+        out = model(batch.clone()).flatten(1).clone()
         for b, old in zip(model.buffers(), buffers):
             b.copy_(old)
         return out

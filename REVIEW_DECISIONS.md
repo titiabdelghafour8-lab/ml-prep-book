@@ -269,3 +269,33 @@ The old solutions were run against the new tests: all are caught. Not covered by
 **Recheck by Astra, 2026-12-23.** Two minor cases were left, both reproduced and fixed with tests:
 - 10.3 overflowed for values such as 1e-300 and 1e300: the solution now subtracts logarithms and never divides.
 - 11.4 lost integers above 2**53, so a gain of 50% was reported as 100%: integer errors are computed exactly, also for a mix of signed and unsigned types.
+
+## Part 4 review by Astra, 2026-12-24 (Chapter 12 89/100, 13 82/100, 14 90/100, 15 83/100, 16 86/100)
+
+A second review, of version acc9c28. All 21 findings were reproduced and accepted. Every corrected solution has a test that the old one fails (for finding 6 only the brief changed, for finding 7 only the text).
+
+| Finding | Decision and change |
+|---|---|
+| 1. A loss equal to the entropy does not prove that the input is ignored | Fixed in Section 15.2, question 10 of the Part 4 test, 15.1 (c), 15.7 (1) and the spoken answers. New experiment `code/ch15/uses_input.py`: with shuffled inputs the healthy model goes from 1.78 to 4.9, the two broken ones stay at 2.931. The counterexample is a test |
+| 2. The shape does not decide whether `reshape` copies | Fixed: question 4 gives the tensor and asks if the shape is enough |
+| 3. The size of the signal needs random, centred weights | Fixed in question 7 and its answer, with the counterexample |
+| 4. The border of the convolution was missing in question 13 | Fixed: stride, border and biases are given. The other layout is accepted for earlier attempts |
+| 5. Small number types in 12.2 | Fixed, tested with `float16` and `int8` |
+| 6. The best share of two almost equal models | The brief promised too much. Now: any share within 1e-12 of the smallest loss is right |
+| 7. Cost of the suggestions in timed coding 12 | Fixed in the solution: sorting and L(L+1)/2 copied letters |
+| 8, 9. The evaluation needed a parameter, and overflowed with 16 bits | Fixed, with tests for no parameters, buffers only, 16 bits, and 64 bits that stay 64 bits |
+| 10. One large step from small batches is not always possible | Fixed in the brief, the table and the spoken answer: each example alone, no random numbers, no changing state |
+| 11. The step monitor said 0 for a step of 50% | Fixed: 64 bits. Four number types and sizes tested |
+| 12, 13. Models that change their input in place | Fixed in 15.2 and 15.8. The same mistake was in 15.4 (not in the review) and is fixed too |
+| 14. The group loss changed for very short vectors | Fixed. Tested from 1e-30 to 1e25, with gradients |
+| 15. `0[...]` with an enormous inside | Fixed: a part that is repeated 0 times is skipped |
+| 16. Three checks looked for words | Fixed with `exercises/used.py`, which reads the calls and has its own tests. Also used in 2.4 and Challenge 13, which had the same weakness |
+| 17. Registered, trained, moved, saved: four different things | Fixed in Section 13.4 |
+| 18. 255 opponents is an upper limit | Fixed in Section 16.8, the investigation and its replay |
+| 19. A kernel of 1 never ends | Fixed: `ValueError`. The test stops an endless loop |
+| 20. A loss of 3.4 does not prove that the weights were not loaded | Fixed in 13.7 (4): names first, then the raw scores of one batch |
+| 21. The plan for the number of runs promises too much for 2 or 3 pairs | Fixed in Section 15.8 with a simulation (71%, 74%, and 79% for 15 pairs), and in the brief |
+
+After the changes: 1,106 tests pass, and all 84 blank exercises of Chapters 12 to 16 fail.
+
+Not covered, in its own words: every exercise solved blind, every derivation, every source and figure, three wrong answers for every exercise, the trainings on the GPU, a clean installation, a learner's time.

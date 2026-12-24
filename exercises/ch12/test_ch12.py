@@ -65,6 +65,10 @@ def test_ex2_pair_gradient():
     assert loss == pytest.approx(1000) and close(grad, np.array([[1.0, -1.0]]))
     loss, grad = loss_and_gradient(np.array([[1000.0, 0.0], [0.0, 0.0]]), np.array([[1, 0], [1, 1]]))
     assert loss == pytest.approx(2 * np.log(2) / 3) and close(grad, np.zeros((2, 2))), "each row has its own largest score"
+    for small in (np.array([[1000, -1000]], dtype=np.float16), np.array([[100, -100]], dtype=np.int8)):
+        loss, grad = loss_and_gradient(small, np.array([[1, 0]]))
+        assert abs(loss) < 1e-12 and close(grad, np.zeros((1, 2))), f"{small.dtype} is too small for the way"
+        assert loss_and_gradient(small, np.array([[1, 0]]), 1.0)[0] == pytest.approx(float(small[0, 0]) ** 2)
 
 
 # ---------------------------------------------------------------- 12.3
@@ -204,6 +208,10 @@ def test_ex6_mixture():
         assert best_share(np.array([0.2, 0.4]), np.array([0.5, 0.4])) == pytest.approx(0, abs=1e-6)
         assert best_share(np.array([0.3, 0.2]), np.array([0.3, 0.2])) == 0.5
         assert best_share(np.array([3e-300, 1e-300]), np.array([1e-300, 3e-300])) == pytest.approx(0.5, abs=1e-6)
+        for near in (np.nextafter(0.5, 1), 0.5 + 1e-12, 0.5 + 1e-5):  # almost equal models: judge the loss, not the place
+            a = np.array([0.5, near])
+            w = best_share(a, a[::-1])
+            assert 0 <= w <= 1 and -np.log(w * a + (1 - w) * a[::-1]).mean() <= -np.log(a.mean()) + 1e-12
     a, b = rng.uniform(0.01, 1, size=(2, 1_000_000))
     begin = time.perf_counter()
     best_share(a, b)

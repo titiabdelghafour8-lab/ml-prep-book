@@ -6,7 +6,7 @@ import numpy as np
 
 
 def loss_and_gradient(W: np.ndarray, n: np.ndarray, decay: float = 0.0) -> tuple[float, np.ndarray]:
-    n = np.asarray(n, dtype=float)
+    W, n = np.asarray(W, dtype=float), np.asarray(n, dtype=float)  # small types overflow in W - max and in W**2
     z = W - W.max(axis=1, keepdims=True)
     log_p = z - np.log(np.exp(z).sum(axis=1, keepdims=True))
     total = n.sum()

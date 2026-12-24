@@ -3,7 +3,8 @@
 
 class Suggester:
     """Sort once, best first. Then give each name to all its beginnings that have fewer than three. A dictionary of beginnings
-    does the work of a tree of letters. Building costs O(total length) steps, each with a slice of the name."""
+    does the work of a tree of letters. Building: sort N names, then one look-up per letter. Each look-up copies the beginning,
+    so a name with L letters costs L * (L + 1) / 2 copied characters. For short names this hardly matters. A real tree would copy none."""
 
     def __init__(self, names: dict[str, int]) -> None:
         self.best: dict[str, list[str]] = {}

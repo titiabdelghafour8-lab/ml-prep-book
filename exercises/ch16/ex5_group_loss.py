@@ -4,7 +4,7 @@ from torch import Tensor
 
 
 def group_loss(vectors: Tensor, group: Tensor, temperature: float) -> Tensor:
-    """vectors: (N, d), of any length except 0. group: (N,), whole numbers. Rows of the same group belong together.
+    """vectors: (N, d), of any length except 0, also 1e-30 or 1e25. group: (N,), whole numbers. Rows of the same group belong together.
 
     For each row i, compare it with all OTHER rows: the scores are cosine / temperature, and a softmax over the others gives chances.
     The loss of row i is the mean of -ln(chance) over the other rows of its group.

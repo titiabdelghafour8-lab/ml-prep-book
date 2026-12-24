@@ -8,6 +8,7 @@ def loss_and_gradient(W: np.ndarray, n: np.ndarray, decay: float = 0.0) -> tuple
 
     Return the mean loss over all n.sum() pairs, plus decay / 2 * (sum of the squares of W), and its gradient, shape (A, B).
 
-    n can hold billions, so the cost may depend on A and B only. Scores can be as large as 1000. Do not change W or n.
+    n can hold billions, so the cost may depend on A and B only. Scores can be as large as 1000,
+    and W can have a small type such as float16 or int8. Do not change W or n.
     """
     raise NotImplementedError

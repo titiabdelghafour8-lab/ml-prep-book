@@ -1,8 +1,8 @@
 import inspect
-import re
 
 import numpy as np
 import pytest
+from used import names_used
 
 
 def rng():
@@ -55,7 +55,7 @@ def test_ex3_top_eigenpairs():
 def test_ex4_least_squares():
     import ex4_householder as m
 
-    assert not re.search(r"linalg\.(?!norm)", inspect.getsource(m)), "only np.linalg.norm is allowed"
+    assert not {n for n in names_used(inspect.getsource(m)) if n.startswith("numpy.linalg.")} - {"numpy.linalg.norm"}, "only np.linalg.norm is allowed"
     r = rng()
     x, y = r.normal(size=(30, 5)), r.normal(size=30)
     np.testing.assert_allclose(m.least_squares(x, y), np.linalg.lstsq(x, y)[0], atol=1e-10)

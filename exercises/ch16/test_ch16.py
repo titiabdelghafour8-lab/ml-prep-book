@@ -1,14 +1,15 @@
 """Tests for chapter 16. They need PyTorch, and no GPU."""
 import inspect
-import io
 import itertools
 import math
 import random
+import re
+import sys
 import time
-import tokenize
 
 import numpy as np
 import pytest
+from used import names_used
 
 torch = pytest.importorskip("torch")
 import torch.nn.functional as F  # noqa: E402
@@ -32,6 +33,31 @@ def test_ex2_view():
                 seen = {i * stride + k * gap for i in seen for k in range(kernel)}
             ends.append((min(seen), max(seen)))
         assert view(layers) == (ends[0][1] - ends[0][0] + 1, ends[1][0] - ends[0][0]), layers
+
+
+def in_few_lines(function, *inputs):
+    """Call it, but stop an endless loop."""
+    lines = itertools.count()
+
+    def watch(frame, event, arg):
+        assert next(lines) < 10_000, f"{inputs}: this loop never ends"
+        return watch
+
+    before = sys.gettrace()
+    sys.settrace(watch)
+    try:
+        return function(*inputs)
+    finally:
+        sys.settrace(before)
+
+
+def test_ex2_one_place_forever():
+    from ex2_view import layers_needed
+
+    assert in_few_lines(layers_needed, 1, 1) == 0
+    for places in (2, 100):
+        with pytest.raises(ValueError):
+            in_few_lines(layers_needed, places, 1)
 
 
 def test_ex2_layers():
@@ -158,6 +184,20 @@ def test_ex5_group_loss():
     assert torch.autograd.gradcheck(lambda u: group_loss(u, mixed, 0.5), v.requires_grad_()), "the gradient"
 
 
+def test_ex5_only_the_direction_counts():
+    from ex5_group_loss import group_loss
+
+    v, group = torch.tensor([[1.0, 0.0], [1.0, 0.0], [-1.0, 0.0]]), torch.tensor([0, 0, 1])
+    w = torch.randn(6, 5, generator=torch.Generator().manual_seed(1))
+    for size in (1e-30, 1e-14, 1.0, 1e25):
+        assert group_loss(v * size, group, 1.0).item() == pytest.approx(math.log(1 + math.exp(-2)), rel=1e-5), size
+        u = (w * size).requires_grad_()
+        loss = group_loss(u, torch.tensor([0, 1, 0, 1, 2, 2]), 0.5)
+        assert loss.item() == pytest.approx(group_loss(w, torch.tensor([0, 1, 0, 1, 2, 2]), 0.5).item(), rel=1e-4), size
+        loss.backward()
+        assert u.grad.isfinite().all()
+
+
 def test_ex5_nobody_has_a_partner():
     from ex5_group_loss import group_loss
 
@@ -281,10 +321,9 @@ def signals(count, first_half, seed):
 def test_challenge():
     import challenge16
 
-    tokens = tokenize.generate_tokens(io.StringIO(inspect.getsource(challenge16)).readline)
-    code = " ".join(token.string for token in tokens if token.type == tokenize.NAME)        # no comments, no texts
-    for word in ("Conv", "RNN", "GRU", "LSTM", "Transformer", "conv1d", "conv2d", "roll", "flip"):
-        assert word not in code, f"{word} is not allowed"
+    forbidden = re.compile(r"torch\b.*(Conv|RNN|GRU|LSTM|Transformer|\.conv|\.gru|\.lstm|\.rnn)|.*\.(roll|flip|fliplr)$")
+    found = sorted(filter(forbidden.match, names_used(inspect.getsource(challenge16))))
+    assert not found, f"not allowed: {found}"
     x, y = signals(2000, True, 0)
     keep = x.clone()
     before = torch.get_num_threads()

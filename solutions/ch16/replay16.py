@@ -38,13 +38,13 @@ class Blocks(Pairs):
 
 
 def causes(known: list, spellings: list[str], right: np.ndarray) -> None:
-    print("pairs per step  opponents  steps   whole search with new places, two starts")
+    print("pairs per step  opponents (at most)  steps   whole search with new places, two starts")
     for pairs, opponents, steps, draw in ((256, 255, 400, Pairs), (256, 15, 400, Blocks), (16, 15, 400, Pairs), (16, 15, 6400, Pairs)):
         found = []
         for seed in (0, 1):
             v = vectors(train(known, pairs, seed, steps, draw)[0], spellings)
             found.append(hits(v @ v.T, right).mean())
-        print(f"{pairs:14} {opponents:10} {steps:6}  ", " ".join(f"{f:.3f}" for f in found), flush=True)
+        print(f"{pairs:14} {opponents:19} {steps:6}  ", " ".join(f"{f:.3f}" for f in found), flush=True)
 
 
 if __name__ == "__main__":

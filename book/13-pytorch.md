@@ -99,7 +99,7 @@ A model has weights, and code that uses them. An `nn.Module` keeps both together
 
 {{snip code/ch13/torchlm.py#model}}
 
-**Registration.** When you assign an `nn.Parameter` or another module to `self`, the module writes it into a list. That list is what `model.parameters()` gives to the optimizer, what `model.to(device)` moves, and what gets saved. A tensor that is not registered is used, but never trained, moved or saved. Nothing warns you. These are the three ways to register something that is not a finished layer:
+**Registration.** When you assign an `nn.Parameter` or another module to `self`, the module writes it into a list. `model.parameters()` reads the parameters from it, `model.to(device)` moves what is in it, and `state_dict()` saves it. The optimizer knows nothing about modules: it changes exactly the tensors that you give it. Usually you give it `model.parameters()`. Then a plain tensor on `self` is used, but not trained, and it is never moved or saved. Nothing warns you. These are the three ways to register something that is not a finished layer:
 
 ```python
 self.scale = nn.Parameter(torch.ones(300))                 # your own weight
@@ -109,7 +109,7 @@ self.register_buffer("mean", torch.zeros(300))   # saved and moved, never traine
 
 **Call `model(x)`, not `model.forward(x)`.** The call runs `forward`, and also everything that other tools have attached to the module.
 
-**Weights are turned.** `nn.Linear` computes $xW^\top + b$ and stores $W$ with the shape (outputs, inputs). Ours was (inputs, outputs). `state_dict()` gives all registered tensors with their names, and `load_state_dict()` puts numbers in:
+**Weights are turned.** `nn.Linear` computes $xW^\top + b$ and stores $W$ with the shape (outputs, inputs). Ours was (inputs, outputs). `state_dict()` gives all parameters and buffers with their names (except buffers that were registered with `persistent=False`), and `load_state_dict()` puts numbers in:
 
 {{snip code/ch13/torchlm.py#adopt}}
 
@@ -306,7 +306,7 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 | 13.2 | Write three modules without `nn.Linear` and `nn.Embedding`. One of them uses the same table twice. | core |
 | 13.3 | **The evaluation** that you will copy into every project. | core |
 | 13.4 | **Repair a training program.** It runs, it reports numbers, and it has six errors. | core |
-| 13.5 | **A large step from small batches**, exactly, when they have different sizes. | core |
+| 13.5 | **A large step from small batches** of different sizes: the same step as from one large batch, up to rounding. For which models is this impossible? | core |
 | 13.6 | Put names of different lengths into one batch. | core |
 | 13.7 | **On paper.** Say what is wrong or what you conclude, and what you would check first. (1) You evaluate the same model on the same data three times and get 0.71, 0.69 and 0.72. (2) A colleague reports: "My layer needs 0.1 ms on the GPU and 15 ms on the CPU." (3) A new GPU is three times faster on paper. The training is not faster at all. (4) After `load_state_dict(weights, strict=False)` the loss is 3.4, and before saving it was 1.8. (5) The same seed gives 1.7766 on the GPU and 1.7762 on the CPU. | core |
 | 13.8 | Give PyTorch an operation with your own backward pass. | optional, hard |

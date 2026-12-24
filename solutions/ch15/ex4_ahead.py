@@ -8,9 +8,10 @@ def looks_ahead(model: nn.Module, x: Tensor, allowed: int = 0) -> list[tuple[int
 
     The model takes numbers of shape (N, T, features) and returns (N, T, outputs). `allowed` places ahead are fine.
     Find it with gradients: T backward passes, not T * T passes forward. No .grad changes.
+    The first layer may change its input in place, as nn.ReLU(inplace=True) does.
     """
     x = x.detach().clone().requires_grad_()
-    out = model(x)
+    out = model(x.clone())  # a leaf that needs a gradient may not be changed in place
     pairs = []
     for t in range(x.shape[1]):
         # A random weight for each output: a plain sum could cancel out.

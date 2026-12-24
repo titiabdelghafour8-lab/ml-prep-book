@@ -12,7 +12,8 @@ def best_square(grid: list[list[int]], k: int) -> int:
 def unpack(text: str) -> str:
     """20 minutes. "2[ab]c" -> "ababc", "3[a2[b]]" -> "abbabbabb". Numbers can have several digits, 0 is allowed, and stand only before "[".
 
-    The nesting can be 10,000 deep: no recursion. The text is always well formed.
+    The nesting can be 10,000 deep: no recursion. The text is always well formed. The result is short, but a part that is thrown away
+    can be enormous: "0[1000000000000[x]]" -> "".
     """
     raise NotImplementedError
 

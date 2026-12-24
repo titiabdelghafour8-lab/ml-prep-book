@@ -274,7 +274,7 @@ The loss is perfect, and the search is *worse than without any training*. The ne
 
 Look at the first row too. A network with random weights finds 65%, not much less than counting pieces. The convolutions and the pooling already make words with common letters similar, whatever the weights are. So **an untrained network belongs in every comparison of vectors.** Without it, you would praise the training for what the structure does.
 
-So something has to push. In each step we take 256 places and two spellings of each, $u_i$ and $v_i$. For $u_i$, the right partner is $v_i$, and the other 255 are wrong. This is a classification with 256 classes, and we know its loss:
+So something has to push. In each step we take 256 places and two spellings of each, $u_i$ and $v_i$. For $u_i$, the right partner is $v_i$, and the other 255 count as wrong (up to a few, see below). This is a classification with 256 classes, and we know its loss:
 
 $$\boxed{L = -\frac1N \sum_{i=1}^N \ln \frac{\exp(u_i^\top v_i / \tau)}{\sum_{j=1}^N \exp(u_i^\top v_j / \tau)}}$$
 
@@ -491,25 +491,25 @@ Take 75 minutes without a computer, notes or AI. You can also take this test *be
 
 **Chapter 13**
 
-4. `m` has the shape (3, 4). Which of `m.T`, `m.T.reshape(12)` and `m[[0, 2]]` share its memory? How do you see it?
+4. `m = torch.arange(12).reshape(3, 4)`. Which of `m.T`, `m.T.reshape(12)` and `m[[0, 2]]` share its memory? How do you see it? Is the shape of `m` enough to know?
 5. Name three errors in a training loop that give no message, and what you would notice of each.
 6. Your layer needs 0.1 ms on the GPU, says the clock, and the whole training is not faster. Give two reasons, and measure correctly.
 
 **Chapter 14**
 
-7. Twenty linear layers have 400 inputs and outputs, and weights of the size 0.04. How large is a signal of size 1 at the end? Which size of the weights keeps it, and which one with ReLU?
+7. Twenty linear layers have 400 inputs and outputs, and no biases. The weights are random and independent, with mean 0 and size 0.04. How large is a signal of size 1 at the end, about? Which size of the weights keeps it, and which one with ReLU? Why is the size of the weights alone not enough to know?
 8. Which two layers behave differently in training and in use, and how? What does layer normalization do instead?
 9. A colleague shows a deep network that beats a small one. Name four things that you ask.
 
 **Chapter 15**
 
-10. Ten classes, and the entropy of their shares is 2.0. The loss begins at 2.3, falls to 2.0 and stays there. What has the model learned, and what do you check first?
+10. Ten classes, and the entropy of their shares is 2.0. The loss begins at 2.3, falls to 2.0 and stays there. Which simple rule has the same loss? Give two explanations for the model, and a test that tells you if it uses its input.
 11. "It learns one batch by heart." What does this prove, and which errors does it not see? Name two.
 12. Three pairs of runs give the gains 0.004, 0.010 and 0.001. Give the interval (factor 4.30) and your decision.
 
 **Chapter 16**
 
-13. A picture has 100 × 100 places and 3 colours. A 5 × 5 convolution gives 8 kinds of outputs. How many weights has it, and how many a full layer with the same inputs and outputs? What does the convolution assume?
+13. A picture has 100 × 100 places and 3 colours. A 5 × 5 convolution with stride 1 gives 8 kinds of outputs. The border is filled up with 2 places on each side, so there are again 100 × 100 places. How many weights has it with its biases, and how many a full layer with the same inputs and outputs? What does the convolution assume?
 14. In a simple recurrent network, one step back makes the gradient 0.8 times as large. What is left after 30 steps? Name two repairs, and say why each one works.
 15. You train vectors by pulling pairs together. What happens, and what is missing? What is the loss of guessing with 8 candidates? And why is a random split of the pairs wrong?
 

@@ -63,7 +63,23 @@ a, b = (-np.log(share[t]).mean() for t in (y, new))
 print(f"ignores the input: {a:.3f} in training, {b:.3f} on new names")
 ```
 
-Look at the table again. Two errors end at 2.931, exactly the second landmark on new names. So you know, without opening the code: **the model has found nothing useful in its input.** Either the input does not belong to the target, or it is destroyed on its way. Both guesses are right here.
+Look at the table again. Two errors end at 2.931, exactly the second landmark on new names. This is a strong hint, before you open the code: **perhaps the model finds nothing useful in its input.** Either the input does not belong to the target, or it is destroyed on its way.
+
+It is not yet a proof. The number says only that the model is *as good as* the best answer without input. Take ten classes. One has the share 39.5%, the others share the rest, and the entropy is 2.00. A model that always gives the right class 13.5%, and each other class 9.6%, also has the loss 2.00. It reads its input perfectly and is never wrong. It is only far too modest.
+
+So ask the model a second question. Give each target the input of another row, and measure again:
+
+{{snip code/ch15/uses_input.py#shuffled}}
+
+Here are the correct program and the two suspects, with two starts each:
+
+| | Loss on new names | With shuffled inputs |
+|:-------------------------|:-------------------|:-------------------|
+| healthy | 1.782, 1.782 | **4.86, 4.88** |
+| rows drawn twice | 2.931, 2.931 | 2.931, 2.931 |
+| mixed examples | 2.931, 2.931 | 2.931, 2.931 |
+
+The healthy model needs the right input. For the other two, any input is as good. Now we know that they do not use it, but not yet why. Section 15.3 finds out.
 
 ![Loss of the program with each error, mean of 20 steps. Left: the whole picture. Right: three errors under a magnifying glass.](figures/ch15-curves){width=100%}
 
@@ -269,7 +285,17 @@ For our two changes:
 - frozen table: $8.2 \pm 2.37 \cdot 1.8/\sqrt 8 = 8.2 \pm 1.5$ thousandths
 - rate times ten: $5.0 \pm 2.37 \cdot 5.3/\sqrt 8 = 5.0 \pm 4.5$ thousandths
 
-Both intervals leave out 0. But how many pairs did we *need*? We took all groups of three from the eight. For the frozen table, every group of three gives an interval without 0. For the rate, only 27% of the groups do. **The number of seeds depends on the spread and on the size of the gain, not on a rule such as "always three".** In Exercise 15.6 you plan it like in Section 3.8, so that a real gain is found in 80% of the cases. Do not trust the plan too much: a spread from three runs is itself a rough guess.
+Both intervals leave out 0. But how many pairs did we *need*? We took all groups of three from the eight. For the frozen table, every group of three gives an interval without 0. For the rate, only 27% of the groups do. **The number of seeds depends on the spread and on the size of the gain, not on a rule such as "always three".** In Exercise 15.6 you plan it like in Section 3.8, so that a real gain is found in 80% of the cases. Do not trust the plan too much, for two reasons. A spread from three runs is itself a rough guess. And even if you knew the spread exactly, the later interval uses the spread of its *own* few runs, and that one jumps. Take gains of exactly the planned size, and count:
+
+```{.python .run}
+for n, factor in ((2, 12.706), (3, 4.303), (15, 2.145)):
+    planned = (factor + 0.84) / n**0.5  # in units of the spread
+    d = rng.normal(planned, 1, size=(200_000, n))
+    low = d.mean(axis=1) - factor * d.std(axis=1, ddof=1) / n**0.5
+    print(f"n = {n:2}: the interval finds the gain in {(low > 0).mean():.0%}")
+```
+
+With 15 pairs the plan is good. With two or three, it promises too much.
 
 ::: {.note title="What this interval does not say"}
 It covers the luck of the start and of the batches. All runs used the same names for training and for choices. Whether the gain also holds on *other* names is a second question, with the interval over names from Sections 3.8 and 14.9. And if you try twenty changes and report the best, neither interval protects you (Section 3.7).
@@ -324,7 +350,7 @@ If you are stuck for 15 minutes, open `HINTS.md` and read **one** hint. Solution
 
 |      | Exercise | Level |
 |:-----|:-----------------------------------------------------------|:-----------|
-| 15.1 | **Landmarks, on paper.** (a) Three classes with the shares 70%, 20% and 10%. Give the loss of "knows nothing" and of "ignores the input". (b) Eight examples: four have the input A and the targets 1, 1, 1, 2. Four have the input B and always the target 3. What is the lowest possible mean loss? (c) You predict a number with the squared error. The targets have the mean 50 and the variance 16, and the model starts with predictions near 0. Give the first loss, and the loss of "ignores the input". (d) Two classes, and softmax twice. How low can the loss go, and what is the first loss? (e) Four pairs of runs give the gains 0.03, 0.01, 0.02 and 0.04. Give the interval. | core |
+| 15.1 | **Landmarks, on paper.** (a) Three classes with the shares 70%, 20% and 10%. Give the loss of "knows nothing" and of "ignores the input". (b) Eight examples: four have the input A and the targets 1, 1, 1, 2. Four have the input B and always the target 3. What is the lowest possible mean loss? (c) You predict a number with the squared error. The targets have the mean 50 and the variance 16, and the model starts with predictions near 0. Give the first loss, and the loss of "ignores the input". If the loss stands at this number, what do you know, and what not? (d) Two classes, and softmax twice. How low can the loss go, and what is the first loss? (e) Four pairs of runs give the gains 0.03, 0.01, 0.02 and 0.04. Give the interval. | core |
 | 15.2 | **Who has an influence on whom?** A table for a whole batch. | core |
 | 15.3 | **Which weights do not learn, and why?** Five different reasons. | core |
 | 15.4 | **Does the model look at the future?** You will need this for every language model in Part 5. | core |

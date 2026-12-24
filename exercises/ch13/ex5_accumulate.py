@@ -12,6 +12,8 @@ def large_step(model: nn.Module, optimizer: torch.optim.Optimizer, batches: list
     model(x) gives scores (N, T, classes), y is (N, T). The loss is the mean over all targets that are not IGNORE.
     N and T can differ from batch to batch, and so can the number of targets that count. A batch can have none.
     At least one target counts in all of them together.
+    The scores of an example depend on this example alone, without random numbers and without a state that changes. Otherwise nobody
+    can repeat the large batch from small ones. (Say why batch normalization in training mode breaks it.) Equal means: up to rounding.
     Memory: the graph of one batch must be gone before the next batch goes through the model.
     Old gradients in the model must not count.
     """

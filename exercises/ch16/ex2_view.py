@@ -13,5 +13,8 @@ def view(layers: list[tuple[int, int, int]]) -> tuple[int, int]:
 
 
 def layers_needed(places: int, kernel: int) -> int:
-    """The smallest number of layers with the gaps 1, kernel, kernel**2, ... (stride 1) whose view has at least `places` places."""
+    """The smallest number of layers with the gaps 1, kernel, kernel**2, ... (stride 1) whose view has at least `places` places.
+
+    Both numbers are 1 or more. If no number of layers is enough, raise ValueError.
+    """
     raise NotImplementedError

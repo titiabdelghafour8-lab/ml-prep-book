@@ -19,5 +19,6 @@ def seeds_needed(spread: float, smallest: float) -> int | None:
     As in Section 3.8, the gain must be at least (factor + 0.84) standard errors of the mean difference.
 
     `spread` is the standard deviation of the differences, from a first small trial.
+    This is a rough plan. The later interval uses the spread of its own few runs, not this one. With n = 2 or 3 it finds fewer than 80%.
     """
     raise NotImplementedError

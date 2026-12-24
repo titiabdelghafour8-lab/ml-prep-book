@@ -4,7 +4,7 @@ Run `python solutions/ch16/replay16.py` to repeat the numbers (about two minutes
 
 **What the program shows.** The new version has a loss of 0.5 instead of 0.8, and finds the partner in 87% to 89% of the cases instead of 84%. The user searches among thousands of names. The log measures something else.
 
-**Find the difference between the versions.** It is one number: the size of the batch, 16 instead of 256. This changes the model, and it also changes the *exam*. In a batch of 16, the right partner has 15 opponents. In a batch of 256, it has 255. A model that guesses has the loss $\ln 16 = 2.8$ in the one case, and $\ln 256 = 5.5$ in the other. So the two losses in the log cannot be compared.
+**Find the difference between the versions.** It is one number: the size of the batch, 16 instead of 256. This changes the model, and it also changes the *exam*. In a batch of 16, the right partner has up to 15 opponents. In a batch of 256, it has up to 255. (A place that is drawn twice, or shares a spelling, is left out: usually none, sometimes a few.) A model that guesses has a loss of about $\ln 16 = 2.8$ in the one case, and about $\ln 256 = 5.5$ in the other. So the two losses in the log cannot be compared.
 
 **The experiment that decides.** Give both versions the same exam: the same number of candidates, once with training places, once with new ones.
 
@@ -19,9 +19,9 @@ With the same exam, the new version is worse everywhere. The users are right.
 
 **And learning by heart?** Then the new version would be better on the known places and worse on the new ones. It is worse on both. The distance between known and new is even *smaller* than for the old version (1 to 2 points instead of 4 to 5). So the idea of the team predicts something that does not happen.
 
-**Why is it worse?** Two things have changed together: each example has fewer opponents, and in 400 steps the model has seen 16 times fewer pairs. To separate them, change one at a time. Blocks give 256 pairs per step, but only 15 opponents for each. (`replay16.py causes`, about eight minutes.)
+**Why is it worse?** Two things have changed together: each example has fewer opponents, and in 400 steps the model has seen 16 times fewer pairs. To separate them, change one at a time. Blocks give 256 pairs per step, but at most 15 opponents for each. (`replay16.py causes`, about eight minutes.)
 
-| Pairs per step | Opponents | Steps | Whole search, new places |
+| Pairs per step | Opponents, at most | Steps | Whole search, new places |
 |---:|---:|---:|:---|
 | 256 | 255 | 400 | 78.9%, 78.3% |
 | 256 | 15 | 400 | 75.7%, 76.2% |

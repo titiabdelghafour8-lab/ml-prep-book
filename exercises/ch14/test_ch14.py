@@ -1,9 +1,11 @@
 """Tests for chapter 14. They need PyTorch, and no GPU."""
 import copy
 import math
+import re
 
 import numpy as np
 import pytest
+from used import names_used
 
 torch = pytest.importorskip("torch")
 import torch.nn.functional as F  # noqa: E402
@@ -102,6 +104,16 @@ def test_ex4_steps():
     assert out["0.weight"] == pytest.approx(0.1, rel=1e-4) and out["5.weight"] == 0 and out["6.weight"] == math.inf
     assert out["2.weight"] == pytest.approx(0.5 / old["2.weight"].square().mean().sqrt().item(), rel=1e-4)
     assert all(type(v) is float for v in out.values())
+
+
+def test_ex4_large_numbers():
+    from ex4_steps import step_sizes
+
+    for dtype, value in ((torch.float16, 5e4), (torch.bfloat16, 1e30), (torch.float32, 1e30), (torch.float32, 1e-30)):
+        model = nn.Linear(2, 1, bias=False).to(dtype)
+        nn.init.constant_(model.weight, value)
+        out = step_sizes(model, lambda: model.weight.data.mul_(0.5))
+        assert out == {"weight": pytest.approx(0.5, rel=1e-3)}, f"{dtype}: the squares do not fit"
 
 
 # ---------------------------------------------------------------- 14.5
@@ -259,9 +271,8 @@ def test_challenge14(number, one_thread):
 
     import challenge14
 
-    text = inspect.getsource(challenge14).split('"""', 2)[2]
-    for name in ("LayerNorm", "BatchNorm", "GroupNorm", "InstanceNorm", "RMSNorm", "layer_norm", "batch_norm", "group_norm", "rms_norm"):
-        assert name not in text, "write it yourself"
+    norms = re.compile(r"torch\..*((Layer|Batch|Group|Instance|RMS|Response)Norm|(layer|batch|group|instance|rms|response)_norm)")
+    assert not list(filter(norms.match, names_used(inspect.getsource(challenge14)))), "write it yourself"
     x, y = list(tasks())[number]
     torch.manual_seed(100 + number)
     model = challenge14.build()

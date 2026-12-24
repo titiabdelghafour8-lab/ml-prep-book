@@ -57,6 +57,10 @@ def test_ex2_influence():
     assert torch.equal(influence(drop, x, other), own), "dropout is no influence"
     assert torch.equal(torch.rand(3), next_numbers), "the random numbers of the program go on as before"
 
+    x = torch.tensor([[-1.0], [1.0]])
+    assert torch.equal(influence(nn.ReLU(inplace=True), x, torch.ones(2, 1)), torch.tensor([[True, False], [False, False]]))
+    assert x.tolist() == [[-1], [1]], "the model changes its input in place: give it a copy"
+
     class OneOfMany(nn.Module):
         def forward(self, x):
             out = x.repeat(1, 100)
@@ -170,6 +174,7 @@ def test_ex4_ahead():
             return torch.ones(3, 6, 1, requires_grad=True) * 2
 
     assert looks_ahead(Fixed(), x) == []
+    assert looks_ahead(nn.Sequential(nn.ReLU(inplace=True), Average(6, ahead=1)), x.abs()) == [(t, t + 1) for t in range(5)], "in place"
     model = Average(6)
     looks_ahead(model, x)
     assert torch.equal(x, keep) and not x.requires_grad and x.grad is None and all(p.grad is None for p in model.parameters())
@@ -283,6 +288,10 @@ def test_ex8_first_difference():
     c, d = nn.Sequential(nn.Linear(4, 4), nn.ReLU()), nn.Sequential(nn.Linear(4, 4), nn.Tanh())
     d[0].load_state_dict(c[0].state_dict())
     assert first_difference(c, d, x) == "1"
+
+    relu, nothing, low = nn.Sequential(nn.ReLU(inplace=True)), nn.Sequential(nn.Identity()), torch.tensor([[-1.0]])
+    assert first_difference(relu, nothing, low) == first_difference(nothing, relu, low) == "0", "both must get the same input"
+    assert low.item() == -1
 
     class Ends(Twice):
         def forward(self, x):

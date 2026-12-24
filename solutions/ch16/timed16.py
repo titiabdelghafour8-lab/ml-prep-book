@@ -19,19 +19,26 @@ def best_square(grid: list[list[int]], k: int) -> int:
 def unpack(text: str) -> str:
     """20 minutes. "2[ab]c" -> "ababc", "3[a2[b]]" -> "abbabbabb". Numbers can have several digits, 0 is allowed, and stand only before "[".
 
-    The nesting can be 10,000 deep: no recursion. The text is always well formed.
+    The nesting can be 10,000 deep: no recursion. The text is always well formed. The result is short, but a part that is thrown away
+    can be enormous: "0[1000000000000[x]]" -> "".
     """
     stack, now, number = [], [], 0
+    skipped = 0  # how many brackets are open inside a part that is repeated 0 times
     for c in text:
-        if c.isdigit():
+        if skipped:
+            skipped += (c == "[") - (c == "]")
+        elif c.isdigit():
             number = 10 * number + int(c)
+        elif c == "[" and number == 0:
+            skipped = 1
         elif c == "[":
             stack.append((now, number))
             now, number = [], 0
         elif c == "]":
             part = "".join(now)
             now, times = stack.pop()
-            now.append(part * times)
+            if part:  # "" times a huge number is an error in Python
+                now.append(part * times)
         else:
             now.append(c)
     return "".join(now)

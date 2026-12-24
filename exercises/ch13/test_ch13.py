@@ -6,6 +6,7 @@ import warnings
 import weakref
 
 import pytest
+from used import names_used
 
 torch = pytest.importorskip("torch")
 import torch.nn.functional as F  # noqa: E402
@@ -24,7 +25,8 @@ def test_ex2_parts():
 
     torch.manual_seed(0)
     look, layer = Lookup(6, 3), Affine(400, 50)
-    assert "functional" not in inspect.getsource(inspect.getmodule(Affine)).split('"""', 2)[2], "write it yourself"
+    used = names_used(inspect.getsource(inspect.getmodule(Affine)))
+    assert not [n for n in used if n.startswith(("torch.nn.functional.", "torch.nn.Linear", "torch.nn.Embedding"))], "write it yourself"
     assert {n: tuple(p.shape) for n, p in look.named_parameters()} == {"table": (6, 3)}
     assert {n: tuple(p.shape) for n, p in layer.named_parameters()} == {"weight": (50, 400), "bias": (50,)}
     assert not any(isinstance(m, (nn.Linear, nn.Embedding)) for m in (*look.modules(), *layer.modules()))
@@ -118,6 +120,24 @@ def test_ex3_evaluate(device):
         with pytest.raises(ValueError):
             evaluate(model, empty)
     assert [m.training for m in model.modules()] == modes
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_ex3_unusual_models(device):
+    from ex3_evaluate import evaluate
+
+    x, y = torch.zeros(2, 2), torch.tensor([0, 1])
+    for model in (nn.Identity(), nn.BatchNorm1d(2, affine=False).to(device)):  # no parameters. The second one has buffers
+        assert evaluate(model, [(x, y)]) == pytest.approx((math.log(2), 0.5)), "a model without parameters"
+        with pytest.raises(ValueError):
+            evaluate(model, [])
+    half = nn.Linear(2, 2, bias=False).half().to(device)
+    x, y = torch.zeros(100_000, 2).half(), torch.arange(100_000) % 2
+    for size in (100_000, 30_000):
+        assert evaluate(half, zip(x.split(size), y.split(size))) == pytest.approx((math.log(2), 0.5), abs=1e-4), "16 bits: the sum is too large"
+    double = nn.Linear(2, 2, bias=False).double()
+    x = torch.randn(9, 2).double()
+    assert evaluate(double, [(x, y[:9])])[0] == pytest.approx(F.cross_entropy(double(x), y[:9]).item(), abs=1e-14), "64 bits stay 64 bits"
 
 
 # ---------------------------------------------------------------- 13.4
@@ -270,14 +290,10 @@ def test_ex8_own_operation(monkeypatch):
 
 # ---------------------------------------------------------------- challenge
 def test_challenge13():
-    import ast
-    from pathlib import Path
-
     from challenge13 import Dropout, Linear, Module, Momentum
 
-    text = Path(inspect.getsourcefile(Module)).read_text(encoding="utf-8")
-    code = ast.unparse(ast.Module([n for n in ast.parse(text).body if not isinstance(n, ast.Expr)], []))
-    assert "torch.nn" not in code and "torch.optim" not in code and "import nn" not in code
+    used = names_used(inspect.getsource(inspect.getmodule(Module)))
+    assert not [n for n in used if n.startswith(("torch.nn", "torch.optim"))], "write it yourself"
 
     class Block(Module):
         def __init__(self) -> None:

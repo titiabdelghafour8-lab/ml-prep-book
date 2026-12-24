@@ -9,6 +9,7 @@ from checks15 import (CHECKS, examine, follows_the_plan, learns_by_heart, lowest
 from places import split_names  # noqa: E402
 from plants import PLANTS, GapAndMixed, LastLayer, LastLayerTooLarge  # noqa: E402
 from program import Program  # noqa: E402
+from uses_input import with_shuffled_inputs  # noqa: E402
 
 NAMES = split_names()[0][:3000]
 FINDS = {"gap in the context": "reads_real_text", "target in the context": "reads_real_text", "rows drawn twice": "reads_real_text",
@@ -74,3 +75,19 @@ def test_two_errors_and_one_repair():
     both, repaired = GapAndMixed, PLANTS["mixed examples"]
     assert reads_real_text(both, NAMES) and treats_each_alone(both, NAMES)
     assert reads_real_text(repaired, NAMES) is None and treats_each_alone(repaired, NAMES)
+
+
+def test_a_landmark_is_no_proof():
+    """Section 15.2: always right, and exactly the loss of a model that ignores its input. Shuffled inputs show the difference."""
+    share = torch.tensor([0.39514287306291] + [(1 - 0.39514287306291) / 9] * 9, dtype=torch.float64)
+    entropy = -(share * share.log()).sum().item()
+    assert entropy == pytest.approx(2, abs=1e-9)
+    chances = torch.full((10, 10), (1 - math.exp(-2)) / 9, dtype=torch.float64).fill_diagonal_(math.exp(-2))
+    modest = torch.nn.Embedding.from_pretrained(chances.log())
+    y = torch.multinomial(share, 20_000, replacement=True, generator=torch.Generator().manual_seed(0))
+    torch.manual_seed(0)
+    loss, shuffled = with_shuffled_inputs(modest, y, y)
+    assert loss == pytest.approx(entropy) and (modest(y).argmax(1) == y).all() and shuffled > loss + 0.2
+    ignores = torch.nn.Embedding.from_pretrained(share.log().repeat(10, 1))
+    loss, shuffled = with_shuffled_inputs(ignores, y, y)
+    assert loss == pytest.approx(shuffled, abs=1e-12) and loss == pytest.approx(entropy, abs=0.03)

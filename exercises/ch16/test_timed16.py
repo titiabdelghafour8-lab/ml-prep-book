@@ -42,6 +42,9 @@ def test_timed_unpack():
         packed, plain = make(3)
         assert unpack(packed) == plain, packed
     assert unpack("1[" * 10_000 + "a" + "]" * 10_000) == "a", "no recursion"
+    huge = "9" * 25
+    assert unpack(f"0[{huge}[x]]") == "" and unpack(f"a{huge}[]b") == "ab" and unpack(f"a0[2[b]{huge}[c0[d]]e]2[f]") == "aff"
+    assert unpack(f"{huge}[0[x]]y") == "y", "nothing, many times"
 
 
 def test_timed_common_part():
