@@ -7,7 +7,7 @@ For whoever continues the writing (a person or an AI). Update it after every ste
 | 1 | 0 to 5 | yes | reviewed and regression checked | yes |
 | 2 | 6 to 8 | yes | all three reviewed and corrected; the corrections reviewed by Claude, 2026-12-15 | yes, M2 release pending |
 | 3 | 9 to 11 | yes, with Project D and the data gate | all reviewed by a second reader and corrected; corrections rechecked by Astra, 2026-12-23 | yes |
-| 4 | 12 to 16 | planned | pending | no |
+| 4 | 12 to 16 | 12 to 14 reviewed and corrected, 15 and 16 planned | 12 to 14 done | no |
 | 5 | 17 to 25 | planned | pending | no |
 | 6 | 26 to 30 | planned | pending | no |
 | 7 | 31 to 38 | planned | pending | no |
@@ -108,3 +108,33 @@ Part 2 uses numpy, scipy and matplotlib. scikit-learn may appear only to check o
 **Must contain:** scikit-learn `Pipeline` and `ColumnTransformer`, what each step learns and where; the reader's ridge of Chapter 6 against `Ridge`, reconciled to rounding (scaling, intercept, the penalty with and without N); unseen categories; a boosting library against the booster of Chapter 7, its defaults, missing values, early stopping without a leak. Forecasting: horizon and release delay, direct and recursive, seasonal baselines, level against change as a target, rolling origins, MAE and what it rewards when most changes are zero, uncertainty over dates when windows overlap (blocks of origins). When keeping the baseline is the right decision, and how to write it. Saving a model with its preprocessing, and loading it safely.
 **Belongs elsewhere:** Project D's own data and results (never shown), networks (12 on), online experiments (36).
 **Closes Part 3:** skip test and catch-up table, the data gate, the link to Project D.
+
+## Part 4 briefs
+
+Started on 2026-12-24 at the user's request, with three additions so that the part goes at least as deep as Karpathy's course "Neural Networks: Zero to Hero" on the same ground:
+
+1. **One small language model grows through Chapters 12 to 16** and is handed to Chapter 18. It invents names of Moroccan places, one character at a time. Same data, same split and same measure (nats per character on held-out names) in every chapter, so each step can be compared with the last.
+2. **One whole backward pass by hand**, through embeddings, batch normalization and cross-entropy. Written and checked numerically in Chapter 12, compared with PyTorch array by array in Chapter 13.
+3. **Plots of what happens inside**: activations, gradients and update sizes per layer during training. Built in Chapter 14, used for diagnosis in Chapter 15.
+
+### Chapter 12. Backprop by hand and a first language model (`12-backprop-mlp`)
+**Question:** what exactly flows backward through a network, and can you write it without an engine?
+**Builds on:** engine and rules of Chapter 4, optimizers of Chapter 5, likelihood 3.4, cross-entropy 3.5, splits and duplicates of Chapter 8, bootstrap 3.6. NumPy only.
+**Must contain:** the data and its duplicates, counting (bigram) with smoothing, the same model as one matrix trained by gradient descent, why longer tables fail, embedding and MLP, the backward pass line by line, the lookup whose gradient must add up, a check by differences and by our own engine, training, an honest comparison on held-out names.
+**Belongs elsewhere:** modules and GPU (13), why batch normalization helps and good starting weights (14), attention (18), tokenization (17).
+
+### Chapter 13. PyTorch (`13-pytorch`)
+**Question:** what does the framework do for you, and what does it hide?
+**Must contain:** tensors, dtype, device, views; autograd against our engine; modules, data loading, seeds; one step equal to NumPy to rounding; the model of 12 and its hand-written gradients compared array by array; CPU against GPU timed with synchronization; saving and loading.
+
+### Chapter 14. Training craft (`14-training-craft`)
+**Question:** why does a deeper network fail to train, and what fixes it?
+**Must contain:** variance through layers derived, starting weights, batch and layer normalization and what differs at prediction time, residual connections, dropout and weight decay, the plots of addition 3, mixed precision measured, a checkpoint that resumes exactly. The language model gets deeper.
+
+### Chapter 15. Debugging training (`15-debugging`)
+**Question:** training fails without an error message. What do you do first, second and third?
+**Must contain:** a fixed procedure, one batch learned by heart, plants found from the plots of 14, one change at a time, proof of the repair with seeds.
+
+### Chapter 16. Representations (`16-representations`)
+**Question:** how does the structure of a model match the structure of the data?
+**Must contain:** convolution derived and counted, a tree of convolutions on the language model, a recurrent network and its vanishing gradient, embeddings, contrastive learning on a held-out task, the comparison of all models since Chapter 12, and what is still missing (attention, Chapter 18). Part 4 test.

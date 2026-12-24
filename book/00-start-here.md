@@ -57,16 +57,23 @@ One test settles the doubtful cases: *could I write this again tomorrow, alone?*
 
 ## 0.4 Set up
 
-You need Python 3.12 and Git. From the book's folder:
+You need Python 3.12 and Git. From the book's folder, make an environment for this book and turn it on. In Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+On Linux or macOS, the second line is `source .venv/bin/activate`. Turn it on again in every new terminal. Then:
 
 ```bash
-python -m pip install numpy scipy matplotlib pytest
+python -m pip install -r requirements.txt
 pytest code                          # should pass: this is the book's code
 pytest exercises --solutions         # should pass: the reference solutions
 pytest exercises/ch01                # should FAIL: these are yours to write
 ```
 
-The foundation exercises run on a CPU. Chapter 13 introduces PyTorch. Budget local model runs for Project A separately.
+Everything up to Chapter 13 runs on a CPU. Section 13.1 shows how to use an NVIDIA GPU if you have one. Budget local model runs for Project A separately.
 
 Open a terminal in the folder containing this book. Run `git status` to check your starting point. Create a branch for your answers and use `git diff` to inspect edits before saving a change in Git. Keep the book private.
 
@@ -75,7 +82,7 @@ git switch -c my-answers
 ```
 
 ::: {.note title="Windows"}
-If `pytest` is not found, write `python -m pytest` instead.
+If `pytest` is not found, write `python -m pytest` instead. If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. It changes only the terminal you are in.
 :::
 
 The two commands are not identical: `python -m pytest` also puts the current folder on Python's search path `sys.path`, so it can import a package from that folder that plain `pytest` cannot find. Workshop 1 (step 1) depends on this difference.

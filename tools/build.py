@@ -7,16 +7,53 @@ Chapter files can use:
   {{snip code/ch04/value.py#value}}   insert a marked region of a tested source file
   ```{.python .run}                   run the block, then show what it printed
   ```{.sql .run}                      run one SQL statement on `db` with the chapter's `show(db, sql)`
+
+Without XeLaTeX only the web pages are built.
 """
 import contextlib
+import importlib.util
 import io
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+MODULES = {"scikit-learn": "sklearn"}  # packages with another name in Python
+
+
+def missing() -> str:
+    """What the build needs and cannot find, as a message for the reader. Empty if all is there."""
+    wanted = re.findall(r"^([\w-]+)==", (ROOT / "requirements.txt").read_text(encoding="utf-8"), flags=re.M)
+    absent = [name for name in wanted if importlib.util.find_spec(MODULES.get(name, name)) is None]
+    lines = []
+    if absent:
+        python = r".\.venv\Scripts\python" if sys.platform == "win32" else ".venv/bin/python"
+        lines += [f"Missing Python packages: {', '.join(absent)}.", f"This is {sys.executable}.",
+                  "Use the book's own environment, from the book's folder:"]
+        lines += [] if (ROOT / ".venv").exists() else ["  python -m venv .venv"]
+        lines += [f"  {python} -m pip install -r requirements.txt", f"  {python} tools/build.py all"]
+    if shutil.which("pandoc") is None:
+        lines += ["Missing program: pandoc. Install it from https://pandoc.org/installing.html,",
+                  "then open a new terminal."]
+    return "\n".join(lines)
+
+
+def pandoc(arguments: list[str]) -> bool:
+    """Run pandoc and show its messages, without MiKTeX's reminder to look for updates. True if it worked."""
+    done = subprocess.run(["pandoc", *arguments], stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+    for line in done.stderr.splitlines():
+        if "you have not checked for MiKTeX updates" not in line:
+            print(line, file=sys.stderr)
+    return done.returncode == 0
+
+
+def installer_option() -> list[str]:
+    """MiKTeX must not stop to ask about missing packages. Other TeX systems do not know the option."""
+    version = subprocess.run(["xelatex", "--version"], capture_output=True, text=True, errors="replace").stdout
+    return ["--pdf-engine-opt=--disable-installer"] if "MiKTeX" in version else []
 
 
 def snippet(match: re.Match) -> str:
@@ -69,22 +106,29 @@ def main(source: str) -> None:
     dist.mkdir(exist_ok=True)
     merged = dist / src.name
     merged.write_text(text, encoding="utf-8")
-    common = ["pandoc", str(merged), "-f", "markdown", "--standalone",
+    common = [str(merged), "-f", "markdown", "--standalone",
               f"--resource-path={ROOT / 'book'}", f"--lua-filter={ROOT / 'tools' / 'boxes.lua'}"]
     nav = dist / "nav.tmp"
     nav.write_text(navigation(src), encoding="utf-8")
-    subprocess.run(common + ["-o", str(dist / f"{src.stem}.html"), f"--include-before-body={nav}", "--math-method=mathml", "--toc",
+    web = pandoc(common + ["-o", str(dist / f"{src.stem}.html"), f"--include-before-body={nav}", "--math-method=mathml", "--toc",
                              "--toc-depth=2", "--embed-resources",
                              "--default-image-extension=svg",
-                             f"--css={ROOT / 'tools' / 'book.css'}"], check=True)
+                             f"--css={ROOT / 'tools' / 'book.css'}"])
     nav.unlink()
+    if not web:
+        raise SystemExit(f"{source}: pandoc could not build the web page, see the message above")
+    if shutil.which("xelatex") is None:
+        print(f"built {src.stem}.html, without a PDF: XeLaTeX is not installed")
+        return
     pdf = dist / f"{src.stem}.pdf"
     fresh = dist / f"{src.stem}.new.pdf"
-    subprocess.run(common + ["-o", str(fresh), "--pdf-engine=xelatex",
-                             "--pdf-engine-opt=--disable-installer",
+    made = pandoc(common + ["-o", str(fresh), "--pdf-engine=xelatex", *installer_option(),
                              "--default-image-extension=pdf",
                              f"--include-in-header={ROOT / 'tools' / 'book.tex'}",
-                             f"--template={ROOT / 'tools' / 'template.tex'}"], check=True)
+                             f"--template={ROOT / 'tools' / 'template.tex'}"])
+    if not made:
+        raise SystemExit(f"{src.stem}.html is built, but its PDF is not. See the message above. If a LaTeX package is "
+                         "missing in MiKTeX, install it with: miktex packages install NAME")
     try:
         fresh.replace(pdf)
         print("built", pdf)
@@ -92,10 +136,26 @@ def main(source: str) -> None:
         print(f"{pdf.name} is open in another program, so the new version is {fresh}")
 
 
+def build(sources: list[str]) -> list[str]:
+    """Build each chapter in its own process, so that chapters cannot share variables. Return those that failed."""
+    failed = []
+    for i, source in enumerate(sources, 1):
+        print(f"[{i}/{len(sources)}] {source}", flush=True)
+        if subprocess.run([sys.executable, __file__, "--one", source]).returncode:
+            failed.append(source)
+    return failed
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "all":  # one process each, so that chapters cannot share variables
-        for path in sorted((ROOT / "book").glob("[0-9]*.md")):
-            subprocess.run([sys.executable, __file__, f"book/{path.name}"], check=True)
-    else:
-        main(sys.argv[1])
-    subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], check=True)
+    if len(sys.argv) == 3 and sys.argv[1] == "--one":
+        main(sys.argv[2])
+        sys.exit()
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    if problem := missing():
+        sys.exit(problem)
+    every = [f"book/{path.name}" for path in sorted((ROOT / "book").glob("[0-9]*.md"))]
+    failures = build(every if sys.argv[1] == "all" else [sys.argv[1]])
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], check=True)  # once, at the end
+    if failures:
+        sys.exit("Not complete: " + ", ".join(failures) + ". The messages are above.")

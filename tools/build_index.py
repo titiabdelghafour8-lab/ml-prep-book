@@ -87,7 +87,7 @@ def read_chapter(source: Path) -> dict:
     url = f"dist/{stem}.html"
     fresh = DIST / f"{stem}.new.pdf"  # exists only while the PDF is open in another program
     nn_timed = ROOT / "exercises" / f"ch{nn}" / f"timed{nn}.py"
-    chapter = {"n": number, "url": url, "pdf": f"dist/{fresh.name if fresh.exists() else stem + '.pdf'}",
+    chapter = {"n": number, "url": url, "pdf": next((f"dist/{p.name}" for p in (fresh, DIST / f"{stem}.pdf") if p.exists()), ""),
                "title": plain(re.search(r"<h1[^>]*>(.*?)</h1>", page, flags=re.S).group(1)).split(". ", 1)[1],
                "sections": [], "terms": {}, "symptoms": [], "exercises": [], "problems": [], "timed": [],
                "timed_file": vscode(nn_timed), "bodies": []}
@@ -155,7 +155,8 @@ def step(key: str, label: str, body: str) -> str:
 
 def chapter_html(c: dict) -> str:
     n, nn, e = c["n"], f"{c['n']:02}", html.escape
-    read = f'<a class="go" href="{c["url"]}">Read the chapter</a> <a class="side" href="{c["pdf"]}">PDF</a>'
+    read = f'<a class="go" href="{c["url"]}">Read the chapter</a>'
+    read += f' <a class="side" href="{c["pdf"]}">PDF</a>' if c["pdf"] else ""
     if not c["exercises"]:
         steps = step(f"c{n}-read", "read", read)
         steps += step("c0-test", "test", f'<a class="go" href="{c["url"]}#which-chapters-can-you-skip">Take the '
