@@ -51,6 +51,8 @@ Part 2 test (Section 5.17): first try __ / 9 on ____, second try __ / 9 on ____
 Part 3 readiness (Section 8.16): __ / 4 on ____. Retry and evidence ____
 Part 3 test (Section 11.17): __ / 9 before, __ / 9 after, on ____. Retry and evidence ____
 
+Part 4 test (Section 16.17): __ / 15 before, __ / 15 after, on ____. Retry and evidence ____
+
 ## Projects
 Only what you wrote yourself counts (see `OUTLINE.md`, "What counts as yours").
 

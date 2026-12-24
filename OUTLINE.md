@@ -4,7 +4,7 @@ Can you take unfamiliar records, define the decision, find a leak, defend a base
 
 **E** means essential. **S** means specialization. Do E in order. Choose one depth extension after Part 5. You can skip any S chapter without losing a prerequisite. Within chapters do the core exercises first. Optional problems add depth. Plan for one RTX 4070 Laptop GPU with 8 GB of memory. Shrink the model or task before cutting controls.
 
-Chapters 0 through 13, both workshops, Project A and Project D exist. Later chapters and the other project stages are specifications. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
+Chapters 0 through 16, both workshops, Project A and Project D exist. Later chapters and the other project stages are specifications. See STATUS.md before starting. The index registers a project stage only after a full trial, a brief, hints and a tested checker.
 
 ## How to work
 

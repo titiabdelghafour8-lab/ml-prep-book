@@ -42,6 +42,14 @@ function Blocks(blocks)
         out[#out + 1] = pandoc.RawBlock("latex", "\\needspace{" .. (n + 4) * 13 .. "pt}")
       end
     end
+    local below = blocks[i + 1]
+    if b.t == "Header" and below and below.t == "Table" then  -- a heading stays with its table
+      local rows = 0
+      for _, body in ipairs(below.bodies) do rows = rows + #body.body end
+      if rows <= 10 then
+        out[#out + 1] = pandoc.RawBlock("latex", "\\needspace{" .. (rows + 3) * 18 + 60 .. "pt}")
+      end
+    end
     if b.t == "Table" then  -- short tables stay on one page
       local rows = 0
       for _, body in ipairs(b.bodies) do rows = rows + #body.body end

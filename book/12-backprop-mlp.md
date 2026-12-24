@@ -437,9 +437,9 @@ Do these a few days after the section, timed and without AI.
 
 | Problem | Level | After |
 |:-------------------------------------------------------------|:-----------|:-----------------|
-| [Bigram Probabilities (Add-1 Smoothing)](https://www.tensortonic.com/problems/bigram-probabilities) | medium | Section 12.2 |
+| [Bigram Probabilities (Add-1 Smoothing)](https://www.tensortonic.com/problems/bigram-probabilities) | hard | Section 12.2 |
 | [N-gram Language Model](https://www.tensortonic.com/problems/nlp-ngram-language-model) | medium | Section 12.4 |
-| [Accumulate Shared-Path Gradients](https://www.tensortonic.com/problems/autograd-l06-shared-path-gradient-accumulation) | medium | Section 12.6 |
+| [Accumulate Shared-Path Gradients](https://www.tensortonic.com/problems/autograd-l06-shared-path-gradient-accumulation) | hard | Section 12.6 |
 | [Backpropagation (Single Hidden Layer)](https://www.tensortonic.com/problems/dl-backpropagation) | medium | Section 12.6 |
 | [Batch Normalization](https://www.tensortonic.com/problems/dl-batch-normalization) | medium | Exercise 12.4 |
 | [Word2Vec](https://www.tensortonic.com/problems/nlp-word2vec) | medium | Exercise 12.8 |

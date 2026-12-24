@@ -196,6 +196,12 @@ def chapter_html(c: dict) -> str:
             steps += step("c11-part3", "Part 3 test",
                           f'<a class="go" href="{c["url"]}#part-3-test">Part 3 test, 60 minutes</a> '
                           '<a class="side" href="dist/notes/skip-test-3.html">Answers</a>')
+        if n == 16:
+            steps += step("c16-part4", "Part 4 test",
+                          f'<a class="go" href="{c["url"]}#part-4-test">Part 4 test, 75 minutes</a> '
+                          '<a class="side" href="dist/notes/skip-test-4.html">Answers</a>')
+            steps += step("c16-g", "milestone", f'<b class="mile">Gate 1:</b> <a class="go" href="{c["url"]}#gate-1">'
+                          "90 minutes: a network from an empty file, and a broken run</a>")
         if n in WORKSHOPS:
             folder, goal = WORKSHOPS[n]
             name = f"dist/notes/workshop-{folder}"
@@ -230,6 +236,7 @@ def main() -> None:
     note("solutions/part1/SKIP_TEST.md", "skip-test", "Part 1 test: answers")
     note("solutions/part2/SKIP_TEST.md", "skip-test-2", "Part 2 test answers")
     note("solutions/part3/SKIP_TEST.md", "skip-test-3", "Part 3 test answers")
+    note("solutions/part4/SKIP_TEST.md", "skip-test-4", "Part 4 test answers")
     note("ERRATA.md", "errata", "Errata")
     note("OUTLINE.md", "outline", "Outline")
     for folder, stage, _ in STAGES:

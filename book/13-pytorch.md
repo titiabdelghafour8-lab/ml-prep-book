@@ -375,3 +375,15 @@ Do these a few days after the section, timed and without AI.
 - File: `exercises/ch13/challenge13.py`
 - Pass mark: `pytest exercises/ch13 -k challenge` is green.
 - Say out loud: what your base class does when a layer is used in two places.
+
+## 13.17 Your first contribution
+
+::: {.milestone title="Milestone M3: change a public project"}
+**Ready when** the challenge of this chapter is green.
+
+1. Choose one active project that you have used in this book, or a library around it. Read its rules for contributions first, also those about help from AI.
+2. Look for something small and real: a wrong sentence in the documentation, a missing test, an error that you can repeat on your computer. Ask in the issue before you write a large change.
+3. Send it, with a test or with the output before and after.
+
+**Keep** the link, the review and your answer to it. A reviewed change counts, even if it is not accepted. If nobody answers in two weeks, ask one person for a review and write down the result.
+:::

@@ -1,7 +1,7 @@
 # ML Preparation: Top Labs
 
 A self-contained, project-driven book for becoming a strong ML and software engineer.
-Status: **outline v0.7, eight parts. Chapters 0–11 written and independently reviewed. Chapters 12, 13 and 14 written, reviewed once and corrected. Part 2 includes an entry test in §5.17 and readiness checks in §8.16. Both workshops and Project A (A1–A3) are written, trialled and independently reviewed. Project D and the data gate are written, trialled and independently reviewed. Chapters 15–41 and the other projects are planned.**
+Status: **outline v0.7, eight parts. Chapters 0–11 written and independently reviewed. Part 4 (Chapters 12 to 16) written, reviewed once and corrected. Part 2 includes an entry test in §5.17 and readiness checks in §8.16. Both workshops and Project A (A1–A3) are written, trialled and independently reviewed. Project D and the data gate are written, trialled and independently reviewed. Chapters 17–41 and the other projects are planned.**
 
 See `STATUS.md` for availability and `OUTLINE.md`, `PROGRESS.md` (your log), `ERRATA.md` and `CHAPTER_GUIDE.md`.
 
