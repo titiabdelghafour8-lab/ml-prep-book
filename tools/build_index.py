@@ -47,7 +47,7 @@ def plain(fragment: str) -> str:
 
 
 def vscode(path: Path) -> str:
-    return "vscode://file/" + quote(path.as_posix(), safe="/:")
+    return "vscode://file/" + quote(path.as_posix().lstrip("/"), safe="/:")
 
 
 def rows(fragment: str) -> list[list[str]]:

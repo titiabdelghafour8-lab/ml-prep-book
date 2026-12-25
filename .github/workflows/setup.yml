@@ -1,0 +1,46 @@
+# Follows SETUP.md on a clean computer of each kind. Start it by hand: Actions > Setup > Run workflow.
+name: Setup
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+          "$env:USERPROFILE\.local\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Install uv (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: uv run setup_book.py --no-open
+      - name: Activate and test (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          python -m pytest -q tools
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q code exercises --solutions
+          exit $LASTEXITCODE
+      - name: Activate and test (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          source .venv/bin/activate
+          python -m pytest -q tools
+          if [ "${{ matrix.system }}" = macos-15-intel ]; then  # without PyTorch: Chapters 0 to 12
+            python -m pytest -q code/ch0* code/ch1[0-2] exercises/ch0* exercises/ch1[0-2] --solutions
+          else
+            python -m pytest -q code exercises --solutions
+          fi

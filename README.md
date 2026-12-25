@@ -7,24 +7,17 @@ See `STATUS.md` for availability and `OUTLINE.md`, `PROGRESS.md` (your log), `ER
 
 ## Start here
 
-You need [Git](https://git-scm.com), [Python 3.12](https://www.python.org/downloads/) and [pandoc](https://pandoc.org/installing.html). For the PDFs you also need XeLaTeX, from [MiKTeX](https://miktex.org/download) or TeX Live. Without it you still get every web page. In Windows PowerShell:
+**[SETUP.md](SETUP.md) shows every step for Windows, macOS and Linux.** In short: install [uv](https://docs.astral.sh/uv/), get this folder, open a terminal in it, and run:
 
-```powershell
-git clone https://github.com/titiabdelghafour8-lab/ml-prep-book.git
-cd ml-prep-book
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python tools\build.py all
-start index.html
+```
+uv run setup_book.py
 ```
 
-On Linux or macOS, write `.venv/bin/python` for `.\.venv\Scripts\python` and open `index.html` yourself. The repository is private, so Git asks you to sign in. The build takes a few minutes, because it runs the code of every chapter.
+This installs Python 3.12 and the packages inside the folder, builds the book, and opens `index.html`. That page links everything and tracks your progress. Start with Chapter 0: it explains how to study and which chapters you can skip.
 
-`index.html` links everything and tracks your progress. Start with Chapter 0: it explains how to study and which chapters you can skip.
-
-- **After `git pull`**, run the `pip install` and the build lines again.
+- **After an update of the book**, run the same command again.
 - **`Missing Python packages`** means that you used another Python than the one in `.venv`.
-- **A LaTeX file is not found** (`File ... .sty not found`): install that package, in MiKTeX with `miktex packages install NAME`.
+- **PDFs** need XeLaTeX, from [MiKTeX](https://miktex.org/download) or TeX Live, and `python tools/build.py all`, which runs the code of every chapter (about 20 minutes). If a LaTeX file is not found (`File ... .sty not found`), install that package, in MiKTeX with `miktex packages install NAME`.
 
 ## What is inside
 
@@ -36,10 +29,11 @@ On Linux or macOS, write `.venv/bin/python` for `.\.venv\Scripts\python` and ope
 | `solutions/` | reference solutions and answers |
 | `projects/` | project briefs, hints and checkers. Your own project lives in its own repository |
 | `workshops/` | workshop briefs, hints, starter initializers and checkers |
+| `built/` | the chapters with the results of their code, written by the build |
 | `tools/` | build script and styles |
 | `dist/` | generated PDF and web page (not in Git) |
 
-Turn the environment on first (`.\.venv\Scripts\Activate.ps1`), then:
+Turn the environment on first (Windows: `.\.venv\Scripts\Activate.ps1`, macOS and Linux: `source .venv/bin/activate`), then:
 
 ```
 python -m pytest tools                # checks of the study plan and the build

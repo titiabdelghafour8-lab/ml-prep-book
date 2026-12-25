@@ -8,4 +8,4 @@ scikit-learn==1.10.0
 pyarrow==27.0.0
 duckdb==2.0.1
 # From Chapter 13 on. For an NVIDIA GPU, see Section 13.1.
-torch==2.14.1
+torch==2.14.1 ; sys_platform != 'darwin' or platform_machine != 'x86_64'

@@ -57,17 +57,15 @@ One test settles the doubtful cases: *could I write this again tomorrow, alone?*
 
 ## 0.4 Set up
 
-You need Python 3.12 and Git. From the book's folder, make an environment for this book and turn it on. In Windows PowerShell:
+`SETUP.md` shows how to install the book on Windows, macOS and Linux. After it, the folder `.venv` contains the Python environment of this book. Turn it on in every new terminal, from the book's folder. In Windows PowerShell:
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-On Linux or macOS, the second line is `source .venv/bin/activate`. Turn it on again in every new terminal. Then:
+On Linux or macOS, write `source .venv/bin/activate`. Then check that everything works:
 
 ```bash
-python -m pip install -r requirements.txt
 pytest code                          # should pass: this is the book's code
 pytest exercises --solutions         # should pass: the reference solutions
 pytest exercises/ch01                # should FAIL: these are yours to write

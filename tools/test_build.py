@@ -1,4 +1,5 @@
 """The build explains what is missing, and one bad chapter does not stop the others."""
+import os
 import re
 import shutil
 import subprocess
@@ -22,6 +23,36 @@ def test_missing_packages_and_pandoc_are_named(monkeypatch) -> None:
     monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: found("json"))
     monkeypatch.setattr(shutil, "which", lambda name: name)
     assert build.missing() == ""
+
+
+def without_results(text: str) -> str:
+    text = re.sub(r"\n```\{\.output\}\n.*?```\n", "", text, flags=re.S)
+    return re.sub(r"```\{\.(python|sql) \.run\}\n", r"```\1\n", text)
+
+
+@pytest.mark.parametrize("chapter", sorted((ROOT / "book").glob("[0-9]*.md")), ids=lambda p: p.stem)
+def test_the_ready_pages_are_up_to_date(chapter) -> None:
+    text = re.sub(r"\{\{snip (\S+)#(\w+)\}\}", build.snippet, chapter.read_text(encoding="utf-8"))
+    ready = (ROOT / "built" / chapter.name).read_text(encoding="utf-8")
+    assert without_results(ready) == without_results(text), f"run: python tools/build.py book/{chapter.name}"
+
+
+def test_ready_pages_need_only_pandoc(monkeypatch) -> None:
+    monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: None)
+    monkeypatch.setattr(shutil, "which", lambda name: name)
+    assert build.missing(ready=True) == "" and "numpy" in build.missing()
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    assert "pandoc.org" in build.missing(ready=True)
+
+
+def test_the_pandoc_of_the_environment_comes_first(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("PATH", "elsewhere")
+    monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: None)
+    build.use_own_pandoc()
+    assert os.environ["PATH"] == "elsewhere"
+    monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: SimpleNamespace(origin=str(tmp_path / "__init__.py")))
+    build.use_own_pandoc()
+    assert os.environ["PATH"] == f"{tmp_path / 'files'}{os.pathsep}elsewhere"
 
 
 def test_a_failed_chapter_does_not_stop_the_others(monkeypatch) -> None:
