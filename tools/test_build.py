@@ -47,12 +47,13 @@ def test_ready_pages_need_only_pandoc(monkeypatch) -> None:
 
 def test_the_pandoc_of_the_environment_comes_first(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PATH", "elsewhere")
-    monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: None)
+    monkeypatch.setattr(build, "ROOT", tmp_path)
     build.use_own_pandoc()
     assert os.environ["PATH"] == "elsewhere"
-    monkeypatch.setattr(build.importlib.util, "find_spec", lambda n: SimpleNamespace(origin=str(tmp_path / "__init__.py")))
+    own = tmp_path / ".venv" / "pandoc-3.14"
+    own.mkdir(parents=True)
     build.use_own_pandoc()
-    assert os.environ["PATH"] == f"{tmp_path / 'files'}{os.pathsep}elsewhere"
+    assert os.environ["PATH"] == f"{own}{os.pathsep}elsewhere"
 
 
 def test_a_failed_chapter_does_not_stop_the_others(monkeypatch) -> None:

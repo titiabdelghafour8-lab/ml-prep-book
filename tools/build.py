@@ -30,16 +30,9 @@ READY = ROOT / "built"  # each chapter with the results of its code. In Git, so 
 
 
 def use_own_pandoc() -> None:
-    """If setup_book.py installed pandoc in this environment, use that one before any other."""
-    if package := importlib.util.find_spec("pypandoc"):
-        folder = Path(package.origin).parent / "files"
+    """If setup_book.py put pandoc in `.venv`, use that one before any other."""
+    for folder in sorted((ROOT / ".venv").glob("pandoc-*")):
         os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ['PATH']}"
-
-
-def math_option() -> str:
-    """Formulas as MathML. Older versions of pandoc know only the short option."""
-    known = subprocess.run(["pandoc", "--help"], capture_output=True, text=True, encoding="utf-8").stdout
-    return "--math-method=mathml" if "--math-method" in known else "--mathml"
 
 
 def missing(ready: bool = False) -> str:
@@ -138,7 +131,7 @@ def main(source: str, ready: bool = False) -> None:
               f"--resource-path={ROOT / 'book'}", f"--lua-filter={ROOT / 'tools' / 'boxes.lua'}"]
     nav = dist / "nav.tmp"
     nav.write_text(navigation(src), encoding="utf-8")
-    web = pandoc(common + ["-o", str(dist / f"{src.stem}.html"), f"--include-before-body={nav}", math_option(), "--toc",
+    web = pandoc(common + ["-o", str(dist / f"{src.stem}.html"), f"--include-before-body={nav}", "--math-method=mathml", "--toc",
                              "--toc-depth=2", "--embed-resources",
                              "--default-image-extension=svg",
                              f"--css={ROOT / 'tools' / 'book.css'}"])
